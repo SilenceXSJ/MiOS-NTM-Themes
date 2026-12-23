@@ -19,6 +19,31 @@ const audit = window.audit = {
       png:document.querySelector("canvas").toDataURL().split(",")[1]};
   }
 };
+// Drive the Kit's own animation loop one fixed input tick at a time. Only the
+// offline load test uses this clock. All drawing and pixel accounting is Kit code.
+if (new URLSearchParams(location.search).has("loadTest")) {
+  const raf = window.requestAnimationFrame.bind(window);
+  let loop, epoch, frame = 0;
+  window.requestAnimationFrame = callback => {
+    if (callback.name !== "loop") return raf(callback);
+    if (!loop) epoch = performance.now();
+    loop = callback;
+    return 0;
+  };
+  audit.load = count => {
+    const rows = [];
+    for (let j = 0; j < count; ++j) {
+      loop(epoch + (++frame * 1000) / 60);
+      const {K, E, names} = audit.frame;
+      const t = K._env.sim.s.t;
+      if (Math.abs(t - frame / 60) > 1e-6) throw new Error("Kit clock drift at " + frame);
+      const err = document.querySelector("#ntm-err").textContent;
+      if (err) throw new Error(err);
+      rows.push([frame, names[0] === "cockpit" ? E.stage : names[0], K._stats.pixels]);
+    }
+    return rows;
+  };
+}
 const plainEngine=theme.engine;
 theme.engine = function(S,R,V) {
   const e=plainEngine(S,R,V);

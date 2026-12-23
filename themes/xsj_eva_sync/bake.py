@@ -4,16 +4,17 @@
 """Compile the existing RGBA layers to the NTM1 tinted A8 and A8-RLE resources.
 
 The on-device palette is shared by fonts, primitives and all stages. Allocate
-per-part colours before the HUD. Crop sparse colours, then combine the least
-expensive pairs of masks. Movable X1 parts retain their own uncompressed A8.
+per-part colours before the HUD. Keep the full SVG rendering geometry, then
+remove unreachable rows. Movable X1 parts retain their own uncompressed A8.
 """
 
 from collections import defaultdict
 from dataclasses import dataclass
 
 import numpy as np
-from original import ASSETS, CODES, PART_CODE, nameplate, source
+from original import ASSETS, CODES, PART_CODE, nameplate, source, visible_height
 from PIL import Image
+from portrait_atlas import pack
 
 ROOT = ASSETS.parent
 
@@ -25,6 +26,52 @@ SOLIDS = {
     "s": "3e60a0 222c40 273144 fee0c7",
     "x1": "0e0c0d 302f37 302e37 9b64db 542f7b 351f49 3a8b0c",
     "x2": "ee1e1c 8a0a0e 8b0a0f fb1f1b bc181a 090505 0b0505 3f3c43",
+}
+
+# These additional colours match both the unmodified art and the exact 8-bit
+# source-over result of the existing planes. No edge pixels are approximated.
+DETAILS = {
+    "ae": ("171823", "3a805f"),
+    "d": ("c45f23",),
+    "s": ("fedfc6", "40332f", "375896", "c9dae1", "edf2f1"),
+    "x1": ("b179f9", "261536", "3a8d0c", "100e0e", "532f77"),
+    "x2": ("64040a", "0b0506", "62040a", "f81e1a"),
+}
+
+
+# Restrict only the *extra stencil* to the dense region of a colour. Stray
+# pixels outside these half-open SVG-local boxes stay in the RGB planes.
+# All selected colours round-trip exactly there (checked by check_art.py).
+STENCIL_BOXES = {
+    "ae": {
+        "171823": (47, 246, 190, 368),
+    },
+    "d": {
+        "de201b": (45, 137, 249, 324),
+        "c85d24": (101, 18, 267, 155),
+        "050712": (13, 166, 216, 327),
+        "c45f23": (109, 6, 194, 80),
+    },
+    "s": {
+        "222c40": (44, 276, 214, 370),
+        "273144": (89, 305, 106, 370),
+        "c9dae1": (174, 248, 220, 300),
+    },
+    "x1": {
+        "0e0c0d": (4, 81, 231, 234),
+        "302e37": (56, 109, 127, 311),
+        "9b64db": (115, 181, 187, 218),
+        "542f7b": (64, 179, 194, 229),
+        "351f49": (63, 88, 126, 125),
+        "100e0e": (57, 86, 130, 186),
+    },
+    "x2": {
+        "ee1e1c": (158, 116, 218, 360),
+        "fb1f1b": (62, 268, 145, 338),
+        "bc181a": (123, 239, 189, 319),
+        "090505": (133, 144, 233, 241),
+        "0b0505": (52, 220, 251, 361),
+    },
 }
 
 
@@ -52,7 +99,7 @@ class Patch:
         return self.part in ("skull", "jaw")
 
 
-def channels(im, part, colors):
+def channels(im, part, colors, *, optimized=False):
     """Conserve per-pixel color and coverage before the A8 rounding step.
 
     One RGB point has barycentric weights on four cube vertices: black, white,
@@ -78,8 +125,16 @@ def channels(im, part, colors):
     order = (1, 7, 6, 5, 4, 3, 2, 0) if part in ("ae", "s", "x1", "x2") else (0, 2, 7, 6, 5, 4, 3, 1)
     flat = {}
     replaced = np.zeros_like(alpha, dtype=bool)
-    for color in SOLIDS.get(part, "").split():
+    details = DETAILS.get(part, ()) if optimized else ()
+    boxes = STENCIL_BOXES.get(part, {}) if optimized else {}
+    for color in (*SOLIDS.get(part, "").split(), *details):
         exact = (alpha == 255) & (rgb == list(bytes.fromhex(color))).all(axis=2)
+        if color in boxes:
+            x0, y0, x1, y1 = boxes[color]
+            exact[:y0] = False
+            exact[y1:] = False
+            exact[:, :x0] = False
+            exact[:, x1:] = False
         flat[color] = exact.astype(np.uint8) * 255
         replaced |= exact
 
@@ -102,52 +157,21 @@ def channels(im, part, colors):
         yield from patch(col, values)
 
 
-def atlas(patches, limit=63):
-    """Greedy pairs, minimising total tinted pixel area for a displayed stage."""
-    sizes = {i: (p.w, p.h) for i, p in enumerate(patches)}
-    groups = {i: [p] for i, p in enumerate(patches)}
-    while len(groups) > limit:
-        choices = []
-        for i, (w, h) in sizes.items():
-            p = patches[i]
-            if p.rigid or len(groups[i]) > 1:
-                continue
-            for j, (u, v) in sizes.items():
-                if i >= j or p.part != patches[j].part or len(groups[j]) > 1:
-                    continue
-                for vertical, m, n in ((0, w + u, max(h, v)), (1, max(w, u), h + v)):
-                    if m > 854 or n > 480:
-                        continue
-                    choices.append((2 * m * n - w * h - u * v, i, j, vertical, m, n))
-        if not choices:
-            raise ValueError("Cannot fit colour planes into the sprite budget")
-        _, i, j, vertical, w, h = min(choices)
-        p = patches[j]
-        if vertical:
-            p.dy = sizes[i][1]
-        else:
-            p.dx = sizes[i][0]
-        groups[i].extend(groups.pop(j))
-        sizes[i] = (w, h)
-        del sizes[j]
-    out = {}
-    for k, (i, parts) in enumerate(groups.items()):
-        name = f"mask{k:02d}"
-        im = Image.new("L", sizes[i])
-        for p in parts:
-            im.paste(p.a8, (p.dx, p.dy))
-            p.sprite = name
-        out[name] = (im, parts[0].rigid)
-    return out
-
-
 def bake():
     sizes, colors, layers = {}, {}, defaultdict(list)
     for part in PART_CODE:
         im = source(part)
         sizes[part] = im.size
-        layers[part].extend(channels(im, part, colors))
-    masks = atlas([p for group in layers.values() for p in group])
+        # Crop after SVG rasterisation so the source scale and pivots never move.
+        bottom = visible_height(part, im.height)
+        visible = im.crop((0, 0, im.width, bottom))
+        layers[part].extend(channels(visible, part, colors, optimized=True))
+    # Append new entries so all existing palette indices remain stable.
+    for inks in DETAILS.values():
+        for rgb in inks:
+            key = "rgb_" + rgb
+            colors[key] = colors.pop(key)
+    masks = pack(layers)
     labels = Image.new("L", (95, len(CODES) * 19))
     for j, code in enumerate(CODES):
         labels.paste(nameplate(code), (0, 19 * j))
@@ -162,7 +186,7 @@ if __name__ == "__main__":
     import ntm_sdk as sdk
 
     s, c, layers, m = bake()
-    print("planes", len(c), "atlas slots", len(m))
+    print("planes", sum(map(len, layers.values())), "inks", len(c), "atlas slots", len(m))
     print(
         "A8 bytes",
         sum(

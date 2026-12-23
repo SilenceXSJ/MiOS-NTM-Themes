@@ -5,6 +5,7 @@
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 import sys
@@ -96,6 +97,42 @@ def load(page, url):
     ).inner_text()
 
 
+def check_load(page, url):
+    """Include brief peaks between the screenshots without storing frame images."""
+    load(page, url + "?loadTest&nodebug")
+    count = int(timeline()["loop"] * 60)
+    rows = []
+    while len(rows) < count:
+        rows.extend(page.evaluate("n => audit.load(n)", min(120, count - len(rows))))
+    assert [row[0] for row in rows] == list(range(1, count + 1))
+    assert {row[1] for row in rows} == {"boot", 2, 3, 4, 5, 6, "charge"}
+    assert all(row[2] > 0 for row in rows)
+    peak = max(row[2] for row in rows) / (854 * 480)
+    failed = sum(row[2] > 8 * 854 * 480 for row in rows)
+    print("Kit load", count, "frames, peak", round(peak, 4), "above 8", failed, flush=True)
+    assert failed == 0
+    package = THEME / "xsj_eva_sync.ntm"
+    lines = [
+        f"Package SHA256  {hashlib.sha256(package.read_bytes()).hexdigest()}",
+        f"Kit V1/C1, {count} frames at 60 Hz input, {count / 60:g} s. Not a device FPS test.",
+        f"Peak {peak:.6f} screens. Frames above 8 screens: {failed}.",
+        "Program or stage      frames   peak screens   peak time (s)",
+    ]
+    for key, label in [
+        ("boot", "Boot"),
+        (2, "E"),
+        (3, "D"),
+        (4, "S"),
+        (5, "X1"),
+        (6, "X2"),
+        ("charge", "Charge"),
+    ]:
+        samples = [(pixels, tick) for tick, stage, pixels in rows if stage == key]
+        pixels, tick = max(samples)
+        lines.append(f"{label:20}  {len(samples):6}   {pixels / (854 * 480):12.6f}   {tick / 60:13.3f}")
+    (THEME / "report/kit_load.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def run(browser, html, fast):
     context = browser.new_context(viewport=dict(width=1450, height=940), offline=True)
     page = context.new_page()
@@ -164,6 +201,8 @@ def run(browser, html, fast):
         errors[:4],
         flush=True,
     )
+    if not fast:
+        check_load(page, html.as_uri())
     assert not (warnings or errors or hand["warnings"] or hand["ext"])
     assert len(names) == 11, names
     context.close()

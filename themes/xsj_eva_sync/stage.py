@@ -8,7 +8,8 @@ import re
 
 from design import GEARS, colors
 from hardware import backdrop, gantry
-from original import DECK, FOOT, PALETTES, RECTS, TOP, WX, field, section
+from original import DECK, E_BOB, FOOT, PALETTES, RECTS, TOP, WX, field, section, shinji_offset
+from portrait_atlas import draw_groups
 
 from shared.scene import clamp, cos, ease, floor, local, ramp, sin, smooth
 from shared.scene import state as E
@@ -18,19 +19,22 @@ CX, CY = 466, 234
 
 
 def paint(k, art, part, x, y, rotation=None):
-    _, _, layers, masks = art
-    for p in layers[part]:
-        key = p.sprite
-        if rotation:
-            px, py, ang, sx, sy = rotation
-            k.rotate(key, x + px, y + py, p.ink, ang, px - p.x - p.w / 2, py - p.y - p.h / 2, sx, sy)
-        else:
-            packed = masks[key][0].size != (p.w, p.h)
-            if packed:
-                k.clip(x + p.x, y + p.y, p.w, p.h)
-            k.sprite(key, x + p.x - p.dx, y + p.y - p.dy, p.ink)
-            if packed:
-                k.unclip()
+    planes = art[2][part]
+    if rotation:
+        px, py, ang, sx, sy = rotation
+        for p in planes:
+            k.rotate(
+                p.sprite, x + px, y + py, p.ink, ang, px - p.x - p.w / 2, py - p.y - p.h / 2, sx, sy
+            )
+        return
+    for group, clip in draw_groups(planes):
+        if clip:
+            left, top, right, bottom = clip
+            k.clip(x + left, y + top, right - left, bottom - top)
+        for p in group:
+            k.sprite(p.sprite, x + p.x - p.dx, y + p.y - p.dy, p.ink)
+        if clip:
+            k.unclip()
 
 
 def contacts():
@@ -311,13 +315,11 @@ def portrait(k, art, g, compact=True, boot=False):
         elif g == 4:
             brace = k.let(4, smooth(0.5 - 0.5 * cos(T, math.tau / 3.8)))
             effort = k.let(5, 0.62 * brace + 0.38 * E("demand"))
-            # evaShinji, torso joint at y=780 and jaw at y=249. The assembled
-            # silhouette follows the head displacement as a single rigid pose.
-            dy = h / 880 * ((780 - 249) * (0.035 * effort - 0.008) + 4 * effort)
+            dy = shinji_offset(h, effort)
         elif g == 3:
             dy = 2.6 * sin(T, 2.4)
         else:
-            dy = 1.2 * sin(T, 1.05)
+            dy = E_BOB * sin(T, 1.05)
     # Whole-pixel translation is required for every plane of a tinted atlas.
     dy = floor(dy + 0.5)
     k.xform(dx, dy)

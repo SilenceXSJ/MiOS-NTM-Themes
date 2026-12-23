@@ -12,8 +12,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 五档座舱 · P4"
-VERSION = "0.1.0-preview.4"
+TITLE = "EVA 五档座舱 · P5"
+VERSION = "0.1.0-preview.5"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),

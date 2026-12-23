@@ -1,0 +1,6 @@
+Reference SHA256  29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6  1022016 B
+Candidate SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b  990904 B
+Saved 31112 B. SDK simulation, 854x480 RGB, 60 Hz input.
+20 directed shifts plus A/E in both directions, 72 frames per pair.
+Compared 1584 shift frames, 60 poses and 6 boot frames.
+Total 1650 frames. Different pixels 0. Different state slots 0.

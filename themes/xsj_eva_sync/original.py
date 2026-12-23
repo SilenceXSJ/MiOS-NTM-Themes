@@ -7,6 +7,7 @@ Read the source's palette, engraved title paths, plate sizing, poses and SVG
 group names directly. Never rasterize from the gallery or a previous bitmap.
 """
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -159,6 +160,25 @@ LAYER_ORDER = {
     "x2": ("*",),
 }
 PART_CODE = {"ae": "E", "d": "D", "s": "S", "x1": "X1", "skull": "X1", "jaw": "X1", "x2": "X2"}
+E_BOB = 1.2
+
+
+def shinji_offset(height, effort):
+    # The shoulder at y=780 follows the jaw pivot at y=249 in the 880-unit SVG.
+    return height / 880 * ((780 - 249) * (0.035 * effort - 0.008) + 4 * effort)
+
+
+def visible_height(part, height):
+    """Retain every row that can enter the exclusive FOOT clip at any pose."""
+    if part == "ae":
+        lowest_dy = -E_BOB
+    elif part == "s":
+        # Both brace and demand are clamped to [0, 1]. Offset increases with effort.
+        lowest_dy = shinji_offset(height, 0)
+    else:
+        return height
+    top = RECTS[PART_CODE[part]].y + math.floor(lowest_dy + 0.5)
+    return min(height, math.ceil(FOOT - top))
 
 
 def collect_parts(node, inherited, parts):

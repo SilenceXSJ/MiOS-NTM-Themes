@@ -1,4 +1,4 @@
-Package SHA256  29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6
+Package SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
 NinebotDash Swift 1.0.4 and MiOS SDK, 854x480, 48 km/h, 1850 W, SOC 86%.
 Four input ticks on the source gear. Tick 0 changes the gear. Each tick is 1/60 s.
 RGB mean absolute error (0..255) over the full frame, including layout and host differences.

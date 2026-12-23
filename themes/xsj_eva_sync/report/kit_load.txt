@@ -1,0 +1,11 @@
+Package SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
+Kit V1/C1, 6720 frames at 60 Hz input, 112 s. Not a device FPS test.
+Peak 7.874423 screens. Frames above 8 screens: 0.
+Program or stage      frames   peak screens   peak time (s)
+Boot                     168       7.859034           2.300
+E                        304       7.705640          75.150
+D                       3160       7.777083          29.650
+S                       1008       7.799362          11.633
+X1                       982       7.872550          25.650
+X2                       798       7.874423          88.850
+Charge                   300       1.330627          56.617
