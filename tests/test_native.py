@@ -6,6 +6,7 @@
 import hashlib
 import math
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -30,9 +31,60 @@ def test_metadata_and_budget(package):
     assert (package.canvas_w, package.canvas_h) == (854, 480)
     assert set(package.progs) == set(range(11))
     assert max(n for pc, n in package.progs.values()) <= 12000
-    assert not any(op[0] in (sdk.NOP_CALL, sdk.NOP_JMP) for op in package.code)
+    # Straight-line leaves are forward-only and cannot call another leaf.
+    assert any(op[0] == sdk.NOP_CALL for op in package.code)
+    # P3 permits only bounded counter loops. The counter is private, the last
+    # iteration skips the back edge, and targets are relative to their program.
+    for start, count in package.progs.values():
+        ops = package.code[start : start + count]
+        for pc, (op, *_, target) in enumerate(ops):
+            if op == sdk.NOP_CALL:
+                assert pc < target < count
+                end = next(i for i in range(target, count) if ops[i][0] == sdk.NOP_RET)
+                assert end > target
+                assert not any(
+                    row[0]
+                    in (
+                        sdk.NOP_CALL,
+                        sdk.NOP_JMP,
+                        sdk.NOP_CMP_SKIP,
+                        sdk.NOP_STATE_STORE,
+                        sdk.NOP_APPROACH,
+                    )
+                    for row in ops[target:end]
+                )
+            if op != sdk.NOP_JMP:
+                continue
+            assert 1 <= target <= pc - 2
+            _, counter, _, _, _, _, _ = ops[target - 1]
+            assert counter in range(59, 62)
+            assert ops[target - 1][:4] == (sdk.NOP_SET_IMM, counter, 0, 0)
+            first = ops[target - 1][4]
+            assert first >= 0 and int(first) == first
+            assert ops[pc - 2][:5] == (sdk.NOP_ADD, counter, counter, 62, 1)
+            check = ops[pc - 1]
+            assert check[:4] == (sdk.NOP_CMP_SKIP, counter, 64, 0)
+            assert check[-1] == 1 and first < check[4] <= 256 and int(check[4]) == check[4]
+            assert all(
+                q[1] != counter
+                for q in ops[target : pc - 2]
+                if q[0]
+                in (
+                    sdk.NOP_SET_IMM,
+                    sdk.NOP_MOV,
+                    sdk.NOP_ADD,
+                    sdk.NOP_SUB,
+                    sdk.NOP_MUL,
+                    sdk.NOP_DIV_SAFE,
+                    sdk.NOP_CLAMP,
+                    sdk.NOP_SIN,
+                    sdk.NOP_STATE_LOAD,
+                    sdk.NOP_LERP,
+                    sdk.NOP_MATH_EX,
+                )
+            )
     assert len(package.sprites) <= 64 and len(package.fonts) <= 8
-    assert len(SLOTS) <= 30 and len(package.palette) <= 128
+    assert len(SLOTS) <= 32 and len(package.palette) <= 128
     assert package.flags == sdk.NTM_FLAGS_ALL | sdk.NTM_FLAG_HAS_POPUP
     assert len(list((THEME / "assets/src").glob("*.png"))) == 18
     assert len(list((THEME / "assets/artwork").glob("*.svg"))) == 5
@@ -110,6 +162,8 @@ def test_determinism():
     scene = scenes_for(art, True)
     native = compile_ntm(art, tokens(art[1]), scene)
     data = native.builder.pack()
+    assert max(native.fuel.values()) <= 12000
+    assert native.fuel[sdk.PROG_COCKPIT] > 0
     assert data == BINARY.read_bytes()
     assert (THEME / "report/budget.txt").read_text(encoding="utf-8") == report(native, data, art)
     assert hashlib.sha256(data).hexdigest() in report(native, data, art)
@@ -131,7 +185,7 @@ def test_first_frame_no_spurious_shift(package, gear):
     vm = Meter(package)
     vm.step(dict(DASHBOARD, gear_id=gear))
     assert vm.value("stage") == vm.value("target") == vm.value("gearLabel") == gear
-    assert vm.value("shift") == 1 and vm.value("iris") == 0
+    assert vm.value("shift") == 1 and vm.value("paint") == 0
     assert vm.value("speedFrac") == pytest.approx(0.6)
     assert vm.value("demand") == pytest.approx(1850 / 4000)
 
@@ -166,16 +220,18 @@ def test_interrupted_direction_and_mask_switch(package):
     vm.step(dict(DASHBOARD, gear_id=1))
     for _ in range(11):
         vm.step(dict(DASHBOARD, gear_id=5))
-    assert 0.2 < vm.value("iris") < 0.6 and vm.value("stage") == 1
-    was = vm.value("iris")
+    assert vm.value("source") == 1 and vm.value("stage") == 5
+    assert vm.value("paint") == 1 and vm.value("base") == 1
     vm.step(dict(DASHBOARD, gear_id=2))
-    assert abs(was - vm.value("iris")) < 0.06 and vm.value("direction") == -1
+    assert vm.value("direction") == -1 and vm.value("source") == 5
+    assert vm.value("shift") == pytest.approx(1 / (60 * 1.18))
+    assert vm.value("paint") == 0 and vm.value("base") == 5
     seen = set()
     for _ in range(90):
         vm.step(dict(DASHBOARD, gear_id=2))
         seen.add(vm.value("stage"))
-    assert seen == {1, 2}
-    assert vm.value("stage") == 2 and vm.value("shift") == 1 and vm.value("iris") == 0
+    assert seen == {5, 2}
+    assert vm.value("stage") == 2 and vm.value("shift") == 1 and vm.value("paint") == 0
 
 
 def test_accel_retrigger_and_regen_hysteresis(package):
@@ -325,6 +381,61 @@ def test_all_static_strings_have_glyphs(package):
             assert all(ord(c) in package.fonts[f]["glyphs"] for c in text), text
 
 
+def test_kit_and_package_polygon_vertices_agree_in_draw_order(package):
+    import json
+    import re
+    import struct
+
+    tokens = (THEME / "tokens.js").read_text(encoding="utf-8")
+    polygons = json.loads(tokens.split("const THEME_SPEC=", 1)[1].rstrip(";\n"))["polys"]
+    script = (THEME / "prototype.js").read_text(encoding="utf-8")
+    names = re.findall(r'K\.poly\("(p\d+)"', script)
+    assert len(names) == script.count("K.poly(")
+    assert set(names) == set(polygons)
+    # Compare in source order after inline expansion, including every
+    # reference to each shared instruction sequence.
+    packed = []
+    for start, count in package.progs.values():
+        ops = package.code[start : start + count]
+        for op, *_, n in ops:
+            if op == sdk.NOP_RET:
+                break
+            if op == sdk.NOP_CALL:
+                for tag, *_, value in ops[n:]:
+                    if tag == sdk.NOP_RET:
+                        break
+                    if tag == sdk.NOP_POLY:
+                        packed.append(value)
+            elif op == sdk.NOP_POLY:
+                packed.append(n)
+    for name, value in zip(names, packed, strict=True):
+        offset, length = value & 0xFFFFFF, value >> 24
+        points = [
+            [v / 16 for v in struct.unpack_from("<hh", package.alpha_pool, offset + i * 4)]
+            for i in range(length)
+        ]
+        assert polygons[name] == points
+
+
+def test_sdk_preview_has_host_chinese_font():
+    import ast
+
+    import ntm_preview
+    from fontTools.ttLib import TTFont
+
+    source = (ROOT / "sdk/tools/ntm_preview.py").read_text(encoding="utf-8")
+    with TTFont(ntm_preview.sdk.FONT_NOTO_SANS) as font:
+        chars = font.getBestCmap()
+        missing = {
+            c
+            for tok in ast.walk(ast.parse(source))
+            if isinstance(tok, ast.Constant) and isinstance(tok.value, str)
+            for c in tok.value
+            if 0x4E00 <= ord(c) <= 0x9FFF and ord(c) not in chars
+        }
+        assert not missing, sorted(missing)
+
+
 def test_unmodified_source_assets():
     assets = THEME / "assets"
     records = (assets / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
@@ -367,7 +478,53 @@ def test_full_impact_only_changes_code_budget():
     blob = option.builder.pack()
     expected = NtmPackage(BINARY.read_bytes())
     candidate = NtmPackage(blob)
-    assert len(blob) - len(expected.blob) == 6560
-    assert sdk.NTM_MAX_FILE_BYTES - len(blob) < MIN_FREE
+    # The optional reveal can add instructions only. Asset pools are shared.
+    extra = len(candidate.code) - len(expected.code)
+    assert extra > 0 and len(blob) - len(expected.blob) == 16 * extra
+    assert candidate.alpha_pool == expected.alpha_pool
+    assert len(expected.blob) <= sdk.NTM_MAX_FILE_BYTES - MIN_FREE
+    # Only the installed, settled cracks must pass the author's reserve.
+    # The full-impact measurement must stay under the VM's hard limits.
+    assert len(blob) <= sdk.NTM_MAX_FILE_BYTES
+    assert max(option.fuel.values()) < sdk.NTM_VM_FUEL
     for a, b in zip(candidate.sprites, expected.sprites, strict=True):
         assert a["img"].tobytes() == b["img"].tobytes()
+
+
+def test_expanding_shared_code_restores_full_instruction_stream(package, monkeypatch):
+    # Inline each CALL from the shipped bytes, rebase both kinds of branch,
+    # and compare the entire stream to an unfactored build. Never install it.
+    from shared import native as backend
+
+    monkeypatch.setattr(backend, "factor", lambda *_: set())
+    art = bake()
+    raw = compile_ntm(art, tokens(art[1]), scenes_for(art, True))
+    pid = sdk.PROG_COCKPIT
+    offset, size = package.progs[pid]
+    body = package.code[offset : offset + size]
+    expanded = []
+    positions = {}
+    for pc, ins in enumerate(body):
+        positions[pc] = len(expanded)
+        if ins[0] == sdk.NOP_CALL:
+            for j in range(ins[-1], size):
+                if body[j][0] == sdk.NOP_RET:
+                    break
+                expanded.append(body[j])
+        else:
+            expanded.append(ins)
+            if ins[0] == sdk.NOP_RET:
+                break
+    for pc, pos in positions.items():
+        ins = body[pc]
+        if ins[0] == sdk.NOP_JMP:
+            expanded[pos] = (*ins[:-1], positions[ins[-1]])
+        if ins[0] == sdk.NOP_CMP_SKIP:
+            expanded[pos] = (*ins[:-1], positions[pc + 1 + ins[-1]] - pos - 1)
+    # Inspect the raw program in memory. It would exceed the file size limit
+    # before shared instructions are extracted. Round operands as NTM1 does.
+    at, count = next((at, n) for program, at, n in raw.builder.progs if program == pid)
+    word = struct.Struct("<BBBBffI")
+    assert len(expanded) == count > size
+    for pc, (got, expected) in enumerate(zip(expanded, raw.builder.ops[at : at + count], strict=True)):
+        assert word.pack(*got) == word.pack(*expected), pc

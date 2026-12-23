@@ -132,6 +132,52 @@ def wave(t, freq=1.0, phase=0.0):
 class Scene:
     def __init__(self):
         self.ops = []
+        self.depth = 0
+
+    @contextmanager
+    def repeat(self, count, start=0):
+        """A bounded, unit-step loop with a private index in both renderers."""
+        if (
+            not isinstance(count, int)
+            or not isinstance(start, int)
+            or not 0 <= start < start + count <= 256
+            or self.depth >= 3
+        ):
+            raise ValueError((count, self.depth))
+        idx = node("index", self.depth)
+        inner = []
+        self.op("repeat", start, count, inner)
+        outer = self.ops
+        self.ops = inner
+        self.depth += 1
+        try:
+            yield idx
+        finally:
+            self.depth -= 1
+            self.ops = outer
+
+    def trace(self, steps, point, strokes, *, first=0, last=None, fill_to=None):
+        """Sample one curve. Split long paths on a shared vertex, never between samples."""
+        end = steps if last is None else last
+        if not 0 <= first < end <= steps:
+            raise ValueError((first, end, steps))
+        for start in range(first, end, 40):
+            length = min(40, end - start)
+            path = Scene()
+            path.op("move", *point(start))
+            path.depth = self.depth
+            with path.repeat(length, start + 1) as i:
+                path.op("vertex", *point(i))
+            for ink, width, alpha in strokes:
+                path.op("stroke", ink, width, alpha)
+            if fill_to is not None:
+                # Strokes leave the VM path intact. Extend it downwards only
+                # after drawing the open foam, avoiding vertical seam strokes.
+                y, ink, alpha = fill_to
+                path.op("vertex", point(start + length)[0], y)
+                path.op("vertex", point(start)[0], y)
+                path.op("fill", ink, alpha)
+            self.op("trace", path.ops)
 
     def op(self, kind, *args):
         self.ops.append((kind, args))

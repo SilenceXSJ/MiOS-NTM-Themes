@@ -30,7 +30,7 @@ def patch(file, changes, marker=""):
     file.write_text(original[:start] + edited, encoding="utf-8")
 
 
-def battery_sweep(preview):
+def match_canvas(preview):
     """Keep the original EVA code and change only the host viewport and inputs."""
     marker = 'if let reviewDir = parseArg("--dump-asuka-hud")'
     patch(
@@ -44,6 +44,16 @@ def battery_sweep(preview):
         topInset: base.topInset, floatingAnchor: base.floatingAnchor,
         floatingKeepout: base.floatingKeepout, brand: base.brand, screenSize: base.screenSize)""",
             ),
+        ],
+        marker,
+    )
+
+
+def battery_sweep(preview):
+    marker = 'if let reviewDir = parseArg("--dump-asuka-hud")'
+    patch(
+        preview,
+        [
             ('for mode in ["cruise"] {', 'for percent in 0...100 {\n        let mode = "cruise"'),
             ("for gear in gears {", "for gear in gears where gear.raw == 1 {"),
             ("vehicleBatteryPercent: 86", "vehicleBatteryPercent: percent"),
@@ -58,7 +68,40 @@ def battery_sweep(preview):
     preview.write_text(text[:start] + "    }\n" + text[end:], encoding="utf-8")
 
 
-def render(host, path, jobs, sweep=False):
+SHIFT_FRAMES = (1, 5, 9, 12, 14, 16, 20, 24, 28, 30, 36, 42, 50, 56, 64, 70)
+
+
+def shift_refs(preview):
+    """Exercise the actual host gear-change detector, keeping the EVA renderer intact."""
+    marker = 'if let reviewDir = parseArg("--dump-asuka-hud")'
+    steps = ",".join(map(str, SHIFT_FRAMES))
+    start = "            snap.timestamp = time.addingTimeInterval(-4)"
+    stop = "            snap.timestamp = time\n            guard let pixels"
+    text = preview.read_text()
+    i = text.index(start, text.index(marker))
+    j = text.index(stop, i)
+    loop = """            let target = snap.vehicleGear
+            let source = [0:6,1:0,2:1,3:2,5:3,6:5][gear.raw]!
+            for tick in -4...71 {
+                snap.vehicleGear = tick < 0 ? .fromNinebotRaw(source) : target
+                snap.timestamp = time.addingTimeInterval(Double(tick)/60)
+                guard let buffer = renderer.renderPixelBuffer(snapshot: snap, theme: .asukaSync, screenProfile: screen)
+                    else { throw CocoaError(.fileWriteUnknown) }
+                if [STEPS].contains(tick) {
+                    guard let image = renderer.makeCGImage(from: buffer) else { throw CocoaError(.fileWriteUnknown) }
+                    let file = String(format: "%@-%02d.png", target.label, tick)
+                    try writePreviewPNG(image, to: dir.appendingPathComponent(file))
+                }
+            }
+"""
+    preview.write_text(
+        text[:i]
+        + loop.replace("STEPS", steps)
+        + text[j:].replace("snap.timestamp = time", "snap.timestamp = time.addingTimeInterval(1.2)", 1)
+    )
+
+
+def render(host, path, jobs, sweep=False, native_width=False, shifts=False):
     with tempfile.TemporaryDirectory(prefix="eva-reference-") as tmp:
         copy = Path(tmp)
         shutil.copyfile(host / "Package.swift", copy / "Package.swift")
@@ -94,6 +137,10 @@ def render(host, path, jobs, sweep=False):
             ],
             'if let reviewDir = parseArg("--dump-asuka-hud")',
         )
+        if sweep or native_width or shifts:
+            match_canvas(copy / "Sources/NinebotDashPreview/main.swift")
+        if shifts:
+            shift_refs(copy / "Sources/NinebotDashPreview/main.swift")
         if sweep:
             battery_sweep(copy / "Sources/NinebotDashPreview/main.swift")
         subprocess.run(
@@ -110,6 +157,8 @@ def render(host, path, jobs, sweep=False):
         )
         path.mkdir(parents=True, exist_ok=True)
         names = [f"E-{i}.png" for i in range(101)] if sweep else [f"{code}-cruise.png" for code in CODES]
+        if shifts:
+            names = [f"{code}-{step:02}.png" for code in CODES for step in SHIFT_FRAMES]
         for name in names:
             shutil.copyfile(out / name, path / name)
 
@@ -118,8 +167,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", type=Path, help="Local trusted NinebotDash source tree")
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--e-battery", action="store_true", help="E at 854x480 for each whole percent")
+    parser.add_argument("--native-width", action="store_true", help="Match the 854-pixel NTM canvas")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--shifts", action="store_true", help="Full-screen transition samples at 854x480")
+    mode.add_argument("--e-battery", action="store_true", help="E at 854x480 for each whole percent")
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
-    out = args.out or ROOT / ("build/reference-e" if args.e_battery else "build/reference")
-    render(args.host.resolve(), out.resolve(), args.jobs, args.e_battery)
+    folder = "reference-shifts" if args.shifts else "reference-e" if args.e_battery else "reference"
+    out = args.out or ROOT / "build" / folder
+    render(args.host.resolve(), out.resolve(), args.jobs, args.e_battery, args.native_width, args.shifts)

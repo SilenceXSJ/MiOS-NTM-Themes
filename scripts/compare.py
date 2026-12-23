@@ -51,6 +51,7 @@ def save_pair(path, frames):
 
 def main():
     vm = Replay()
+    vm.count_fetches()
     frames = json.loads((REVIEW / "frames.json").read_text(encoding="utf-8"))
     trace = json.loads((REVIEW / "trace.json").read_text(encoding="utf-8"))
     keyframes = {round(row["R"]["TIME_S"] * 60): (int(at), row) for at, row in frames.items()}
@@ -112,7 +113,10 @@ def main():
         f"Review if RGB MAE > {MAE_LIMIT} or 4x MAE > {COARSE_LIMIT}   Flagged {len(flagged)}",
         f"Peak Kit estimate  {max(r['screens'] for r in frames.values()):.3f} screens   {max(r['fuel'] for r in frames.values())} instructions",
         "",
-        "Time(s)  RGB MAE  4x MAE   screens   instructions   stage   pass   program(s)",
+        "Peak executed NTM instructions over sampled frames, per program",
+        "   ".join(f"{pid}={value}" for pid, value in sorted(vm.peak.items())),
+        "",
+        "Time(s)  RGB MAE  4x MAE   screens   Kit estimate   stage   pass   program(s)",
     ]
     for at, r, a, b, flag in rows:
         report.append(

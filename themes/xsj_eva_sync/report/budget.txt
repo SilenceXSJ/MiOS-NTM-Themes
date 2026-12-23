@@ -1,24 +1,24 @@
-EVA 六档座舱 · P2  v0.1.0-preview.2  xsj_eva_sync  V1/C1
-SHA256 eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14
-File 1038048 / 1048576 bytes   Free 10528 bytes
-Sprites 64/64 (724842 B)   Polygons & alignment 7006 B
-Glyphs 274    Font masks incl. padding 77728 B
-Fonts 8/8   Palette 97/128   Programs 11/16
-State 30/32   Code 13753 words (220048 B)
-Strings 1188 B   Palette 388 B   Header and tables 6848 B
+EVA 六档座舱 · P3  v0.1.0-preview.3  xsj_eva_sync  V1/C1
+SHA256 eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
+File 1039540 / 1048576 bytes   Free 9036 bytes
+Sprites 64/64 (724842 B)   Polygons & alignment 14386 B
+Glyphs 275    Font masks incl. padding 79064 B
+Fonts 8/8   Palette 118/128   Programs 11/16
+State 32/32   Code 13293 words (212688 B)
+Strings 1220 B   Palette 472 B   Header and tables 6868 B
 
-Program            words   bytes
-boot                2157   34512
-cockpit            10089  161424
-leftMenu              56     896
-pwr                  137    2192
-music                249    3984
-trip                 130    2080
-msg                  234    3744
-navi                 227    3632
-charge               124    1984
-set                  305    4880
-popup                 45     720
+Program            words   bytes  worst-case ops (upper bound)
+boot                1020   16320      7645
+cockpit            10767  172272     11782
+leftMenu              56     896        56
+pwr                  137    2192       126
+music                249    3984       238
+trip                 130    2080       119
+msg                  234    3744       223
+navi                 227    3632       205
+charge               123    1968       123
+set                  305    4880       294
+popup                 45     720        45
 
 Source planes   width x height    layers     A8 bytes (standalone)
 ae               224 x  379      15        111097

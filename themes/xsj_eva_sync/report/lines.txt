@@ -1,0 +1,23 @@
+NTM SHA256  eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
+854 x 480   48 km/h   1850 W   SOC 86%   60 Hz input / 7 s per gear
+Every SDK frame rendered. Single-layer coverage at x=32..281, 8-connected, no blank columns.
+Samples evaluated against Swift phase/envelope for E, D, S and X2. A uses the original pulse path.
+X1 checks individual spike geometry. No real firmware timing inferred.
+
+A    420 frames   peak cockpit  4083 ops
+    main  8 vertices, one-pixel columns 0.000/250, max joint delta 0.0000000 px, max sample error 0.000000 px
+E    420 frames   peak cockpit  7750 ops
+    echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000012 px
+    main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000012 px
+D    420 frames   peak cockpit  6827 ops
+    echo 81 vertices, one-pixel columns 0.000/250, max joint delta 0.0000095 px, max sample error 0.000016 px
+    main 81 vertices, one-pixel columns 0.000/250, max joint delta 0.0000095 px, max sample error 0.000018 px
+S    420 frames   peak cockpit  7692 ops
+    echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000015 px
+    main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000097 px, max sample error 0.000016 px
+X1   420 frames   peak cockpit  4518 ops
+    18 independent spikes in every frame
+X2   420 frames   peak cockpit  6863 ops
+    echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000329 px, max sample error 0.000035 px
+    main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000433 px, max sample error 0.000044 px
+    Two independent 8-on / 4-off limit rails in every frame

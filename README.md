@@ -2,13 +2,17 @@
 
 这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 六档座舱**，六个行驶档位共用一个安装包。
 
-[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.2](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.2) · [24 秒换档录像](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/eva-six-gears.mp4) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
+[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.3](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.3) · [交互模拟](docs/验收.md#交互模拟) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
 
 > **预览版**　面向 854 × 480 的 MiOS v1.6.4。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
 
 ![从 NTM 安装包直接离线渲染的六档座舱，按 A、E、D、S、X1、X2 排列](previews/eva-six-gears.png)
 
-**P2 更新**　E 档右下角电量条恢复原版直角槽、五根固定刻线和青绿渐变。[查看 Swift、P1 与 P2 的电量对照](themes/xsj_eva_sync/report/compare_e_battery.png)
+**换档**　按原版 Swift 重做了六种全屏过渡，持续 1.18 秒。安装包按实时输入绘制，支持在[本机模拟器](docs/验收.md#交互模拟)里重播、暂停和拖动换档进度。[Swift 与安装包同一时刻的画面](themes/xsj_eva_sync/report/compare_shifts.png)只包含这两个来源。
+
+**P3 更新**　按原版 Swift 逐项区分连续笔画、开口、刻度和虚线。A、E、S、X1、X2 加入各自的低亮底纹，D 沿用蜂窝与雷达。保留原始角色图集和 E 档五刻线电量槽。
+
+[波形原图](themes/xsj_eva_sync/report/compare_waves.png) · [电量条对照](themes/xsj_eva_sync/report/compare_e_battery.png) · [30 种换档记录](themes/xsj_eva_sync/report/shifts.txt) · [SDK 九场景](themes/xsj_eva_sync/report/sdk_preview.png) · [六项菜单](themes/xsj_eva_sync/report/sdk_modals.png)
 
 ## EVA 六档座舱
 
@@ -16,21 +20,21 @@
 
 | 档位 | 画面 |
 | --- | --- |
-| A | 绫波零、冷月格纳架与银蓝光学刻尺 |
-| E | 绫波零、LCL 培养舱与双向液柱 |
-| D | 明日香、橙色雷达与同步频谱 |
-| S | 碇真嗣、肩部机架与双轨平显 |
-| X1 | 初号机、落地裂隙、抬头张颚与气浪 |
-| X2 | 兽化贰号机、交叉斩、束缚栓与刀锋高光 |
+| A | 绫波零、冷月格纳架、月面校准环与银蓝刻尺 |
+| E | 绫波零、LCL 培养舱、液流纹与双向液柱 |
+| D | 明日香、蜂窝雷达与同步频谱 |
+| S | 碇真嗣、肩部机架、斜向推进纹与双轨平显 |
+| X1 | 初号机、八边形力场、落地裂隙、抬头张颚与气浪 |
+| X2 | 兽化贰号机、拘束齿与爪痕、交叉斩与刀锋高光 |
 
-切换持续 1.18 秒。P、坡驻 H 及未知档位使用 D 背板，状态文字独立显示。开机充电时保留六项菜单，待机充电使用全屏画面。倒车提示消失后，R 跟随独立倒车状态。
+P、坡驻 H 及未知档位使用 D 背板，状态文字独立显示。开机充电时保留六项菜单，待机充电使用全屏画面。倒车提示消失后，R 跟随独立倒车状态。
 
 ## 取用安装包
 
-只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/xsj_eva_sync.ntm)**。包大小 **1,038,048 B**，距 1 MiB 上限还剩 **10,528 B**。源码、对拍图、录像和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) 核对文件。
+只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/xsj_eva_sync.ntm)**。包大小 **1,039,540 B**，距 1 MiB 上限还剩 **9,036 B**。源码、对拍图和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/SHA256SUMS.txt) 核对文件。
 
 ```text
-eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14  xsj_eva_sync.ntm
+eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588  xsj_eva_sync.ntm
 ```
 
 仅适用于已经运行兼容 MiOS 的仪表。请先参阅[固件作者的版本说明与导入流程](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/tree/c9ec3346a26502c3ff3f1348e19da5ac6b9f4201#readme)，确认版本与 `/data` 实际可用空间。停车状态下在 `miosflasher` 卡片 4「外部主题管理与无线上传」选择「选择本地 `.ntm` 主题包」。需要回退时使用「切回内置默认主题」。此仓库不提供整机固件。
@@ -38,7 +42,7 @@ eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14  xsj_eva_sync.n
 ## 移植与验收
 
 - [移植记录](docs/移植记录.md)列出原版 Swift 函数、几何尺寸、档位映射和简化项。五份角色矢量母稿按实际显示区域渲染。X1 直接画最终裂痕，保留头部与下颚动作。
-- [验收与复现](docs/验收.md)列出 SDK 校验、浏览器性能、原版对照和待验证项目。模拟结果不能代替真车表现。
+- [验收与复现](docs/验收.md)列出 SDK 校验、换档验证、原版对照和待验证项目。模拟结果不能代替真车表现。
 - [主题定义卡](themes/xsj_eva_sync/主题定义卡.md) · [特效实现单](themes/xsj_eva_sync/特效实现单-六档座舱.md) · [预算](themes/xsj_eva_sync/report/budget.txt) · [角色校验](themes/xsj_eva_sync/report/artwork.txt) · [社区分享草稿](docs/投稿草稿.md)
 
 ## 本地构建
@@ -54,6 +58,8 @@ python -m pip install -r requirements.txt
 python themes/xsj_eva_sync/build_xsj_eva_sync.py
 python sdk/tools/ntm_sdk.py validate themes/xsj_eva_sync/xsj_eva_sync.ntm
 ```
+
+验证安装包时运行 `python scripts/simulate.py --open`，作者 SDK 直接读取仓库中的 `.ntm`。本地可调档位、电量、速度和功率，支持暂停、单帧、换档回放、进度定位、充电和菜单。详见[模拟说明](docs/验收.md#交互模拟)。
 
 已克隆的仓库可执行 `git submodule update --init sdk`。打开 [主题目录](themes/xsj_eva_sync) 中的 `index.html` 即可离线审阅。发布包固定为 V1 / C1，网页内的其他方案仅供评审。
 

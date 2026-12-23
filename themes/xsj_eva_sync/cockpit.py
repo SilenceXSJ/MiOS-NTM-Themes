@@ -5,8 +5,9 @@
 
 from design import GEARS, scene_values
 from drive import footer, instruments
-from shifts import shift
-from stage import BOOST, PHASE, T, stage
+from hardware import backdrop
+from shifts import mask_old_deck, portal_clip, projection, restore_deck, shift
+from stage import BOOST, PHASE, T, foreground
 
 from shared.scene import (
     Scene,
@@ -196,19 +197,32 @@ def cockpit(art, compact):
     with k.when(full, ">", 0.5):
         scene_values(k)
         for g in GEARS:
+            with k.when(E("base"), "==", g):
+                backdrop(k, g)
+        portal_clip(k, True)
+        scene_values(k)
+        for g in GEARS:
             with k.when(E("stage"), "==", g):
-                stage(k, art, g, compact)
+                foreground(k, art, g, compact)
+        portal_clip(k, False)
+        mask_old_deck(k)
+        scene_values(k)
+        for g in GEARS:
+            with k.when(E("base"), "==", g):
                 k.annotate("instrument_" + str(g))
-                scene_values(k)
                 instruments(k, g)
+        restore_deck(k)
+        with k.when(E("paint"), "==", 1):
+            projection(k)
         k.annotate("common_hud")
         with k.when(R("CARD_ANIM"), "<", 0.001):
-            shift(k)
             scene_values(k)
             high_energy(k)
         power_on_charge(k)
         footer(k)
         header(k)
+        with k.when(R("CARD_ANIM"), "<", 0.001):
+            shift(k)
         # Dim only the two bands reserved for the firmware's stock lamps.
         k.rect(148, 0, 165, 10, "BG", 0.67)
         k.rect(558, 0, 215, 10, "BG", 0.67)

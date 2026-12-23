@@ -152,28 +152,91 @@ def face01(k, art, x, y):
     k.reset()
     with k.when(rel, ">", 0):
         with k.when(rel, "<", 1.45):
-            for i in range(3):
-                q = k.let(1, clamp((rel - i * 0.12) / 1.08))
-                k.arc(
-                    x + 96,
-                    y + 133,
-                    8 + 142 * q,
-                    102,
-                    235,
-                    "ICE" if i else "white5",
-                    2.8 - i * 0.55,
-                    0.76 * (1 - q),
-                )
-                k.line(
-                    x + 88 - 76 * q,
-                    y + 132 + i * 5,
-                    x + 64 - 93 * q,
-                    y + 128 + i * 9,
-                    "INK",
-                    1.6,
-                    0.74 * (1 - q),
-                )
+            wavefronts(k, x + 96, y + 133, rel)
             k.glow(x + 95, y + 131, 24, "MINT", 1 - clamp(rel / 0.38))
+
+
+def wavefronts(k, x, y, release):
+    """asukaX1Wavefront. Four independent closed crests with seven short slips each."""
+    src = section("private let asukaX1Pulses = [", "\n]")
+    pulses = re.findall(r"AsukaX1Pulse\(([^)]+)\)", src)
+    count = int(
+        field(section("private let asukaX1WaveSamples", "private struct AsukaX1Wave"), r"= (\d+)")
+    )
+    assert len(pulses) == 4 and count == 48
+    extent = math.hypot(max(x, 854 - x), max(y, 480 - y))
+    for index, raw in enumerate(pulses):
+        delay, duration, weight, span, reach, initial, final, strength = map(
+            float, re.findall(r": ([.0-9]+)", raw)
+        )
+        # One Q4 contour per pulse. The radius evolves at runtime, while the
+        # small angular ripple is sampled once near the visible leading edge.
+        wobble = 1.7 * 0.16 + 1.13 * index
+        contour = []
+        for i in range(count):
+            a = math.tau * i / count
+            scale = 64 * (1 + 0.011 * math.sin(5 * a + wobble) + 0.007 * math.cos(8 * a - wobble * 1.3))
+            contour.append((math.cos(a) * scale, math.sin(a) * scale))
+        q = k.let(1, (release - delay) / duration)
+        with k.when(q, ">", 0):
+            with k.when(q, "<", 1):
+                fade = k.let(2, strength * smooth(q / 0.045) * (1 - smooth((q - 0.60) / 0.40)))
+                travel = k.let(3, weight * ease(q * span) + (1 - weight) * q)
+                width = k.let(4, initial + (final - initial) * q)
+                crest = k.let(5, extent * reach * travel + 0.33 * width)
+                for radius, ink, lw, alpha in (
+                    (crest - 0.57 * width, "ICE", min(42, initial * 0.82), 0.15),
+                    (crest - 5, "PURPLE", 2.2, 0.42),
+                    (crest + 4, "LIME", 1.55, 0.32),
+                    (crest, "white5", 2.65, 0.78),
+                ):
+                    sx = radius / 64 * (1.04 - 0.04 * travel)
+                    sy = radius / 64 * (0.94 + 0.06 * travel)
+                    k.poly(contour, x, y, ink, sx, sy, mode=1, w=lw, a=fade * alpha)
+                for i in range(7):
+                    start = (i * 7 + index * 3) % count
+                    u, v = contour[start]
+                    forward = clamp((v - u) * 0.70 / 64)
+                    slip = (contour + contour)[start : start + 3 + i % 3]
+                    scale = (crest - width * (0.20 + 0.12 * (i % 3))) / 64
+                    k.poly(
+                        slip,
+                        x,
+                        y,
+                        "white5",
+                        scale,
+                        scale,
+                        mode=2,
+                        w=1.9,
+                        a=fade * (0.22 + 0.3 * forward),
+                    )
+
+
+def weapon_light(k, rect, beast):
+    """evaWeaponLight follows the blade using its parent portrait transform."""
+    unit = rect.h / 900
+    x = rect.x + rect.w / 2 + ((10 - 335) if beast else (230 - 323)) * unit
+    y = rect.y + (544 if beast else 8) * unit
+    energy = k.let(
+        4, 0.62 + 0.38 * clamp(0.35 * E("speedFrac") + 0.65 * clamp(E("demand") + E("regen")))
+    )
+    pulse = energy * (0.73 + 0.15 * sin(T, 6.2 if beast else 4.2))
+    size = k.let(
+        5, rect.h * (0.134 if beast else 0.088) * (0.65 + 0.55 * (pulse * (1 - BOOST) + BOOST)) * unit
+    )
+    k.glow(x, y, size * 0.68, "EMBER" if beast else "HOT", 0.86)
+    vx, vy = (-0.978, 0.209) if beast else (0.39, -0.92)
+    for dx, dy, tail, span, half in (
+        (vx, vy, 0.36 if beast else 0.72, 1.45, 0.085),
+        (-vy, vx, 0.18, 0.56, 0.055),
+    ):
+        # Scale the template up before Q4 quantization to retain very fine tips.
+        pts = [
+            ((t * span - tail) * dx - q * half * dy, (t * span - tail) * dy + q * half * dx)
+            for t, q in ((0, 0), (0.28, 1), (1, 0), (0.4, -0.57))
+        ]
+        k.poly([(px * 64, py * 64) for px, py in pts], x, y, "PEACH", size / 64, size / 64)
+    k.dot(x, y, size * 0.041, "white6")
 
 
 def blink(k, g, rect):
@@ -233,13 +296,18 @@ def portrait(k, art, g, compact=True, boot=False):
     x, y, w, h = rect.x, rect.y, rect.w, rect.h
     part = ("ae", "ae", "d", "s", "x1", "x2")[g - 1]
     k.annotate("portrait_" + str(g))
-    k.glow(x + w * 0.5, y + h * 0.44, h * (0.38 if g == 5 else 0.52), c, 0.24)
+    radius = h * (0.38 if g == 5 else 0.52)
+    if not boot:
+        radius = radius * (0.3 + 0.7 * clamp((E("shift") - 0.78) / 0.22))
+    k.glow(x + w * 0.5, y + h * 0.44, radius, c, 0.24)
     dx = dy = 0
     if not boot:
         if g == 5:
             cracks(k, x, y, compact)
         elif g == 6:
-            dy = -2.16 * sin(T, math.tau / 3.40)
+            shake = k.let(4, 7 * clamp((0.72 - E("shift")) / 0.56))
+            dx = floor(shake * sin(T, 110) + 0.5)
+            dy = -2.16 * sin(T, math.tau / 3.40) + shake * cos(T, 128)
         elif g == 4:
             brace = k.let(4, smooth(0.5 - 0.5 * cos(T, math.tau / 3.8)))
             effort = k.let(5, 0.62 * brace + 0.38 * E("demand"))
@@ -305,9 +373,10 @@ def portrait(k, art, g, compact=True, boot=False):
                 d,
                 0.40 + 0.36 * E("demand") + 0.28 * BOOST,
             )
-        k.line(x + 7, y + 218, x + 89, y + 193, "NITRO_FX", 2, 0.36 + 0.51 * BOOST)
+        weapon_light(k, rect, True)
     k.reset()
     if g == 5:
+        weapon_light(k, rect, False)
         face01(k, art, x, y)
     else:
         length = 46 if g in (1, 2, 4) else 22
@@ -330,9 +399,7 @@ def watermark(k, g):
     k.reset()
 
 
-def stage(k, art, g, compact, boot=False):
-    k.annotate("backplate_" + str(g))
-    backdrop(k, g)
+def foreground(k, art, g, compact, boot=False):
     k.view("art")
     if g != 3:
         k.clip(300, TOP, 331, 374)
@@ -344,3 +411,9 @@ def stage(k, art, g, compact, boot=False):
     portrait(k, art, g, compact, boot)
     k.unclip()
     k.view()
+
+
+def stage(k, art, g, compact, boot=False):
+    k.annotate("backplate_" + str(g))
+    backdrop(k, g, boot)
+    foreground(k, art, g, compact, boot)

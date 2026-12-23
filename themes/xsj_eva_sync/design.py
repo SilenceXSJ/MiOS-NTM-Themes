@@ -12,8 +12,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 六档座舱 · P2"
-VERSION = "0.1.0-preview.2"
+TITLE = "EVA 六档座舱 · P3"
+VERSION = "0.1.0-preview.3"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),
@@ -66,6 +66,11 @@ BASIC = {
     "MAGENTA": "FF508E",
     "EMBER": "FF9A24",
     "PEACH": "FFCB7E",
+    "BLACK": "000000",
+    "DOOR_TOP": "080C12",
+    "DOOR_BASE": "1E242B",
+    "COMBAT": "050C1A",
+    "FLASH": "E6FFF5",
     "GLASS": "04050700",
     "HORIZON": "40374900",
 }
@@ -96,7 +101,24 @@ ALTERNATE = dict(
 # evaReservoir uses two opacity stops of the same ink, then evaGreen.
 # REGEN is already evaGreen in the original palette.
 assert BASIC["REGEN"] == EVA_GREEN
+
+
+def blend(rgb, left, right, amount):
+    channels = zip(bytes.fromhex(rgb[left]), bytes.fromhex(rgb[right]), strict=True)
+    return bytes(round(a + (b - a) * amount) for a, b in channels).hex().upper()
+
+
 for scheme in (BASIC, ALTERNATE):
+    for name, opacity in zip(("A_START", "A_MID"), ECO_ALPHAS, strict=True):
+        scheme[name] = scheme["ICE"] + f"{round(opacity * 255):02X}"
+    for pulse in range(1, 11):
+        f = 0.058 * pulse
+        scheme[f"FLASH_{pulse}"] = blend(scheme, "BG", "FLASH", f / (0.68 + 0.32 * f))
+    scheme["LCL_MID"] = scheme["PALE"] + "2E"
+    scheme["LCL_END"] = scheme["MINT"] + "00"
+    scheme["FROST"] = blend(scheme, "ICE", "white1", 0.49)
+    scheme["DUCT"] = blend(scheme, "BG", "MINT", 0.29)
+    scheme["FLANGE"] = blend(scheme, "BG", "MINT", 0.20)
     for name, opacity in zip(("ECO_START", "ECO_MID"), ECO_ALPHAS, strict=True):
         scheme[name] = scheme["MINT"] + f"{round(opacity * 255):02X}"
 
@@ -144,7 +166,7 @@ def tokens(ink):
     }
 
 
-SLOT_NAMES = "init last target stage iris direction run secs demand regen returnMix burst menu cursor start pos move turn flash left right hazard plug reverse ready launch face gearLabel shift speedFrac".split()
+SLOT_NAMES = "init last target stage base direction run secs demand regen returnMix burst menu cursor start pos move turn flash left right hazard plug reverse ready launch face gearLabel shift speedFrac source paint".split()
 SLOTS = {name: i for i, name in enumerate(SLOT_NAMES)}
 
 
@@ -163,6 +185,7 @@ def engine():
     with k.when(first, "==", 0):
         for name, val in dict(
             last=E("target"),
+            source=E("target"),
             stage=E("target"),
             direction=1,
             shift=1,
@@ -177,23 +200,40 @@ def engine():
         ).items():
             k.save(name, val)
     k.annotate("edge")
-    # A partial close reverses from the current aperture on an interrupted shift.
+    # A new event starts at elapsed=0 with the previous requested gear as its source.
     with k.when(E("last"), "!=", E("target")):
         k.save("direction", 1)
         with k.when(E("target"), "<", E("last")):
             k.save("direction", -1)
+        k.save("source", E("last"))
         k.save("last", E("target"))
-        k.save("shift", clamp(E("iris") * 0.36))
+        k.save("stage", E("source"))
+        k.save("shift", 0)
     with k.when(E("ready"), "!=", R("READY")):
         k.save("ready", R("READY"))
         k.save("launch", 0)
+        k.save("shift", 1)
     k.save("launch", clamp(E("launch") + dt / t["UNLOCK"]))
     k.save("shift", clamp(E("shift") + dt / t["SHIFT"]))
-    k.save("iris", clamp(E("shift") / 0.36) * (1 - clamp((E("shift") - 0.44) / 0.54)))
-    with k.when(E("target"), "!=", E("stage")):
-        with k.when(E("shift"), ">=", 0.40):
-            k.save("stage", E("target"))
-            k.save("face", 0)
+    p = k.let(0, E("shift"))
+    k.save("paint", 0)
+    with k.when(p, "<", 1):
+        for g, at in enumerate((0.40, 0.412, 0.428, 0.215, 0.055, 0.20), 1):
+            with k.when(E("target"), "==", g):
+                with k.when(p, ">" if g == 6 else ">=", at):
+                    with k.when(E("stage"), "!=", g):
+                        k.save("stage", g)
+                        k.save("face", 0)
+                if g in (2, 3, 4, 5):
+                    lo, hi = {2: (0.23, 0.6), 3: (0.035, 0.75), 4: (0.001, 0.46), 5: (0.001, 0.21)}[g]
+                    with k.when(p, ">", lo):
+                        with k.when(p, "<", hi):
+                            k.save("paint", 1)
+    with k.when(p, ">=", 1):
+        k.save("stage", E("target"))
+    k.save("base", E("stage"))
+    with k.when(E("paint"), "==", 1):
+        k.save("base", E("source"))
     k.annotate("gear_label")
     # Keep the normalized stage independent of the OEM gear name.
     k.save("gearLabel", -1)

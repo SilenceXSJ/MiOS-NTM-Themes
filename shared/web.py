@@ -27,6 +27,8 @@ def js(x):
         return "R." + q[0]
     if op == "state":
         return "E." + q[0]
+    if op == "index":
+        return "i" + str(q[0])
     if op == "temp":
         return "r" + str(q[0])
     if op == "ext":
@@ -55,12 +57,25 @@ def js(x):
     ] + f"({a})"
 
 
-def statements(ops, level=1):
+def statements(ops, polys, level=1, depth=0):
     def call(name, *args):
         return f"K.{name}(" + ",".join(map(js, args)) + ");"
 
     for op, p in ops:
         indent = "  " * level
+        if op == "repeat":
+            first, count, inner = p
+            yield indent + f"for (let i{depth}={first}; i{depth}<{first + count}; ++i{depth}) {{"
+            yield from statements(inner, polys, level + 1, depth + 1)
+            yield indent + "}"
+            continue
+        if op == "trace":
+            # Share the sampled vertices between glow and core strokes, just as
+            # the VM does. Scoping lets successive curves reuse the same name.
+            yield indent + "{"
+            yield from statements(p[0], polys, level + 1, depth)
+            yield indent + "}"
+            continue
         if op == "when":
             x, cmp, y, inner = p
             test = (
@@ -69,10 +84,26 @@ def statements(ops, level=1):
                 else f"{js(x)} {cmp} {js(y)}"
             )
             yield indent + "if (" + test + ") {"
-            yield from statements(inner, level + 1)
+            # Separate the larger branches so the browser can prepare each
+            # renderer independently without a single giant cockpit body.
+            if len(inner) >= 128:
+                yield indent + "  const drawSection = (function drawSection() {"
+                yield from statements(inner, polys, level + 2, depth)
+                yield indent + "  });"
+                yield indent + "  drawSection();"
+            else:
+                yield from statements(inner, polys, level + 1, depth)
             yield indent + "}"
             continue
-        if op == "save":
+        if op == "move":
+            s = f'const points = [{{op:"M",x:{js(p[0])},y:{js(p[1])}}}];'
+        elif op == "vertex":
+            s = f'points.push({{op:"L",x:{js(p[0])},y:{js(p[1])}}});'
+        elif op == "fill":
+            s = f"K.path(points,{js(p[0])},{{fill:true,alpha:{js(p[1])}}});"
+        elif op == "stroke":
+            s = f"K.path(points,{js(p[0])},{{lw:{js(p[1])},alpha:{js(p[2])}}});"
+        elif op == "save":
             s = f"E.{p[0]}={js(p[1])}; S.set('{p[0]}',E.{p[0]}); S._calls++;"
         elif op == "let":
             s = f"r{p[0]}={js(p[1])};"
@@ -110,7 +141,10 @@ def statements(ops, level=1):
             )
         elif op == "poly":
             pts, x, y, c, sx, sy, angle, mode, w, alpha = p
-            s = f"K.poly({js(pts)},{js(x)},{js(y)},{js(c)},{{sx:{js(sx)},sy:{js(sy)},ang:{js(angle)},mode:{mode},lw:{w},alpha:{js(alpha)}}});"
+            # The Kit accepts named immutable point lists, avoiding repeated
+            # array allocation on every draw. The NTM already shares its pool.
+            name = polys.setdefault(pts, f"p{len(polys)}")
+            s = f"K.poly({js(name)},{js(x)},{js(y)},{js(c)},{{sx:{js(sx)},sy:{js(sy)},ang:{js(angle)},mode:{mode},lw:{w},alpha:{js(alpha)}}});"
         elif op == "diag":
             x, y, w, h, step, c, t = p
             s = f"K.diag({y},{h},{step},{js(c)},{js(t)},{{x0:{x},x1:{x + w}}});"
@@ -154,31 +188,33 @@ def statements(ops, level=1):
         yield indent + s
 
 
-def functions(scenes, slots, layout):
+def functions(scenes, slots, layout, polys):
     lines = [
         "// Generated Kit functions. Edit the scene source, then rebuild.",
         "const mod=(v,d)=>v-d*Math.floor(v/d), divide=(v,d)=>Math.abs(d)<1e-4?0:v/d;",
         "const layout=" + quote(layout) + ";",
     ]
+    # Parenthesized function expressions let Chromium compile these known
+    # entry points at page load. No draw or simulated step is skipped.
     for name, scene in scenes.items():
         if name == "engine":
             lines.extend(
                 [
-                    "function engine(S,R,V) {",
+                    "const engine = (function engine(S,R,V) {",
                     "  const E={" + ",".join(f"{k}:S.var('{k}')" for k in slots) + "};",
                 ]
             )
         elif name == "boot":
             lines.append(
-                "function boot(K,R,V) {\n  const E={face:0,demand:0,speedFrac:0,stage:3,shift:1,gearLabel:0,plug:0};"
+                "const boot = (function boot(K,R,V) {\n  const E={face:0,demand:0,speedFrac:0,stage:3,shift:1,gearLabel:0,plug:0};"
             )
         else:
-            lines.append(f"function {name}(K,R,E,V) {{")
+            lines.append(f"const {name} = (function {name}(K,R,E,V) {{")
         lines.append("  let dx=0, r0=0, r1=0, r2=0, r3=0, r4=0, r5=0;")
-        lines.extend(statements(scene.ops))
+        lines.extend(statements(scene.ops, polys))
         if name == "engine":
             lines.append("  return E;")
-        lines.append("}")
+        lines.append("});")
     return "\n".join(lines)
 
 
@@ -198,8 +234,12 @@ def sprite_sources(masks):
 
 
 def write_page(root, spec, scenes, slots, layout, masks):
-    spec = dict(spec, sprites=sprite_sources(masks))
-    (root / "prototype.js").write_text(functions(scenes, slots, layout) + "\n", encoding="utf-8")
+    polys = {}
+    body = functions(scenes, slots, layout, polys)
+    spec = dict(
+        spec, sprites=sprite_sources(masks), polys={name: points for points, name in polys.items()}
+    )
+    (root / "prototype.js").write_text(body + "\n", encoding="utf-8")
     (root / "tokens.js").write_text(
         "// Generated for offline review. No network access required.\nconst THEME_SPEC="
         + quote(spec)

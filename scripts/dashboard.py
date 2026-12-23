@@ -50,11 +50,23 @@ INPUTS = {
 }
 
 
+class CountedCode(list):
+    """Count VM instruction fetches without changing the program or its fuel."""
+
+    reads = 0
+
+    def __getitem__(self, item):
+        if isinstance(item, int):
+            self.reads += 1
+        return super().__getitem__(item)
+
+
 class Meter(NtmSimulator):
     def __init__(self, pkg=None):
         super().__init__(pkg or NtmPackage(BINARY.read_bytes()))
         self.ext = {}
         self.runs = []
+        self.peak = {}
         self.raw = 0
         pc, length = self.pkg.progs[sdk.PROG_COCKPIT]
         # The final unconditional init store is the last update, before rendering.
@@ -73,8 +85,18 @@ class Meter(NtmSimulator):
             return self.ext[ext_id]
         return super()._read_ext_reg(ext_id)
 
+    def count_fetches(self):
+        self.pkg.code = CountedCode(self.pkg.code)
+
     def exec_prog(self, fb, prog_id):
+        measured = isinstance(self.pkg.code, CountedCode)
+        if measured:
+            self.pkg.code.reads = 0
         ok = super().exec_prog(fb, prog_id)
+        if measured:
+            count = self.pkg.code.reads
+            self.peak[prog_id] = max(self.peak.get(prog_id, 0), count)
+            assert 0 < count <= 12000, (prog_id, count)
         if not ok:
             raise AssertionError(f"Program {prog_id} missing or out of fuel")
         self.runs.append(prog_id)

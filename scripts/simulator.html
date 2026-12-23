@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Copyright 2026 SilenceXSJ. SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>EVA 六档座舱 · 安装包模拟验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1016;color:#eef2f8;color-scheme:dark;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;--ink:#79ecce}
+main{max-width:912px;margin:auto;padding:20px 28px 26px}header,.row,.strip,.range,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 13px}h1{font-size:20px;margin:0;font-weight:650}b{color:var(--ink);font:700 13px ui-monospace,monospace;letter-spacing:1px}
+small,footer,.strip{color:#a4b0c2;font-size:12px}#panel{background:black;border:1px solid #303e4c;border-radius:6px;overflow:hidden}img{display:block;width:100%;height:auto;aspect-ratio:854/480}
+.strip{font:12px ui-monospace,monospace;margin:9px 0 15px}#status{color:var(--ink)}button,select,a{font:inherit;border:1px solid #344251;background:#19222d;padding:7px 13px;color:#dfe7f2;border-radius:6px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:var(--ink)}button.active{background:var(--ink);color:#091619;border-color:var(--ink)}#gears{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#gears button{font-size:17px;font-weight:700;padding:6px}.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:19px 0}
+output{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}input{accent-color:var(--ink);cursor:pointer}input[type=range]{width:100%;margin:10px 0 0}
+.row{flex-wrap:wrap;gap:8px}.row label{display:flex;align-items:center;gap:2px;cursor:pointer}select{margin-right:auto}.game{display:flex;gap:7px}
+.timeline{display:flex;gap:10px;align-items:center;margin-top:12px}
+.timeline input{flex:1;width:auto;min-width:36px;margin:0}
+.timeline output{color:#9ce8da;min-width:85px;font:12px ui-monospace,monospace}
+footer{margin-top:16px;padding-top:12px;border-top:1px solid #2a303a;flex-wrap:wrap}a{padding:3px 8px}button:disabled{opacity:.45;cursor:default}
+@media(max-width:700px){main{padding:12px}h1{font-size:17px}.strip{font-size:10px}header small{display:none}.inputs{grid-template-columns:1fr;gap:10px;margin:12px 0}.game{width:100%;justify-content:space-between}.row{font-size:13px}button,select{padding:6px}footer{gap:6px}b{font-size:11px}}
+</style>
+<main>
+<header><h1>EVA 六档座舱 <small>　安装包模拟验证</small></h1><b>MiOS SDK　/　854 × 480</b></header>
+<div id="panel"><img id="screen" width="854" height="480" alt="等待 SDK 返回画面"></div>
+<div class="strip"><span id="status" role="status">加载安装包…</span><span id="state"></span></div>
+<div id="gears" aria-label="档位"></div>
+<div class="timeline"><button id="replay">重播切档</button><label id="pair" for="scrub">A → E</label><input aria-label="拖动检查换挡" id="scrub" type="range" min="0" max="71" step="1" value="71"><output id="clock">完成</output></div>
+<div class="inputs">
+<div><label class="range" for="speed">车速<output id="speedVal"></output></label><input id="speed" type="range" min="0" max="120" value="48"></div>
+<div><label class="range" for="power">功率<output id="powerVal"></output></label><input id="power" type="range" min="-1800" max="6000" value="1850" step="50"></div>
+<div><label class="range" for="battery">电量<output id="batteryVal"></output></label><input id="battery" type="range" min="0" max="100" value="86"></div>
+</div>
+<div class="row">
+<select aria-label="模拟场景" id="scene"><option>正常行驶</option><option>停车 P</option><option>坡驻 H</option><option>开机充电</option><option>待机充电</option><option>消息</option><option>导航</option><option>功率</option><option>音乐</option><option>行程</option><option>设置</option></select>
+<label><input type="checkbox" id="boost">突破</label><label><input type="checkbox" id="hazard">双闪</label><label><input type="checkbox" id="reverse">倒车</label>
+<div class="game"><button id="boot">模拟开机</button><button id="pause">暂停</button><button id="step">下一帧</button><button id="reset">复位</button></div>
+</div>
+<footer><span id="pkg" title="@SHA@">xsj_eva_sync.ntm　@SIZE@ B　·　校验通过</span><span>本地模拟输入，未连接车辆</span><a id="save" download="EVA.png">保存当前帧</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names=['A','E','D','S','X1','X2'];
+let gear=2,source=1,busy=false,paused=false,pending=true,reset='initial',url='',step=false,failed=false;
+const display=crypto.randomUUID();
+const units={speed:' km/h',power:' W',battery:'%'};
+function labels(){
+ for(const id in units) $(id+'Val').value=$(id).value+units[id];
+ Array.from($('gears').children).forEach((btn,i)=>{
+   btn.classList.toggle('active',gear===i+1);
+   btn.setAttribute('aria-pressed',gear===i+1);
+ });
+ $('pair').textContent=names[source-1]+' → '+names[gear-1];
+ $('pause').textContent=paused?'继续':'暂停';
+}
+function update(){labels();pending=true;paint()}
+function choose(i){
+ if(gear!==i+1){source=gear;gear=i+1}
+ $('scene').selectedIndex=0;
+ update()
+}
+function replay(frame,hold){
+ $('scene').selectedIndex=0;
+ paused=hold;
+ $('scrub').value=frame;
+ reset=hold?'seek':'replay';
+ update()
+}
+names.forEach((name,i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>choose(i);$('gears').append(btn)});
+for(const input of document.querySelectorAll('input:not(#scrub),select'))input.oninput=update;
+$('replay').onclick=()=>replay(0,false);
+$('scrub').oninput=()=>replay(+$('scrub').value,true);
+$('pause').onclick=()=>{paused=!paused;labels();if(!paused)update()};
+$('step').onclick=()=>{paused=true;step=true;update()};
+$('reset').onclick=()=>{gear=2;source=1;for(const input of document.querySelectorAll('input')){if(input.type==='checkbox')input.checked=false;else input.value=input.defaultValue}
+ $('scene').selectedIndex=0;reset='initial';paused=false;update()};
+$('boot').onclick=()=>{$('scene').selectedIndex=0;reset='boot';paused=false;update()};
+async function paint(){
+ if(busy||(!pending&&(paused||document.hidden)))return;
+ busy=true;pending=false;
+ const request={display,gear,source,frame:Number($('scrub').value),scene:$('scene').selectedIndex,reset,step:step||paused};
+ for(const id in units)request[id]=Number($(id).value);
+ for(const id of ['boost','hazard','reverse'])request[id]=$(id).checked;
+ reset='';step=false;
+ try{
+   const res=await fetch('/frame',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+   if(!res.ok)throw Error(res.status);
+   const [time,stage,shift,programs]=res.headers.get('X-Frame').split(',');
+   const next=URL.createObjectURL(await res.blob()),pic=new Image();
+   pic.src=next;await pic.decode();
+   $('screen').src=next;$('save').href=next;
+   if(url)URL.revokeObjectURL(url);url=next;
+   $('screen').dataset.gear=stage;$('screen').dataset.shift=shift;$('screen').dataset.programs=programs;
+   $('status').textContent=programs==='0'?'开机中':request.scene?$('scene').options[request.scene].textContent:+shift<1?names[request.source-1]+' → '+names[request.gear-1]+'　切换 '+Math.round(+shift*100)+'%':stage+' 档';
+   if(!pending){
+     $('scrub').value=+shift>=1?71:Math.max(0,Math.round(+shift*70.8)-1);
+     $('clock').textContent=+shift>=1?'完成':(+shift*1.18).toFixed(2)+' / 1.18 s';
+   }
+   $('state').textContent='SDK 模拟时间 '+time+' s';
+   failed=false;
+ }catch(e){failed=true;$('status').textContent='连接中断，请重新启动本地模拟器'}
+ finally{busy=false;if(pending)paint();else if(!paused&&!document.hidden)setTimeout(paint,failed?1500:12)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)update()});
+labels();paint();
+</script>
+</html>

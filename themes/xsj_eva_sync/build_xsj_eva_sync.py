@@ -115,8 +115,8 @@ def report(native, blob, art):
                 f"State {len(SLOTS)}/32   Code {len(b.ops)} words ({16 * len(b.ops)} B)",
                 f"Strings {len(b.str_pool)} B   Palette {len(b.palette) * 4} B   Header and tables {len(blob) - len(b.alpha_pool) - 16 * len(b.ops) - len(b.str_pool) - len(b.palette) * 4} B",
                 "",
-                "Program            words   bytes",
-                *[f"{PROGRAMS[i]:17} {n:6} {16 * n:7}" for i, _, n in b.progs],
+                "Program            words   bytes  worst-case ops (upper bound)",
+                *[f"{PROGRAMS[i]:17} {n:6} {16 * n:7}  {native.fuel[i]:8}" for i, _, n in b.progs],
                 "",
                 "Source planes   width x height    layers     A8 bytes (standalone)",
                 *[
@@ -152,7 +152,7 @@ def main():
     sdk.validate_ntm(blob)
     if len(blob) > sdk.NTM_MAX_FILE_BYTES - MIN_FREE:
         raise SystemExit("Must reserve at least 8 KiB")
-    if max(count for _, _, count in native.builder.progs) > 12000:
+    if max(native.fuel.values()) > 12000:
         raise SystemExit("Check executed instruction budget")
     write_page(ROOT, spec, scenes, SLOTS, LAYOUT, art[3])
     (ROOT / "report").mkdir(exist_ok=True)

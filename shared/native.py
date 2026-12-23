@@ -4,8 +4,10 @@
 """Lower a shared scene into SDK ops. No runtime libraries on the TFT."""
 
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
+from .fold import factor, render_bound
 from .scene import Expr
 
 TOOLS = Path(__file__).resolve().parents[1] / "sdk/tools"
@@ -26,10 +28,11 @@ def code(prefix, name):
 class Operands:
     """Allocate per-statement scratch registers. r48..53 are named locals."""
 
-    def __init__(self, b, slots):
+    def __init__(self, b, slots, depth=0):
         self.b = b
         self.slots = slots
-        self.free = list(range(61, 53, -1))
+        self.last = 61 - depth
+        self.free = list(range(self.last, 53, -1))
 
     def acquire(self):
         if not self.free:
@@ -37,7 +40,7 @@ class Operands:
         return self.free.pop()
 
     def release(self, r):
-        if 54 <= r <= 61:
+        if 54 <= r <= self.last:
             self.free.append(r)
 
     def value(self, x):
@@ -51,6 +54,10 @@ class Operands:
         op, p = x.op, x.args
         if op == "reg":
             return code("NR_", p[0])
+        if op == "index":
+            if 61 - p[0] <= self.last:
+                raise ValueError("Loop index used outside its scope")
+            return 61 - p[0]
         if op == "temp":
             return 48 + p[0]
         if op == "state":
@@ -64,7 +71,20 @@ class Operands:
             if src is not None:
                 self.release(src)
             return dst
-        a = self.value(p[0])
+        # MUL supports a scale as part of the same instruction. In the sampled
+        # curves each vertex multiplies an envelope by a constant and a carrier.
+        factor = 1
+        if (
+            op == "*"
+            and isinstance(p[1], Expr)
+            and isinstance(p[0], Expr)
+            and p[0].op == "*"
+            and not isinstance(p[0].args[1], Expr)
+        ):
+            left, factor = p[0].args
+        else:
+            left = p[0]
+        a = self.value(left)
         # Evaluate both operands before reusing their registers.
         other = None
         if op in ("+", "-", "*", "/") and (isinstance(p[1], Expr) or op in ("-", "/")):
@@ -78,7 +98,7 @@ class Operands:
         elif op == "-":
             b.sub(d, a, other)
         elif op == "*":
-            b.mul(d, a, ONE, p[1]) if other is None else b.mul(d, a, other)
+            b.mul(d, a, ONE, p[1]) if other is None else b.mul(d, a, other, factor)
         elif op == "/":
             b.div_safe(d, a, other, 0.0)
         elif op == "%":
@@ -138,16 +158,38 @@ class Native:
         }
         self.slots = slots
         self.marks = []
+        self.loops = {}
+        self.guards = {}
         self.polys = {}
+        self.fuel = {}
 
     def program(self, pid, *sections):
         b = self.builder
         b.begin_prog(pid)
         b.set_imm(ZERO, 0)
         b.set_imm(ONE, 1)
+        self.fuel[pid] = 3  # zero, one and RET
         for section in sections:
-            self.emit(section.ops)
+            start = len(b.ops)
+            prefix = self.fuel[pid]
+            self.fuel[pid] += self.emit(section.ops)
         b.end_prog()
+        if pid == sdk.PROG_COCKPIT:
+            raw = list(b.ops)
+            calls = factor(b, start, sdk)
+            self.fuel[pid] = (
+                prefix
+                + render_bound(
+                    raw,
+                    start,
+                    self.loops,
+                    self.guards,
+                    calls,
+                    sdk,
+                    [self.slots[name] for name in ("paint", "target") if name in self.slots],
+                )
+                - 1
+            )
 
     @staticmethod
     def reuse_args(b, start, cache):
@@ -167,20 +209,71 @@ class Native:
                 cache.pop(i + 1, None)
             b.ops.append(inst)
 
-    def emit(self, ops):
+    def emit(self, ops, depth=0):
+        # Upper bound includes all branches except mutually exclusive equalities on
+        # an immutable state slot. Charge loop setup, arithmetic and backward jumps.
         b = self.builder
         pal = self.pal
         known = {}
+        cases = defaultdict(Counter)
+        first_op = len(b.ops)
+        fuel = 0
         for op, args in ops:
             before = len(b.ops)
-            r = Operands(b, self.slots)
+            r = Operands(b, self.slots, depth)
             v = r.value
             a = r.arg
             if op == "mark":
                 self.marks.append((len(b.ops), args[0]))
             elif op == "when":
                 lhs, cmp, rhs, inner = args
-                b.if_block(v(lhs), CMP[cmp], a(rhs), lambda seq=inner: self.emit(seq))
+                left, right = v(lhs), a(rhs)
+                fuel += len(b.ops) - before + 1
+
+                def branch():
+                    nonlocal fuel
+                    cost = self.emit(inner, depth)
+                    fuel += cost
+                    if (
+                        cmp == "=="
+                        and isinstance(rhs, int)
+                        and isinstance(lhs, Expr)
+                        and lhs.op == "state"
+                    ):
+                        cases[self.slots[lhs.args[0]]][rhs] += cost
+
+                if cmp == "==" and isinstance(rhs, int) and isinstance(lhs, Expr) and lhs.op == "state":
+                    self.guards[len(b.ops)] = (self.slots[lhs.args[0]], rhs)
+                b.if_block(left, CMP[cmp], right, branch)
+                known.clear()
+                continue
+            elif op == "repeat":
+                first, count, inner = args
+                counter = 61 - depth
+                b.set_imm(counter, first)
+                target = len(b.ops) - b._cur_prog_start
+                body = self.emit(inner, depth + 1)
+                b.add(counter, counter, ZERO, 1)
+                b.if_block(counter, CMP["<"], first + count, lambda: b.emit(sdk.NOP_JMP, u0=target))
+                # One initial SET and one untaken JMP cancel.
+                self.loops[before] = (len(b.ops), count)
+                fuel += count * (body + 3)
+                known.clear()
+                continue
+            elif op == "trace":
+                fuel += self.emit(args[0], depth)
+                known.clear()
+                continue
+            elif op == "move":
+                b.path_begin(*map(a, args))
+            elif op == "vertex":
+                b.path_line(*map(a, args))
+            elif op == "fill":
+                ink, alpha = args
+                b.path_fill(pal[ink], **r.alpha(alpha))
+            elif op == "stroke":
+                ink, width, alpha = args
+                b.path_stroke(pal[ink], lw=width, **r.alpha(alpha))
             elif op == "save":
                 b.state_store(self.slots[args[0]], v(args[1]))
             elif op == "let":
@@ -276,7 +369,7 @@ class Native:
             elif op == "path":
                 pts, c, w, alpha, fill = args
                 for j, (x, y) in enumerate(pts):
-                    rr = Operands(b, self.slots)
+                    rr = Operands(b, self.slots, depth)
                     (b.path_begin if j == 0 else b.path_line)(rr.arg(x), rr.arg(y))
                 if fill:
                     b.path_fill(pal[c], **r.alpha(alpha))
@@ -301,12 +394,18 @@ class Native:
                 )
             else:
                 raise KeyError(op)
-            if op == "when":
-                known.clear()
-            else:
-                self.reuse_args(b, before, known)
-                if op == "poly":
-                    known[4] = 0.0
-                if op in ("seg", "rotate", "scope"):
-                    for j in range(4, 8):
-                        known.pop(j, None)
+            self.reuse_args(b, before, known)
+            fuel += len(b.ops) - before
+            if op == "poly":
+                known[4] = 0.0
+            if op in ("seg", "rotate", "scope"):
+                for j in range(4, 8):
+                    known.pop(j, None)
+        if cases:
+            changed = {
+                row[1] for row in b.ops[first_op:] if row[0] in (sdk.NOP_STATE_STORE, sdk.NOP_APPROACH)
+            }
+            for slot, costs in cases.items():
+                if slot not in changed:
+                    fuel -= sum(costs.values()) - max(costs.values())
+        return fuel

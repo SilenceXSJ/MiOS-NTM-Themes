@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path
 
 from dashboard import BINARY, DASHBOARD, REPORT, ROOT, SLOTS, THEME, Meter, NtmPackage
+from ntm_preview import render_9_scene_sheet, render_checks
 from original import CODES
 from PIL import Image, ImageDraw, ImageFont
 
@@ -28,15 +29,26 @@ def main():
     parser.add_argument(
         "--swift-dir", type=Path, help="Folder of A-cruise.png through X2-cruise.png from the Swift host"
     )
+    parser.add_argument("--sdk-sheets", action="store_true", help="Also run all four author SDK sheets")
     args = parser.parse_args()
     PREVIEWS.mkdir(exist_ok=True)
     REPORT.mkdir(exist_ok=True)
+    if args.sdk_sheets:
+        # dashboard already selects the bundled Noto subset for the host's
+        # dynamic strings. The SDK default is a Windows-specific font path.
+        blob = BINARY.read_bytes()
+        render_checks(blob).save(REPORT / "sdk_charging.png")
+        render_checks(blob, signals=True).save(REPORT / "sdk_signals.png")
+        render_9_scene_sheet(BINARY, REPORT / "sdk_preview.png", REPORT / "sdk_modals.png")
     tmp = ROOT / "build" / "gallery"
     tmp.mkdir(parents=True, exist_ok=True)
     package = NtmPackage(BINARY.read_bytes())
     sheet = Image.new("RGB", (2 * 854 + 12, 3 * 480 + 24), (17, 23, 35))
     if args.swift_dir:
-        compare = Image.new("RGB", (848 + 20 + 854, 6 * (480 + 42)), (10, 15, 24))
+        with Image.open(args.swift_dir / "A-cruise.png") as first:
+            refwidth = first.width
+        assert refwidth in (848, 854)
+        compare = Image.new("RGB", (refwidth + 20 + 854, 6 * (480 + 42)), (10, 15, 24))
         draw = ImageDraw.Draw(compare)
         font = ImageFont.truetype(str(THEME / "fonts/SyncSansBold.ttf"), 19)
     for i, code in enumerate(CODES):
@@ -47,11 +59,11 @@ def main():
         sheet.paste(frame, ((i % 2) * 866, (i // 2) * 492))
         if args.swift_dir:
             swift = Image.open(args.swift_dir / (code + "-cruise.png")).convert("RGB")
-            assert swift.size == (848, 480)
+            assert swift.size == (refwidth, 480)
             y = i * 522
             for x, tag, image in (
                 (0, "NinebotDash   /   Swift", swift),
-                (868, "MiOS   /   NTM1 SDK", frame),
+                (refwidth + 20, "MiOS   /   NTM1 SDK", frame),
             ):
                 draw.text((x + 16, y + 9), code, font=font, fill="#52f9bf")
                 draw.text((x + 78, y + 9), tag, font=font, fill="#dfebfc")

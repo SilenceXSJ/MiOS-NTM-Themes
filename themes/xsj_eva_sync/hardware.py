@@ -8,8 +8,9 @@ import re
 
 from design import GEARS, colors
 from original import DECK, FOOT, MARGIN, POCKET, RECTS, SWIFT, TOP, WX, H, W, field, section
+from patterns import underlay
 
-from shared.scene import clamp, local, sin, wave
+from shared.scene import clamp, local, sin, smooth, wave
 from shared.scene import reg as R
 from shared.scene import state as E
 
@@ -77,26 +78,30 @@ def field_art(k, g):
         opacity = (0.57 if i < 2 else 0.34) + 0.14 * BOOST if key == "field" else 0.8
         k.poly(pts, x, y, ink, scale, scale, a=opacity)
     if g == 5:
+        # evaLanceWings uses the exact portrait transform, including the second blade.
+        k.clip(HW - 160 * UNIT, OY, 320 * UNIT, UNIT * 360)
+        u = rect.h / 900
+        light = k.let(
+            4,
+            (0.62 + 0.38 * clamp(0.35 * E("speedFrac") + 0.65 * clamp(E("demand") + BRAKE)))
+            * (0.76 + 0.19 * sin(T, 2.4)),
+        )
         for side in (-1, 1):
             a, b = (196, 362) if side < 0 else (396, 291)
             reach, lift = (285, 244) if side < 0 else (358, 212)
             wing = [(0, 0), (76, -126), (reach, -lift), (reach - 48, -lift + 58), (133, -42), (67, -45)]
-            u = rect.h / 900
-            for mode, ink in ((0, c), (1, d)):
-                k.poly(
-                    wing,
-                    rect.x + a * u,
-                    rect.y + b * u,
-                    ink,
-                    side * u,
-                    u,
-                    mode=mode,
-                    w=1.6,
-                    a=0.38 + mode * 0.39,
-                )
-        k.line(rect.x + 16, 365, rect.x + 84, 0, d, 2.4, 0.98)
-        k.line(rect.x + 19, 365, rect.x + 87, 0, core_ink(g), 1, 0.73)
-        k.glow(rect.x + 86, 62, 19, r, 0.55 + 0.23 * wave(T, 2))
+            blade = [(14, 21), (113, -36), (reach - 12, -lift + 89), (164, -19), (99, -14)]
+            for path, fill, edge, width, alpha in ((wing, c, d, 4.3, 0.38), (blade, d, c, 3.5, 0.45)):
+                px, py = rect.x + a * u, rect.y + b * u
+                k.poly(path, px, py, fill, side * u, u, a=alpha * light)
+                k.poly(path, px, py, edge, side * u, u, mode=1, w=width * u, a=light)
+        with k.repeat(22) as i:
+            px = rect.x + (211 - 161 * i / 21) * u
+            py = rect.y + (20 + 742 * i / 21) * u
+            for cmp, tick in (("==", 18), ("!=", 8)):
+                with k.when(i % 5, cmp, 0):
+                    k.poly([(0, 0), (-tick * u, -tick * 0.217 * u)], px, py, r, mode=2, w=1.5, a=0.69)
+        k.unclip()
     else:
         k.glow(383, 255, 106, "EMBER", 0.4 + 0.45 * E("demand"))
         k.line(0, 306, 373, 215, r, 2, 0.52 + 0.29 * BOOST)
@@ -104,10 +109,6 @@ def field_art(k, g):
         for j in range(4):
             xx = 427 + s * (302 + 11 * j)
             k.line(xx, 36, xx - 42 * s, 125, "BG", 5, 0.79)
-
-
-def core_ink(g):
-    return colors(g)[3]
 
 
 def truss(k, x, y, end_x, end_y, width, bays, ink):
@@ -139,7 +140,7 @@ def reticle(k, x, y, c, d, t):
     # evaReticle. The angular clock changes continuously even when stopped.
     rot = k.let(4, (t * 0.5) % math.tau)
     sweep = k.let(5, (t * 1.65) % math.tau)
-    for i in range(18):
+    with k.repeat(18) as i:
         k.poly(
             [(0, 0), (176, 0), (176 * math.cos(0.049), -176 * math.sin(0.049))],
             x,
@@ -153,17 +154,19 @@ def reticle(k, x, y, c, d, t):
         a = 90 * j - rot * 180 * 0.65 / math.pi
         k.arc(x, y, 196, a, a + 52, c, 10, 0.22)
         k.arc(x, y, 196, a, a + 52, c, 4.4, 0.86)
-    # Each quarter has the same calibrated tick pattern.
-    for j in range(72):
-        a = j * math.pi / 36
-        r = 173 if j % 6 == 0 else 181
-        k.poly([(r, 0), (186, 0)], x, y, c, angle=rot + a, mode=2, w=1.6, a=0.64)
+    # The 72 marks rotate as one dial. Long marks are six steps apart.
+    with k.repeat(12) as group:
+        for j in range(6):
+            a = rot + group * math.pi / 6 + j * math.pi / 36
+            k.poly([(173 if j == 0 else 181, 0), (186, 0)], x, y, c, angle=a, mode=2, w=1.6, a=0.64)
     for rad, ink, angle, width, alpha in [
-        (168, c, rot + math.pi / 8, 10, 0.45),
-        (168, c, rot + math.pi / 8, 4, 1),
-        (168, "white3", rot + math.pi / 8, 1.7, 0.91),
+        (168, c, rot + math.pi / 8, 11.5, 0.30),
+        (168, c, rot + math.pi / 8, 3.8, 0.98),
+        (168, "white3", rot + math.pi / 8, 2.7, 0.35),
+        (168, "white3", rot + math.pi / 8, 1.4, 0.92),
         (150, d, -rot * 0.73, 6, 0.22),
-        (150, d, -rot * 0.73, 2.3, 0.86),
+        (150, d, -rot * 0.73, 3, 0.52),
+        (150, d, -rot * 0.73, 1.4, 0.86),
     ]:
         k.poly(
             [(rad * math.cos(i * math.pi / 4), rad * math.sin(i * math.pi / 4)) for i in range(8)],
@@ -177,6 +180,76 @@ def reticle(k, x, y, c, d, t):
         )
 
 
+def quadratic(a, b, c, steps=12):
+    return [
+        tuple((1 - t) ** 2 * s + 2 * (1 - t) * t * u + t**2 * v for s, u, v in zip(a, b, c, strict=True))
+        for t in (j / steps for j in range(steps + 1))
+    ]
+
+
+def chamber(k, c, d):
+    """evaLCLChamber, in the same 320 x 360 hardware coordinate space as the source."""
+    top = OY + 14 * UNIT
+    regen = k.let(5, smooth((clamp(-R("POWER_W") / 1200) - 0.05) / 0.80))
+    k.clip(HW - 123 * UNIT, top, 246 * UNIT, 331 * UNIT)
+    k.grad(HW - 123 * UNIT, top, 123 * UNIT, 331 * UNIT, c, "GLASS", 0.23, False)
+    k.grad(HW, top, 123 * UNIT, 331 * UNIT, "GLASS", c, 0.23, False)
+    drift = k.let(4, (6 + 3 * E("speedFrac")) * sin(T * 0.44 + 0.25 * E("demand")))
+    for j in range(4):
+        k.poly(
+            [(0, 13), (20, 13), (120, 347), (83, 347)],
+            HW + (-197 + j * 86 + drift) * UNIT,
+            OY,
+            d,
+            UNIT,
+            UNIT,
+            a=0.075 + 0.025 * sin(T, 0.63, j),
+        )
+    surface = quadratic((-124, 0), (-46, 11), (1, 3)) + quadratic((1, 3), (75, -9), (124, 2))[1:]
+    for j in range(2):
+        py = OY + UNIT * (45 + j * 8 + 3 * sin(T, 0.70))
+        k.poly(surface, HW, py, c, UNIT, UNIT, mode=2, w=1.5, a=0.32 - 0.14 * j)
+        k.poly(surface, HW, py, "REGEN", UNIT, UNIT, mode=2, w=1.5, a=regen * (0.32 - 0.14 * j))
+    for j in range(6):
+        rise = k.let(4, (T * 0.082 + j * 0.618) % 1)
+        xx = (-95 if j % 2 == 0 else 97) + 7 * sin(rise, math.tau, j)
+        k.arc(
+            HW + xx * UNIT,
+            top + 331 * UNIT * (1 - rise),
+            (4 + (j * 3) % 7) * UNIT,
+            0,
+            360,
+            d,
+            1.5,
+            (0.45 + 0.22 * regen) * sin(rise, math.pi),
+        )
+    k.unclip()
+    for side in (-1, 1):
+        sx = side * UNIT
+        k.poly(contour("TankShoulder"), HW, OY, c, sx, UNIT, mode=2, w=1.6, a=0.26)
+        k.rect(HW + 122 * sx - 1.5 * UNIT, OY + 15 * UNIT, 3 * UNIT, 329 * UNIT, c, 0.71)
+        # A single bent pipe with a broad base and a narrower lit centre.
+        for ink, width, opacity in (("DUCT", 6.5, 1), (c, 2.2, 0.59), ("REGEN", 2.2, 0.98 * regen)):
+            k.poly(contour("TankDuct"), HW, OY, ink, sx, UNIT, mode=2, w=width * UNIT, a=opacity)
+        for j in range(3):
+            x, y = HW + sx * 140 - UNIT * 5, OY + UNIT * (85 + j * 22)
+            k.rect(x, y, 10 * UNIT, 5.5 * UNIT, c, 0.86)
+            k.rect(x, y, 10 * UNIT, 5.5 * UNIT, "REGEN", 0.86 * regen)
+        with k.repeat(5) as group:
+            for j in range(4):
+                y = k.let(4, OY + UNIT * (42 + j * 14.8) + group * (UNIT * 59.2))
+                stop = 109 if j == 0 else 114
+                k.line(HW + 119 * sx, y, HW + stop * sx, y, c, 1.45, 0.34)
+                k.line(HW + 119 * sx, y, HW + stop * sx, y, "REGEN", 1.45, regen * 0.99)
+        y = OY + UNIT * (53 + 111 * ((T * 0.55 + (0.5 if side > 0 else 0)) % 1))
+        k.rect(HW + 140 * sx - 2 * UNIT, y, 4 * UNIT, 12 * UNIT, "REGEN", regen)
+    for y in (OY + 5 * UNIT, OY + 344 * UNIT):
+        k.rect(HW - 133 * UNIT, y, 266 * UNIT, 10 * UNIT, "FLANGE")
+        k.poly([(-133, 0), (133, 0), (133, 10), (-133, 10)], HW, y, c, UNIT, UNIT, mode=1, w=1.7, a=0.83)
+        with k.repeat(7) as j:
+            k.rect(HW + UNIT * (-125 + 41 * j), y + 3 * UNIT, 5 * UNIT, 4 * UNIT, d)
+
+
 def gantry(k, g, c, d):
     r = colors(g)[2]
     coord = RECTS[GEARS[g]]
@@ -184,13 +257,13 @@ def gantry(k, g, c, d):
     x = HW + focus * UNIT
     if g == 1:
         cy = OY + 140 * UNIT
-        k.dot(x, cy, 130, c, 0.18)
-        k.arc(x, cy, 130, 0, 359.9, c, 2, 0.76)
-        k.arc(x, cy, 102, 0, 359.9, c, 1.3, 0.28)
-        phase = E("speedFrac") * 9 - BRAKE * 4
+        k.dot(x, cy, 130 * UNIT, "FROST", 0.15 + 0.05 * wave(T, 0.132))
+        for radius, width, alpha in ((130, 1.6, 0.79), (102, 1.3, 0.28)):
+            k.arc(x, cy, radius * UNIT, 0, 360, "FROST", width * UNIT, alpha)
+        phase = E("speedFrac") * 9 - clamp(-R("POWER_W") / 1200) * 4
         a = k.let(4, (T * 4.5 + phase) % 360)
-        iris = k.let(5, (T * 1.08 + phase * 0.24) * (math.pi / 180) + PHASE * (math.pi / 3))
-        for step in range(6):
+        iris = k.let(5, ((T * 1.08 + phase * 0.24) % 360) * (math.pi / 180))
+        with k.repeat(6) as step:
             k.poly(
                 [
                     (119, 0),
@@ -199,18 +272,21 @@ def gantry(k, g, c, d):
                 ],
                 x,
                 cy,
-                c,
+                "FROST",
+                UNIT,
+                UNIT,
                 angle=iris + step * math.pi / 3,
                 mode=2,
                 w=1.4,
                 a=0.28,
             )
         for j in range(2):
-            k.arc(x, cy, 139, a + 180 * j, a + 180 * j + 63, d, 2, 0.74)
-            k.arc(x, cy, 123, (-a - 180 * j + 14) % 360, (-a - 180 * j + 14) % 360 + 51, c, 1.5, 0.65)
+            start = a + 180 * j
+            k.arc(x, cy, 139 * UNIT, start, start + 63, d, 2, 0.74)
+            k.arc(x, cy, 123 * UNIT, 14 - start, 65 - start, "FROST", 1.5, 0.65)
         for s in (-1, 1):
             u = s * 146
-            truss(k, u - 9, 6, u - 9, 352, 18, 18, c)
+            truss(k, u - 9, 6, u - 9, 352, 18, 18, "FROST")
             jaw_at(
                 k,
                 HW + u * UNIT,
@@ -221,54 +297,7 @@ def gantry(k, g, c, d):
                 d,
             )
     if g == 2:
-        top = OY + 14 * UNIT
-        for side in (-1, 1):
-            u = HW + side * 123 * UNIT
-            k.line(u, top, u, top + 331 * UNIT, c, 2, 0.85)
-            k.poly(contour("TankDuct"), HW, OY, c, side * UNIT, UNIT, mode=2, w=1.6, a=0.76)
-            k.poly(contour("TankShoulder"), HW, OY, c, side * UNIT, UNIT, mode=1, w=1, a=0.41)
-            for j in range(3):
-                k.rect(HW + side * (135 if side > 0 else 145), OY + 85 + j * 22, 10, 5.5, c, 0.86)
-        k.clip(HW - 123 * UNIT, top, 246 * UNIT, 331 * UNIT)
-        k.grad(HW - 123 * UNIT, top, 123 * UNIT, 331 * UNIT, c, "GLASS", 0.23, False)
-        k.grad(HW, top, 123 * UNIT, 331 * UNIT, "GLASS", c, 0.23, False)
-        drift = k.let(4, (6 + 3 * E("speedFrac")) * sin(T * 0.44 + 0.25 * E("demand")))
-        for j in range(4):
-            k.poly(
-                [(0, 13), (20, 13), (120, 347), (83, 347)],
-                HW - 197 + j * 86 + drift,
-                OY,
-                d,
-                UNIT,
-                UNIT,
-                a=0.075 + 0.025 * sin(T, 0.63, j),
-            )
-        for j in range(2):
-            pts = []
-            for u in range(17):
-                a = (u % 8) / 8 if u < 16 else 1
-                x0, y0, x1, y1, x2, y2 = (-124, 0, -46, 11, 1, 3) if u < 8 else (1, 3, 75, -9, 124, 2)
-                pts.append(
-                    (
-                        (1 - a) ** 2 * x0 + 2 * (1 - a) * a * x1 + a * a * x2,
-                        (1 - a) ** 2 * y0 + 2 * (1 - a) * a * y1 + a * a * y2,
-                    )
-                )
-            k.poly(pts, HW, OY + 45 + j * 8 + 3 * sin(T, 0.70), c, mode=2, w=1.5, a=0.32 - 0.14 * j)
-        for j in range(6):
-            rise = k.let(4, (T * 0.082 + PHASE + j * 0.618) % 1)
-            xx = (-95 if j % 2 == 0 else 97) + 7 * sin(rise, math.tau, j)
-            k.arc(
-                HW + xx * UNIT,
-                top + 331 * UNIT * (1 - rise),
-                4 + (j * 3) % 7,
-                0,
-                359.9,
-                d,
-                1.5,
-                (0.45 + 0.22 * BRAKE) * sin(rise, math.pi),
-            )
-        k.unclip()
+        chamber(k, c, d)
     if g == 3:
         reticle(k, coord.x + coord.w * 0.5, TOP + DECK.h * 0.508, c, d, T)
     if g == 4:
@@ -346,7 +375,9 @@ def gantry(k, g, c, d):
             for j in range(7):
                 zig = (-1 if j % 2 == 0 else 1) * (7 + 3.6 * sin(T, 25, j + i))
                 pts.append((HW + side * (151 - 13 * j) * UNIT, OY + (y + j * 2.6 + zig) * UNIT))
-            k.path(pts, d, 2.2, energy * (0.68 + 0.29 * sin(T, 29, 2.3 * i)))
+            flash = k.let(5, energy * (0.68 + 0.29 * sin(T, 29, 2.3 * i)))
+            k.path(pts, d, 5.3 * UNIT, flash * 0.31)
+            k.path(pts, d, 2.2 * UNIT, flash)
 
 
 def stripe(k, x, y, w, h, ink, scroll, alpha=1):
@@ -364,7 +395,7 @@ def stripe(k, x, y, w, h, ink, scroll, alpha=1):
     k.unclip()
 
 
-def backdrop(k, g):
+def backdrop(k, g, boot=False):
     c, d, r, core, bg = colors(g)
     p = RECTS[GEARS[g]]
     k.rect(0, 0, W, H, "BG")
@@ -373,7 +404,7 @@ def backdrop(k, g):
         k.glow(
             p.x + p.w / 2,
             TOP + DECK.h * 0.508,
-            455 if g == 4 else 470,
+            (455 if g == 4 else 470) * (1 if boot else 0.32 + 0.68 * clamp((E("shift") - 0.83) / 0.17)),
             bg,
             (0.60 if g == 4 else 0.72) + 0.08 * sin(T, 2.8),
         )
@@ -393,29 +424,37 @@ def backdrop(k, g):
             for i in range(13):
                 pts.extend([(xx, (i + 1) * 32) for xx in ((-2, 856) if i % 2 == 0 else (856, -2))])
             k.polyline(pts, d, 0.85, 0.35 * (0.048 + 0.020 * sin(T, 1.3)))
+            underlay(k, g)
             k.unclip()
-        if g in (4, 6):
-            a = 0.14 + 0.04 * sin(T, 6.5) if g == 4 else 0.20 + 0.08 * sin(T, 4)
-            k.grad(0, 0, 145 * WX, H, r, "GLASS", a, False)
-            k.grad(W - 145 * WX, 0, 145 * WX, H, "GLASS", r, a, False)
-        if g == 4:
-            for j in range(3):
-                x = (T * 14 + (PHASE + j) * (W + H) / 3) % (W + H) - H * 0.55
-                k.line(x, H, x + H * 0.62, 0, c, 38, 0.085)
-        if g >= 5:
-            k.view("art")
-            field_art(k, g)
-            k.view()
-            left = DECK.x + DECK.w + 27 * WX
-            right = POCKET.x - 27 * WX
-            k.grad(0, 0, left, H, "BG", "GLASS", 0.70, False)
-            k.grad(right, 0, W - right, H, "GLASS", "BG", 0.70, False)
+        with k.when(E("paint"), "==", 0):
+            if g in (4, 6):
+                a = 0.14 + 0.04 * sin(T, 6.5) if g == 4 else 0.20 + 0.08 * sin(T, 4)
+                k.grad(0, 0, 145 * WX, H, r, "GLASS", a, False)
+                k.grad(W - 145 * WX, 0, 145 * WX, H, "GLASS", r, a, False)
+            if g == 4:
+                for j in range(3):
+                    x = (T * 14 + (PHASE + j) * (W + H) / 3) % (W + H) - H * 0.55
+                    k.line(x, H, x + H * 0.62, 0, c, 38, 0.085)
+            if g >= 5:
+                k.view("art")
+                field_art(k, g)
+                k.view()
+                left = DECK.x + DECK.w + 27 * WX
+                right = POCKET.x - 27 * WX
+                k.grad(0, 0, left, H, "BG", "GLASS", 0.70, False)
+                k.grad(right, 0, W - right, H, "GLASS", "BG", 0.70, False)
     if g in (1, 2):
         for y in (0, 478):
             if g == 1:
                 k.rect(0, y, 854, 2, c, 0.64 + 0.1 * sin(T, 0.8))
             else:
-                k.seg(0, y, 854, 2, 25, 1, c)
+                pitch = 34 * WX
+                yy = 0 if y == 0 else 480 - 2.6
+                k.rect(0, yy, W, 2.6, c, 0.22)
+                drift = (T * (8 * WX)) % pitch
+                x = drift - pitch if y == 0 else -drift
+                with k.repeat(26) as i:
+                    k.rect(x + pitch * i, yy, pitch * 0.74, 2.6, c, 0.84)
     else:
         rail = 9 if g >= 5 else 7 if g == 4 else 5
         scroll = T * WX * (76 if g == 6 else 48 if g == 4 else 22) + PHASE * (18 * WX)

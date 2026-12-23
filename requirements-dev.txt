@@ -1,4 +1,3 @@
 -r requirements.txt
-fonttools==4.69.1
 playwright==1.66.1
 pytest==9.2.0
