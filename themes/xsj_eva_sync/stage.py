@@ -1,0 +1,346 @@
+# Copyright (c) 2026 SilenceXSJ
+# SPDX-License-Identifier: GPL-3.0-only
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+"""EVA portrait, fixed impact geometry and articulated 01 release."""
+
+import math
+import re
+
+from design import GEARS, colors
+from hardware import backdrop, gantry
+from original import DECK, FOOT, PALETTES, RECTS, TOP, WX, field, section
+
+from shared.scene import clamp, cos, ease, floor, local, ramp, sin, smooth
+from shared.scene import state as E
+
+T, PHASE, BOOST, BRAKE, IRIS, ENTER = [local(i) for i in range(6)]
+CX, CY = 466, 234
+
+
+def paint(k, art, part, x, y, rotation=None):
+    _, _, layers, masks = art
+    for p in layers[part]:
+        key = p.sprite
+        if rotation:
+            px, py, ang, sx, sy = rotation
+            k.rotate(key, x + px, y + py, p.ink, ang, px - p.x - p.w / 2, py - p.y - p.h / 2, sx, sy)
+        else:
+            packed = masks[key][0].size != (p.w, p.h)
+            if packed:
+                k.clip(x + p.x, y + p.y, p.w, p.h)
+            k.sprite(key, x + p.x - p.dx, y + p.y - p.dy, p.ink)
+            if packed:
+                k.unclip()
+
+
+def contacts():
+    plates = section("private let asukaGroundPlates", "struct AsukaGroundPaths")
+    faces = re.findall(r"corners: \[([^\]]+)\], heave: ([-.\d]+), tone: (\d)", plates)
+    for key in ("Near", "Far"):
+        block = section(f"private let asukaGround{key} = AsukaGroundSite(", "\n)")
+        coords = [
+            (float(x), float(y))
+            for x, y in re.findall(r"DashPoint\(x: ([-.\d]+), y: ([-.\d]+)\)", block)
+        ]
+        cx, cy = coords.pop(0)
+        scale = float(field(block, r"scale: ([.\d]+)"))
+        raw = section(f"private let asukaGround{key}Rifts = [", "\n]")
+        paths = [
+            [tuple(map(float, m.split(","))) for m in re.findall(r"asukaGroundKnot\(([^)]+)\)", r)]
+            for r in re.findall(r"stops: \[([^\]]+)\]", raw)
+        ]
+        assert len(paths) > 2 and len(faces) == 12
+        yield (cx, cy, scale, paths, coords, faces)
+
+
+def cracks(k, x, y, compact):
+    """Both original sole contacts. For the installable build show the settled state."""
+    k.annotate("x1_impact")
+    unit = RECTS["X1"].h / 900
+    k.grad(0, 286, 854, 132, "HORIZON", "STONE", 0.43)
+    # The original names the first 82% of the 1.18 s portal the entrance delay.
+    with k.when(E("shift"), ">=", 0.82):
+        if not compact:
+            f = ease(E("face") / 0.92)
+            k.clip(407 - 407 * f, 229, 854 * f, 190)
+        for cx, cy, scale, paths, verts, plates in contacts():
+            xx, yy = x + unit * cx, y + unit * cy
+            sx = 854 / 890 * scale
+            sy = min(RECTS["X1"].h / 400 * scale, (FOOT - yy) / 43)
+            k.glow(xx, yy, 60 * scale, "VIOLET", 0.29 * scale)
+            for stops in paths:
+                # asukaGroundFault lip, bank and toe with the propagation time removed.
+                a = [(u, v - 0.16 * w) for u, v, w in stops]
+                b = [(u, v + 1.08 * w) for u, v, w in reversed(stops)]
+                k.poly(a + b, xx, yy, "DEEP", sx, sy, a=0.94 * scale)
+                k.poly(a, xx, yy - 0.8, "ROCK", sx, sy, mode=2, w=1.2, a=0.59 * scale)
+                k.poly(b, xx, yy + 1.3, "SHADE", sx, sy, mode=2, w=2.5, a=0.94)
+            for ids, lift, tone in plates:
+                p = [verts[int(index)] for index in ids.split(",")]
+                top = [(u * 1.8, v - float(lift) * 0.53) for u, v in p]
+                k.poly(top, xx, yy, ("SHADE", "STONE", "ROCK")[int(tone)], sx, sy, a=0.9 * scale)
+                k.poly(top, xx, yy, "DEEP", sx, sy, mode=1, w=1, a=0.82)
+        k.polyline(
+            [(411, 380), (429, 365), (423, 355), (444, 350), (448, 339), (464, 325), (461, 314)],
+            "DEEP",
+            7,
+        )
+        k.polyline(
+            [(409, 379), (427, 364), (421, 354), (443, 349), (446, 338), (462, 324), (460, 314)],
+            "ROCK",
+            2,
+        )
+        if not compact:
+            k.unclip()
+            q = clamp(E("face") / 0.56)
+            with k.when(q, "<", 1):
+                for i in range(10):
+                    dx = (-1) ** i * (22 + i * 11)
+                    h = 9 + (i * 13) % 31
+                    k.line(
+                        407 + dx * q,
+                        386 - 4 * h * q * (1 - q),
+                        412 + dx * q,
+                        384 - 4 * h * q * (1 - q),
+                        "LIME" if i % 3 == 0 else "PURPLE",
+                        1 + (i % 3),
+                        1 - q,
+                    )
+
+
+def face01(k, art, x, y):
+    # Direct adaptation of asukaX1FacePose: nape → chin, slight elastic recoil.
+    unit = RECTS["X1"].h / 900
+    p = k.let(0, E("face"))
+    rel = p - 2.36
+    recoil = k.let(1, ramp(rel, 0, 0.08) * (1 - ramp(rel, 0.1, 0.40)))
+    voice = k.let(2, sin(clamp(rel, 0, 0.38), math.tau * 17) * (1 - ramp(rel, 0, 0.38)))
+    lift = k.let(3, ramp(p, 0.18, 1.66) * (1 - ramp(rel, 0.29, 1.36)) - 0.17 * recoil)
+    opening = k.let(4, ramp(p, 0.52, 2.07) * (1 - ramp(rel, 0.30, 1.06)))
+    angle = k.let(5, math.pi / 180 * (0.65 * lift - 0.30 * recoil + 0.12 * voice))
+    ux = unit * 232.5
+    uy = unit * 248
+    stretch = 1 - 0.044 * lift
+    head_dx = -0.35 * unit * lift
+    head_dy = unit * (-3.7 * lift + 0.65 * recoil)
+    with k.when(opening, ">", 0.01):
+        k.xform(head_dx, head_dy)
+        k.poly([(-17, -1), (2, -4), (13, 2), (5, 11), (-9, 13)], x + 99, y + 130, "DARK", 1, opening)
+        k.line(x + 92, y + 131, x + 104, y + 132, "PEACH", 1.6, opening)
+        k.glow(x + 96, y + 133, 12, "HOT", 0.55 * opening)
+    k.xform(head_dx, head_dy)
+    paint(k, art, "skull", x, y, (ux, uy, angle, 1, stretch))
+    for u, v, r in ((221.6, 307.5, 11), (264.6, 302.8, 9)):
+        k.glow(
+            x + u * unit,
+            y + v * unit - 1.4 * lift,
+            r * (0.7 + 0.35 * lift),
+            "AMBER",
+            0.30 + 0.45 * lift + 0.25 * E("burst"),
+        )
+    # A child joint follows its parent's transformed pivot.
+    dx = unit * (269.5 - 232.5 + 1.1 * opening)
+    dy = unit * (324.2 - 248 + 20 * opening + 0.55 * recoil + 1.25 * voice) * stretch
+    k.xform(
+        head_dx + dx * cos(angle) - dy * sin(angle) - unit * 37,
+        head_dy + dx * sin(angle) + dy * cos(angle) - unit * 76.2,
+    )
+    angle = k.let(5, angle - math.pi / 180 * (1.25 * opening + 0.24 * voice))
+    sx = k.let(1, 1 - 0.035 * opening)
+    sy = k.let(2, sx * stretch * (1 - 0.07 * opening))
+    paint(k, art, "jaw", x, y, (unit * 269.5, unit * 324.2, angle, sx, sy))
+    k.reset()
+    with k.when(rel, ">", 0):
+        with k.when(rel, "<", 1.45):
+            for i in range(3):
+                q = k.let(1, clamp((rel - i * 0.12) / 1.08))
+                k.arc(
+                    x + 96,
+                    y + 133,
+                    8 + 142 * q,
+                    102,
+                    235,
+                    "ICE" if i else "white5",
+                    2.8 - i * 0.55,
+                    0.76 * (1 - q),
+                )
+                k.line(
+                    x + 88 - 76 * q,
+                    y + 132 + i * 5,
+                    x + 64 - 93 * q,
+                    y + 128 + i * 9,
+                    "INK",
+                    1.6,
+                    0.74 * (1 - q),
+                )
+            k.glow(x + 95, y + 131, 24, "MINT", 1 - clamp(rel / 0.38))
+
+
+def blink(k, g, rect):
+    # Eye sockets share the source timing and signed spans, including Asuka's double cycle.
+    if g == 3:
+        t = T % 10
+        p = ramp(t, 1, 1.105) * (1 - ramp(t, 1.3, 1.46)) + ramp(t, 4.9, 5.005) * (
+            1 - ramp(t, 5.14, 5.30)
+        )
+        eyes = ((214.8, 179.6, 40, -1), (342.7, 160.3, -44, 8))
+        unit = rect.h / 592
+    else:
+        t = T % 5.8
+        p = ramp(t, 1, 1.14) * (1 - ramp(t, 1.26, 1.46))
+        eyes = ((169, 162, 45, -1), (298.7, 157.5, -44.3, 2))
+        unit = rect.h / 740
+    b = k.let(4, p)
+    with k.when(b, ">", 0.001):
+        for x, y, w, s in eyes:
+            px = rect.x + x * unit
+            py = rect.y + y * unit
+            # Q4 closed eyelid with the quadratic midpoint from evaLids.
+            k.poly(
+                [
+                    (-1, -3),
+                    (3, -10),
+                    (15, -15),
+                    (30, -14),
+                    (40, -5),
+                    (41, 8),
+                    (27, 17),
+                    (13, 18),
+                    (4, 12),
+                ],
+                px,
+                py,
+                "SKIN",
+                w * unit / 40,
+                unit,
+                a=b,
+            )
+            pts = [
+                (
+                    w * j / 8,
+                    7.4 * (1 - j / 8) ** 2
+                    + 2 * (j / 8) * (1 - j / 8) * (s * 0.46 + 16)
+                    + (s + 4.2) * (j / 8) ** 2,
+                )
+                for j in range(9)
+            ]
+            k.poly(pts, px, py, "DARK" if g == 3 else "EYE", unit, unit, mode=2, w=2.2, a=b)
+
+
+def portrait(k, art, g, compact=True, boot=False):
+    c, d = colors(g)[:2]
+    rect = RECTS[GEARS[g]]
+    x, y, w, h = rect.x, rect.y, rect.w, rect.h
+    part = ("ae", "ae", "d", "s", "x1", "x2")[g - 1]
+    k.annotate("portrait_" + str(g))
+    k.glow(x + w * 0.5, y + h * 0.44, h * (0.38 if g == 5 else 0.52), c, 0.24)
+    dx = dy = 0
+    if not boot:
+        if g == 5:
+            cracks(k, x, y, compact)
+        elif g == 6:
+            dy = -2.16 * sin(T, math.tau / 3.40)
+        elif g == 4:
+            brace = k.let(4, smooth(0.5 - 0.5 * cos(T, math.tau / 3.8)))
+            effort = k.let(5, 0.62 * brace + 0.38 * E("demand"))
+            # evaShinji, torso joint at y=780 and jaw at y=249. The assembled
+            # silhouette follows the head displacement as a single rigid pose.
+            dy = h / 880 * ((780 - 249) * (0.035 * effort - 0.008) + 4 * effort)
+        elif g == 3:
+            dy = 2.6 * sin(T, 2.4)
+        else:
+            dy = 1.2 * sin(T, 1.05)
+    # Whole-pixel translation is required for every plane of a tinted atlas.
+    dy = floor(dy + 0.5)
+    k.xform(dx, dy)
+    paint(k, art, part, x, y)
+    if g in (1, 2, 3) and not boot:
+        blink(k, g, rect)
+    if g in (1, 2):
+        light = k.let(4, 0.25 + 0.13 * sin(T, 1.16))
+        unit = h / 740
+        for u, v in ((151, 70), (306, 57)):
+            k.glow(
+                x + u * unit, y + v * unit, (19 + 17 * BOOST) * unit, c, light + (0.92 - light) * BOOST
+            )
+        light2 = light + (0.24 * BRAKE if g == 2 else 0)
+        k.glow(
+            x + 209 * unit, y + 472 * unit, (23 + 35 * BOOST) * unit, c, light2 + (0.94 - light2) * BOOST
+        )
+    elif g == 3:
+        with k.when(BOOST, ">", 0.001):
+            for u, v, r, ink in (
+                (297, 316, 66, "REGEN"),
+                (153, 274, 53, "EMBER"),
+                (430, 291, 46, "EMBER"),
+            ):
+                k.glow(x + u * h / 592, y + v * h / 592, r * h / 592, ink, 0.80 * BOOST)
+    elif g == 4:
+        unit = h / 880
+        sync = k.let(5, clamp(smooth((E("demand") - 0.55) / 0.45) + BOOST))
+        pulse = k.let(4, (0.14 + 0.14 * brace) * (0.48 + 0.52 * E("demand")))
+        for u, v, radius in [(288.2, 187.7, 3.7), (386.4, 194.2, 3.3)]:
+            k.dot(x + u * unit, y + v * unit, radius * unit, "white4", 0.8 * sync)
+        k.glow(x + 345 * unit, y + 567 * unit, (36 + 33 * BOOST) * unit, c, pulse + 0.68 * BOOST)
+        k.glow(
+            x + 345 * unit,
+            y + 564 * unit,
+            (19 + 6 * BOOST) * unit,
+            d,
+            pulse + 0.22 * sync + 0.45 * BOOST,
+        )
+        k.glow(x + 261 * unit, y + 106 * unit, 17 * unit, c, pulse + 0.30 * sync)
+        k.glow(x + 451 * unit, y + 117 * unit, 17 * unit, d, pulse + 0.26 * sync)
+    elif g == 6:
+        for u, v, r in (
+            (0.237, 0.337, 0.011),
+            (0.254, 0.355, 0.011),
+            (0.309, 0.318, 0.016),
+            (0.331, 0.333, 0.014),
+        ):
+            k.glow(
+                x + w * u,
+                y + h * v,
+                r * h * (1.32 + 1.1 * BOOST),
+                d,
+                0.40 + 0.36 * E("demand") + 0.28 * BOOST,
+            )
+        k.line(x + 7, y + 218, x + 89, y + 193, "NITRO_FX", 2, 0.36 + 0.51 * BOOST)
+    k.reset()
+    if g == 5:
+        face01(k, art, x, y)
+    else:
+        length = 46 if g in (1, 2, 4) else 22
+        k.grad(295, 418 - length, 343, length, "GLASS", "BG", 0.94)
+
+
+def watermark(k, g):
+    # evaWatermark. Preserve the original offsets and adapt to two existing fonts.
+    c, d = colors(g)[:2]
+    rect = RECTS[GEARS[g]]
+    p = PALETTES[GEARS[g]]
+    x = rect.x + rect.w / 2
+    y = TOP + DECK.h * 0.508
+    k.xform(0, 0, 0.15 if g == 3 else 0.065)
+    for i, name in enumerate(p["bgKanji"]):
+        k.text(5, x - 132 * WX, y - 110 + i * 81, name, c, 1)
+    if g == 3:
+        k.xform(0, 0, 0.12)
+    k.text(7, x + 129 * WX, y + 34, p["bgNum"], d, 1)
+    k.reset()
+
+
+def stage(k, art, g, compact, boot=False):
+    k.annotate("backplate_" + str(g))
+    backdrop(k, g)
+    k.view("art")
+    if g != 3:
+        k.clip(300, TOP, 331, 374)
+    gantry(k, g, *colors(g)[:2])
+    if g != 3:
+        k.unclip()
+    watermark(k, g)
+    k.clip(0 if g == 5 else 289, TOP, 854 if g == 5 else 354, FOOT - TOP)
+    portrait(k, art, g, compact, boot)
+    k.unclip()
+    k.view()

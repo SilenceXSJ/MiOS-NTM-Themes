@@ -1,0 +1,315 @@
+# Copyright (c) 2026 SilenceXSJ
+# SPDX-License-Identifier: GPL-3.0-only
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+"""Real package execution. No vehicle, Bluetooth or persistent setting writes."""
+
+import hashlib
+import math
+import shutil
+import subprocess
+import sys
+
+import pytest
+from build_xsj_eva_sync import MIN_FREE, bake, compile_ntm, report, scenes_for
+from check_art import check
+from dashboard import BINARY, DASHBOARD, MODALS, ROOT, SLOTS, THEME, Meter, NtmPackage, sdk
+from design import GEARS, TIMINGS, tokens
+from original import CODES, DECK, FOOT, POCKET, PREFERRED, RECTS, SWIFT, WX
+from PIL import ImageChops
+
+
+@pytest.fixture(scope="session")
+def package():
+    return NtmPackage(BINARY.read_bytes())
+
+
+def test_metadata_and_budget(package):
+    assert list((ROOT / "themes").rglob("*.ntm")) == [BINARY]
+    assert len(package.blob) <= sdk.NTM_MAX_FILE_BYTES - MIN_FREE
+    assert (package.canvas_w, package.canvas_h) == (854, 480)
+    assert set(package.progs) == set(range(11))
+    assert max(n for pc, n in package.progs.values()) <= 12000
+    assert not any(op[0] in (sdk.NOP_CALL, sdk.NOP_JMP) for op in package.code)
+    assert len(package.sprites) <= 64 and len(package.fonts) <= 8
+    assert len(SLOTS) <= 30 and len(package.palette) <= 128
+    assert package.flags == sdk.NTM_FLAGS_ALL | sdk.NTM_FLAG_HAS_POPUP
+    assert len(list((THEME / "assets/src").glob("*.png"))) == 18
+    assert len(list((THEME / "assets/artwork").glob("*.svg"))) == 5
+
+
+def test_original_canvas():
+    assert DECK.w == pytest.approx(854 * 0.318)
+    assert POCKET.w == pytest.approx(854 * 0.229)
+    assert FOOT == 418 and PREFERRED == pytest.approx(427 + 60 * WX)
+    assert CODES == tuple(GEARS.values()) == ("A", "E", "D", "S", "X1", "X2")
+    assert TIMINGS["SHIFT"] == 1.18 and "evaPortraitRect" in SWIFT
+    for r in RECTS.values():
+        assert DECK.x + DECK.w < r.x < r.x + r.w < POCKET.x
+
+
+def test_determinism():
+    art = bake()
+    scene = scenes_for(art, True)
+    native = compile_ntm(art, tokens(art[1]), scene)
+    data = native.builder.pack()
+    assert data == BINARY.read_bytes()
+    assert (THEME / "report/budget.txt").read_text(encoding="utf-8") == report(native, data, art)
+    assert hashlib.sha256(data).hexdigest() in report(native, data, art)
+
+
+def test_crc_rejects_damaged_copy():
+    blob = bytearray(BINARY.read_bytes())
+    blob[-16] ^= 1
+    with pytest.raises(ValueError, match="CRC"):
+        sdk.validate_ntm(bytes(blob))
+
+
+def test_decoded_art():
+    check()
+
+
+@pytest.mark.parametrize("gear", range(1, 7))
+def test_first_frame_no_spurious_shift(package, gear):
+    vm = Meter(package)
+    vm.step(dict(DASHBOARD, gear_id=gear))
+    assert vm.value("stage") == vm.value("target") == vm.value("gearLabel") == gear
+    assert vm.value("shift") == 1 and vm.value("iris") == 0
+    assert vm.value("speedFrac") == pytest.approx(0.6)
+    assert vm.value("demand") == pytest.approx(1850 / 4000)
+
+
+@pytest.mark.parametrize(
+    "gear,raw,label",
+    [(3, 1, 7), (3, 6, 8), (4, 2, 9), (4, 9, 9), (4, 0, 4), (3, 0, 3), (6, 1, 6), (0, 0, -1)],
+)
+def test_optional_oem_names_without_extra_themes(package, gear, raw, label):
+    vm = Meter(package)
+    vm.raw = raw
+    vm.step(dict(DASHBOARD, gear_id=gear))
+    assert vm.value("gearLabel") == label
+    assert vm.value("stage") == (gear or 3)
+
+
+def test_park_hill_and_persistent_reverse(package):
+    vm = Meter(package)
+    vm.step({})
+    assert vm.reg[32] == 232 and vm.value("gearLabel") == 0 and vm.value("menu") == 1
+    vm.step(dict(hill_hold=1))
+    assert vm.reg[32] == 1 and vm.value("gearLabel") == 10 and vm.value("stage") == 3
+    for _ in range(220):
+        vm.step(dict(ready=1, gear_id=4, ind_reverse=1, nitro_act=1))
+    assert vm.value("gearLabel") == 11 and vm.value("burst") == 0
+    vm.step(dict(ready=1, gear_id=4, ind_reverse=0, popup_src=2, popup_id=200))
+    assert vm.value("gearLabel") == 4 and vm.value("stage") == 4
+
+
+def test_interrupted_direction_and_mask_switch(package):
+    vm = Meter(package)
+    vm.step(dict(DASHBOARD, gear_id=1))
+    for _ in range(11):
+        vm.step(dict(DASHBOARD, gear_id=5))
+    assert 0.2 < vm.value("iris") < 0.6 and vm.value("stage") == 1
+    was = vm.value("iris")
+    vm.step(dict(DASHBOARD, gear_id=2))
+    assert abs(was - vm.value("iris")) < 0.06 and vm.value("direction") == -1
+    seen = set()
+    for _ in range(90):
+        vm.step(dict(DASHBOARD, gear_id=2))
+        seen.add(vm.value("stage"))
+    assert seen == {1, 2}
+    assert vm.value("stage") == 2 and vm.value("shift") == 1 and vm.value("iris") == 0
+
+
+def test_accel_retrigger_and_regen_hysteresis(package):
+    vm = Meter(package)
+    full = dict(DASHBOARD, gear_id=5, nitro_act=1)
+    for _ in range(10):
+        vm.step(full)
+    assert vm.value("burst") > 0.99
+    for _ in range(12):
+        vm.step(dict(full, nitro_act=0))
+    prev = vm.value("burst")
+    vm.step(full)
+    assert 0.5 < prev < vm.value("burst") < 0.9
+    for watts, flag in [(-64, 1), (-43, 1), (-26, 0), (-55, 0), (-200, 1)]:
+        vm.step(dict(full, power_w=watts))
+        assert vm.value("regen") == flag
+    for _ in range(36):
+        vm.step(dict(full, nitro_act=0, power_w=0))
+    assert vm.value("returnMix") == vm.value("burst") == 0
+
+
+def test_steady_turn_switch_starts_immediately(package):
+    vm = Meter(package)
+    vm.step({})
+    for key, state in [("turn_l", "left"), ("turn_r", "right"), ("hazard", "hazard")]:
+        vm.step({key: 1}, 0.01)
+        assert vm.value("flash") == 0 and vm.value(state) == pytest.approx(1)
+        for _ in range(85):
+            vm.step({key: 1}, 0.01)
+        assert vm.value("flash") == pytest.approx(0.01, abs=1e-6)
+    for _ in range(28):
+        vm.step({}, 0.01)
+    assert vm.value("left") == vm.value("right") == vm.value("hazard") == 0
+
+
+def test_menu_interrupt_and_phase(package):
+    vm = Meter(package)
+    vm.step({}, dock_cursor=0)
+    vm.step({}, dock_cursor=5)
+    first = vm.value("pos")
+    vm.step({}, dock_cursor=2)
+    assert vm.value("start") == first
+    for _ in range(25):
+        vm.step({}, dock_cursor=2)
+    assert vm.value("pos") == 2
+    vm.state[SLOTS["secs"]] = 86399.99
+    vm.step(dict(DASHBOARD, gear_id=6))
+    assert 0 <= vm.value("secs") < 0.02 and all(math.isfinite(a) for a in vm.state)
+
+
+@pytest.mark.parametrize("pid", MODALS)
+def test_powered_charge_keeps_all_menu_actions(package, pid):
+    vm = Meter(package)
+    vm.render_frame(
+        dict(charging=1, charge_rem_min=116, bat1_pct=78, bat2_pct=75),
+        modal_prog=pid,
+        standby_charging=False,
+    )
+    assert vm.runs == [sdk.PROG_COCKPIT, pid]
+    assert vm.value("gearLabel") == 0 and vm.value("plug") == 1
+
+
+def test_charge_isolation_and_unplug(package):
+    vm = Meter(package)
+    vm.step(dict(DASHBOARD, gear_id=3))
+    saved = vm.state.copy()
+    sim = dict(charging=1, standby_charging=1, charge_rem_min=77, bat1_pct=77, bat2_pct=-1)
+    first = vm.render_frame(sim)
+    full = vm.render_frame(dict(sim, bat_pct=100, charge_full=1))
+    assert vm.runs[-2:] == [8, 8] and vm.state == saved
+    assert ImageChops.difference(first, full).getbbox()
+    vm.render_frame({})
+    assert vm.runs[-2:] == [1, 2] and vm.value("gearLabel") == 0
+
+
+def test_bt_volume_and_navigation_modes(package):
+    vm = Meter(package)
+    vm.step(dict(music_conn=1, music_vol_dir=1, music_vol_seq=1))
+    assert vm.music_vol_rem > 0
+    vm.step(dict(music_conn=0, music_vol_dir=-1, music_vol_seq=2))
+    assert vm.music_vol_rem == 0
+    vm.step(dict(music_conn=1, music_vol_dir=-1, music_vol_seq=3))
+    assert vm.music_vol_rem > 0 and vm.music_vol_dir == -1
+    for _ in range(190):
+        vm.step(dict(music_conn=1, music_vol_seq=3))
+    assert vm.music_vol_rem == 0
+    vm.ext = {sdk.EXT_NAVI_VIDEO_BG: 1, sdk.EXT_NAVI_ACTIVE: 1}
+    bg = vm.render_frame(dict(DASHBOARD, gear_id=2), dock_cursor=1, modal_prog=7)
+    assert bg.crop((20, 70, 830, 380)).getextrema()[0][1] < 20
+    assert bg.crop((0, 422, 854, 480)).getextrema()[1][1] > 160
+
+
+def test_weather_and_popup(package):
+    vm = Meter(package)
+    images = []
+    for valid, sign, night, warn in [(1, 1, 0, 0), (1, 1, 1, 0), (1, 8, 0, 1), (0, 0, 0, 0)]:
+        pic = vm.render_frame(
+            dict(
+                DASHBOARD,
+                gear_id=3,
+                ind_weather_valid=valid,
+                weather_sign=sign,
+                weather_night=night,
+                weather_warn=warn,
+            )
+        )
+        images.append(pic.crop((496, 428, 600, 467)).tobytes())
+    assert len(set(images)) == 4
+    for level, src in [(0, 7), (0, 6), (1, 4), (2, 2)]:
+        pic = vm.render_frame(
+            dict(
+                DASHBOARD,
+                gear_id=3,
+                popup_active=1,
+                popup_mix=1,
+                popup_level=level,
+                popup_src=src,
+                popup_title="系统提示",
+                popup_text="检查车辆状态",
+            )
+        )
+        assert vm.runs[-1] == sdk.PROG_POPUP
+        assert pic.crop((82, 142, 275, 239)).getextrema()[0][1] > 230
+
+
+def test_boot_transfers_to_cockpit(package):
+    vm = Meter(package)
+    vm.boot_active = 1
+    vm.boot_time = 2.65
+    late = vm.render_frame({}, dt_s=0.05)
+    assert vm.runs == [0] and late.crop((300, 90, 600, 414)).getextrema()[0][1] > 225
+    vm.render_frame({}, dt_s=0.12)
+    assert vm.runs[-2:] == [1, 2]
+
+
+def test_all_static_strings_have_glyphs(package):
+    from fontTools.ttLib import TTFont
+
+    han = TTFont(THEME / "fonts/SyncHan.ttf").getBestCmap()
+    latin = TTFont(THEME / "fonts/SyncSansBold.ttf").getBestCmap()
+    for face in package.fonts:
+        for cp in face["glyphs"]:
+            assert cp in (han if cp >= 0x2E80 or chr(cp) in "→—·" else latin), chr(cp)
+    for op, f, _, _, _, _, offset in package.code:
+        if op == sdk.NOP_A8_TEXT:
+            text = package.get_str(offset)
+            assert all(ord(c) in package.fonts[f]["glyphs"] for c in text), text
+
+
+def test_unmodified_source_assets():
+    assets = THEME / "assets"
+    records = (assets / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    original = {record.split("  ", 1)[1]: record[:64] for record in records}
+    assert len(original) == 25
+    for path, checksum in original.items():
+        assert hashlib.sha256((assets / path).read_bytes()).hexdigest() == checksum, path
+
+
+def test_build_without_gallery_or_reference_bitmaps(tmp_path):
+    # Compile in a clean process with no PNG, JPEG, gallery, report or previous package.
+    work = tmp_path / "themes" / THEME.name
+    work.mkdir(parents=True)
+    for folder in (
+        "shared",
+        "sdk/tools",
+        f"themes/{THEME.name}/fonts",
+        f"themes/{THEME.name}/assets/artwork",
+    ):
+        shutil.copytree(ROOT / folder, tmp_path / folder, ignore=shutil.ignore_patterns("__pycache__"))
+    for file in THEME.glob("*.py"):
+        shutil.copyfile(file, work / file.name)
+    shutil.copyfile(THEME / "assets/EVATheme.swift", work / "assets/EVATheme.swift")
+    assert not any(file.suffix.lower() in {".jpg", ".png", ".ntm"} for file in tmp_path.rglob("*"))
+    proc = subprocess.run(
+        [sys.executable, "-I", str(work / "build_xsj_eva_sync.py")],
+        check=True,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert (work / BINARY.name).read_bytes() == BINARY.read_bytes(), proc.stdout
+    for name in ("prototype.js", "tokens.js"):
+        assert (work / name).read_bytes() == (THEME / name).read_bytes(), name
+
+
+def test_full_impact_only_changes_code_budget():
+    art = bake()
+    option = compile_ntm(art, tokens(art[1]), scenes_for(art, False))
+    blob = option.builder.pack()
+    expected = NtmPackage(BINARY.read_bytes())
+    candidate = NtmPackage(blob)
+    assert len(blob) - len(expected.blob) == 6560
+    assert sdk.NTM_MAX_FILE_BYTES - len(blob) < MIN_FREE
+    for a, b in zip(candidate.sprites, expected.sprites, strict=True):
+        assert a["img"].tobytes() == b["img"].tobytes()

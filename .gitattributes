@@ -1,0 +1,7 @@
+*.ntm binary
+*.ttf binary
+*.png binary
+*.jpg binary
+# Preserve the verbatim source snapshots and upstream font notices.
+themes/*/assets/** -text
+themes/*/fonts/*-OFL.txt -text whitespace=-blank-at-eol

@@ -1,0 +1,62 @@
+# MiOS TFT 原生主题
+
+这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 六档座舱**，六个行驶档位共用一个安装包。
+
+[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.1](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.1) · [24 秒换档录像](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/eva-six-gears.mp4) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
+
+> **预览版**　面向 854 × 480 的 MiOS v1.6.4。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
+
+![从 NTM 安装包直接离线渲染的六档座舱，按 A、E、D、S、X1、X2 排列](previews/eva-six-gears.png)
+
+## EVA 六档座舱
+
+原版 [EVA 1.0.4](https://github.com/SilenceXSJ/NinebotDash-Theme-EVA/tree/fd87a6c522dff5e5198a17d4e27d2926ce8b3dc4/themes/eva) 的左侧速度表、中央角色、右下电量和底栏沿用原绘制逻辑。安装后由仪表根据车辆上报的档位和数据绘制，不需要手机持续投屏。X1 与 X2 属于这个主题，车辆需要提供相应的档位信号才会切入。
+
+| 档位 | 画面 |
+| --- | --- |
+| A | 绫波零、冷月格纳架与银蓝光学刻尺 |
+| E | 绫波零、LCL 培养舱与双向液柱 |
+| D | 明日香、橙色雷达与同步频谱 |
+| S | 碇真嗣、肩部机架与双轨平显 |
+| X1 | 初号机、落地裂隙、抬头张颚与气浪 |
+| X2 | 兽化贰号机、交叉斩、束缚栓与刀锋高光 |
+
+切换持续 1.18 秒。P、坡驻 H 及未知档位使用 D 背板，状态文字独立显示。开机充电时保留六项菜单，待机充电使用全屏画面。倒车提示消失后，R 跟随独立倒车状态。
+
+## 取用安装包
+
+只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/xsj_eva_sync.ntm)**。包大小 **1,034,232 B**，距 1 MiB 上限还剩 **14,344 B**。源码、对拍图、录像和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/SHA256SUMS.txt) 核对文件。
+
+```text
+c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797  xsj_eva_sync.ntm
+```
+
+仅适用于已经运行兼容 MiOS 的仪表。请先参阅[固件作者的版本说明与导入流程](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/tree/c9ec3346a26502c3ff3f1348e19da5ac6b9f4201#readme)，确认版本与 `/data` 实际可用空间。停车状态下在 `miosflasher` 卡片 4「外部主题管理与无线上传」选择「选择本地 `.ntm` 主题包」。需要回退时使用「切回内置默认主题」。此仓库不提供整机固件。
+
+## 移植与验收
+
+- [移植记录](docs/移植记录.md)列出原版 Swift 函数、几何尺寸、档位映射和简化项。五份角色矢量母稿按实际显示区域渲染。X1 直接画最终裂痕，保留头部与下颚动作。
+- [验收与复现](docs/验收.md)列出 SDK 校验、浏览器性能、原版对照和待验证项目。模拟结果不能代替真车表现。
+- [主题定义卡](themes/xsj_eva_sync/主题定义卡.md) · [特效实现单](themes/xsj_eva_sync/特效实现单-六档座舱.md) · [预算](themes/xsj_eva_sync/report/budget.txt) · [角色校验](themes/xsj_eva_sync/report/artwork.txt) · [社区分享草稿](docs/投稿草稿.md)
+
+## 本地构建
+
+使用 Python 3.13。SDK 作为子模块固定到[作者工具仓库的 29bcbb3](https://github.com/shaun071212-cell/MiOS-NTM-Theme-Design/tree/29bcbb34756eaeb06853c14eeacfa841370e083f)。以下命令在 macOS 上验证过。
+
+```sh
+git clone --recurse-submodules https://github.com/SilenceXSJ/MiOS-NTM-Themes.git
+cd MiOS-NTM-Themes
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python themes/xsj_eva_sync/build_xsj_eva_sync.py
+python sdk/tools/ntm_sdk.py validate themes/xsj_eva_sync/xsj_eva_sync.ntm
+```
+
+已克隆的仓库可执行 `git submodule update --init sdk`。打开 [主题目录](themes/xsj_eva_sync) 中的 `index.html` 即可离线审阅。发布包固定为 V1 / C1，网页内的其他方案仅供评审。
+
+## 署名与许可
+
+**非官方衍生版本，已于 2026-12-23 修改。** [SilenceXSJ](https://github.com/SilenceXSJ) 将本人 [NinebotDash EVA 六档主题](https://github.com/SilenceXSJ/NinebotDash-Theme-EVA/tree/fd87a6c522dff5e5198a17d4e27d2926ce8b3dc4) 移植到 MiOS。原仪表框架 [NinebotDash](https://github.com/zyfzsi/NinebotDash) 由 Fancy（zyfzsi）开发。本项目独立维护，未获原项目、厂商或权利人背书。
+
+原创代码按 GPL-3.0-only 分发，保留 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 第 7 条附加条款。字体子集源自 Inter 和 Noto Sans SC，见 [Inter OFL](themes/xsj_eva_sync/fonts/inter-OFL.txt) 与 [Noto Sans SC OFL](themes/xsj_eva_sync/fonts/notosanssc-OFL.txt)。EVA 为非官方同人作品，《新世纪福音战士》相关角色、商标与标识归各自权利人所有，代码许可不转授第三方权利。

@@ -1,0 +1,12 @@
+Package SHA256  c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797
+64 decoded A8 atlases compared with encoder inputs. Raw and RLE masks match.
+Source SVG at display size vs decoded source-over planes, no motion or FX.
+RGB absolute errors are measured over covered pixels on black and white.
+Component  size       covered  RGB MAE / 255   p99  max
+ae         224x379     50174   0.018735           1    1
+d          327x332     61473   0.041004           1    2
+s          240x384     52940   0.044299           1    1
+x1         261x363     38530   0.010784           1    1
+skull      261x363      3063   0.051420           1    2
+jaw        261x363       508   0.061024           1    1
+x2         270x363     48420   0.015042           1    1
