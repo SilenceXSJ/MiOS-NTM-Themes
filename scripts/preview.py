@@ -55,7 +55,7 @@ def main():
             ):
                 draw.text((x + 16, y + 9), code, font=font, fill="#52f9bf")
                 draw.text((x + 78, y + 9), tag, font=font, fill="#dfebfc")
-                draw.text((x + 705, y + 9), f"{image.width} × {image.height}", font=font, fill="#97a9c0")
+                draw.text((x + 705, y + 9), f"{image.width} x {image.height}", font=font, fill="#97a9c0")
                 compare.paste(image, (x, y + 42))
     sheet.save(PREVIEWS / "eva-six-gears.png")
     if args.swift_dir:
