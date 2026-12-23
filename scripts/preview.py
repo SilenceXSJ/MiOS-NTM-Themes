@@ -15,12 +15,12 @@ SOURCE_TIME = 41404.76
 PREVIEWS = ROOT / "previews"
 
 
-def render(package, gear):
+def render(package, gear, **telemetry):
     vm = Meter(package)
     dt = 1 / 60
     vm.state[SLOTS["secs"]] = SOURCE_TIME - dt
     vm.state[SLOTS["face"]] = 4 - dt
-    return vm.render_frame(dict(DASHBOARD, gear_id=gear), dt_s=dt)
+    return vm.render_frame(dict(DASHBOARD, gear_id=gear, **telemetry), dt_s=dt)
 
 
 def main():

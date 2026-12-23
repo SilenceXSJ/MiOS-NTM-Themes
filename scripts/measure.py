@@ -28,6 +28,17 @@ OBSERVER = """() => {
 }"""
 
 
+def eco_window(samples):
+    # In demo.py the vehicle switches to E at 76.5 s and D at 79 s.
+    # Both portraits switch 40% of the way through a 1.18 s transition.
+    values = [cost for _, cost, t in samples if 76.98 <= t < 79.47]
+    return (
+        f"E window [76.98, 79.47) s   Frames {len(values)}   "
+        f"P95 {statistics.quantiles(values, n=100)[94]:.3f} ms   Max {max(values):.3f} ms   "
+        f"At or above 8 ms {sum(v >= 8 for v in values)}/{len(values)}"
+    )
+
+
 def main():
     chrome = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     with sync_playwright() as pw:
@@ -60,6 +71,7 @@ def main():
         f"Frames {len(samples)}   Mean cadence {fps:.2f} fps   JS warnings/errors 0",
         f"Mean {statistics.mean(costs):.3f} ms   P50 {statistics.median(costs):.3f} ms   P95 {float(statistics.quantiles(costs, n=100)[94]):.3f} ms   P99 {float(statistics.quantiles(costs, n=100)[98]):.3f} ms",
         f"Max {max(costs):.3f} ms   At or above 8 ms {sum(c >= 8 for c in costs)}/{len(samples)}",
+        eco_window(samples),
     ]
     worst = sorted(samples, key=lambda item: item[1], reverse=True)[:10]
     lines.extend(["", "10 longest callbacks on the Kit timeline (s, ms)"])

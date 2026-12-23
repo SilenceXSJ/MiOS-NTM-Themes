@@ -4,7 +4,7 @@
 """Palette, font and state definitions for the single bundled dashboard."""
 
 from demo import timeline
-from original import CODES, PALETTES, SWIFT, field
+from original import CODES, ECO_ALPHAS, EVA_GREEN, PALETTES, SWIFT, field
 
 from shared.scene import Scene, clamp, ease, mix, smooth
 from shared.scene import ext as X
@@ -12,8 +12,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 六档座舱 · P1"
-VERSION = "0.1.0-preview.1"
+TITLE = "EVA 六档座舱 · P2"
+VERSION = "0.1.0-preview.2"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),
@@ -93,6 +93,13 @@ ALTERNATE = dict(
     back5="252D76",
     back6="8E184B",
 )
+# evaReservoir uses two opacity stops of the same ink, then evaGreen.
+# REGEN is already evaGreen in the original palette.
+assert BASIC["REGEN"] == EVA_GREEN
+for scheme in (BASIC, ALTERNATE):
+    for name, opacity in zip(("ECO_START", "ECO_MID"), ECO_ALPHAS, strict=True):
+        scheme[name] = scheme["MINT"] + f"{round(opacity * 255):02X}"
+
 VARIANTS = ["V1 原版座舱", "V2 反向座舱", "V3 中央仪表"]
 FONTS = [
     ("EvaTech", 13, 0.93, 700),

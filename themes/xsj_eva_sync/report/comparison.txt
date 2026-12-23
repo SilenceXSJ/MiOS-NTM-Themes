@@ -1,4 +1,4 @@
-Package SHA256  c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797
+Package SHA256  eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14
 Timeline 111 s @ 60 Hz   Engine 6192 steps   Samples 180
 Peak slot difference (cyclic phases wrapped)  1.6784668e-06
 Review if RGB MAE > 9 or 4x MAE > 5.5   Flagged 1
@@ -134,11 +134,11 @@ Time(s)  RGB MAE  4x MAE   screens   instructions   stage   pass   program(s)
   75.90    5.043   3.574     6.581           1210       1   ok     cockpit leftMenu
   76.64    4.765   3.277     7.232           1332       1   ok     cockpit leftMenu
   76.90    4.180   2.800     7.232           1332       1   ok     cockpit leftMenu
-  77.38    4.275   3.003     7.308           1312       2   ok     cockpit leftMenu
-  77.71    4.410   3.128     6.700           1193       2   ok     cockpit leftMenu
-  78.00    4.382   3.124     6.700           1193       2   ok     cockpit leftMenu
-  79.14    4.232   2.945     7.321           1256       2   ok     cockpit leftMenu
-  79.42    4.725   3.352     7.409           1256       2   ok     cockpit leftMenu
+  77.38    4.132   2.901     7.316           1706       2   ok     cockpit leftMenu
+  77.71    4.268   3.026     6.708           1587       2   ok     cockpit leftMenu
+  78.00    4.240   3.022     6.708           1587       2   ok     cockpit leftMenu
+  79.14    4.087   2.841     7.328           1650       2   ok     cockpit leftMenu
+  79.42    4.581   3.249     7.417           1650       2   ok     cockpit leftMenu
   79.88    4.700   3.524     7.424           2109       3   ok     cockpit leftMenu
   80.21    4.802   3.596     6.695           2034       3   ok     cockpit leftMenu
   80.60    4.883   3.642     6.693           2028       3   ok     cockpit leftMenu

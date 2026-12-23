@@ -2,11 +2,13 @@
 
 这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 六档座舱**，六个行驶档位共用一个安装包。
 
-[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.1](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.1) · [24 秒换档录像](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/eva-six-gears.mp4) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
+[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.2](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.2) · [24 秒换档录像](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/eva-six-gears.mp4) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
 
 > **预览版**　面向 854 × 480 的 MiOS v1.6.4。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
 
 ![从 NTM 安装包直接离线渲染的六档座舱，按 A、E、D、S、X1、X2 排列](previews/eva-six-gears.png)
+
+**P2 更新**　E 档右下角电量条恢复原版直角槽、五根固定刻线和青绿渐变。[查看 Swift、P1 与 P2 的电量对照](themes/xsj_eva_sync/report/compare_e_battery.png)
 
 ## EVA 六档座舱
 
@@ -25,10 +27,10 @@
 
 ## 取用安装包
 
-只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/xsj_eva_sync.ntm)**。包大小 **1,034,232 B**，距 1 MiB 上限还剩 **14,344 B**。源码、对拍图、录像和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.1/SHA256SUMS.txt) 核对文件。
+只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/xsj_eva_sync.ntm)**。包大小 **1,038,048 B**，距 1 MiB 上限还剩 **10,528 B**。源码、对拍图、录像和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.2/SHA256SUMS.txt) 核对文件。
 
 ```text
-c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797  xsj_eva_sync.ntm
+eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14  xsj_eva_sync.ntm
 ```
 
 仅适用于已经运行兼容 MiOS 的仪表。请先参阅[固件作者的版本说明与导入流程](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/tree/c9ec3346a26502c3ff3f1348e19da5ac6b9f4201#readme)，确认版本与 `/data` 实际可用空间。停车状态下在 `miosflasher` 卡片 4「外部主题管理与无线上传」选择「选择本地 `.ntm` 主题包」。需要回退时使用「切回内置默认主题」。此仓库不提供整机固件。

@@ -6,6 +6,7 @@
 import math
 
 from design import GEARS, colors
+from eco import battery_reservoir
 from original import CENTRE, DECK, PALETTES, POCKET, SPEED_Y, WX
 from stage import BRAKE, ENTER, IRIS, T
 
@@ -435,7 +436,9 @@ def battery(k, g):
         with k.when(R("RANGE_KM"), ">=", 0):
             k.fmt(2, x, 374, "KM", R("RANGE_KM"), c, 2)
     pct = k.let(0, clamp(R("BAT_PCT") * 0.01))
-    if g in (1, 2):
+    if g == 2:
+        battery_reservoir(k, pct, c, "REGEN")
+    elif g == 1:
         k.poly(
             [(0, 5), (5, 0), (184, 0), (189, 5), (189, 9), (184, 13), (5, 13), (0, 9)],
             x - 189,

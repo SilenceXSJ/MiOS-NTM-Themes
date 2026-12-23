@@ -1,15 +1,15 @@
-EVA 六档座舱 · P1  v0.1.0-preview.1  xsj_eva_sync  V1/C1
-SHA256 c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797
-File 1034232 / 1048576 bytes   Free 14344 bytes
+EVA 六档座舱 · P2  v0.1.0-preview.2  xsj_eva_sync  V1/C1
+SHA256 eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14
+File 1038048 / 1048576 bytes   Free 10528 bytes
 Sprites 64/64 (724842 B)   Polygons & alignment 7006 B
 Glyphs 274    Font masks incl. padding 77728 B
-Fonts 8/8   Palette 95/128   Programs 11/16
-State 30/32   Code 13515 words (216240 B)
-Strings 1188 B   Palette 380 B   Header and tables 6848 B
+Fonts 8/8   Palette 97/128   Programs 11/16
+State 30/32   Code 13753 words (220048 B)
+Strings 1188 B   Palette 388 B   Header and tables 6848 B
 
 Program            words   bytes
 boot                2157   34512
-cockpit             9851  157616
+cockpit            10089  161424
 leftMenu              56     896
 pwr                  137    2192
 music                249    3984

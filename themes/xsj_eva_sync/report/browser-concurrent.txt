@@ -1,7 +1,20 @@
 Offline headless Chrome 159.0.8154.113 / Darwin arm64
-SHA256 c7ba388285fdcd0cb3cdc84d8a15d5036cdb1b0cca724857d8e9744e179c5797
+SHA256 eec30cdfd87a8eb1865bb60bf7d507037a1e4e062dfa75a38ae138c6736dad14
 Kit V1/C1 requestAnimationFrame callback, 0-111s, including cold draws.
 Wall times measure JS and Canvas submission. They exclude async compositing, firmware and TFT.
-Frames 6599   Mean cadence 57.83 fps   JS warnings/errors 0
-Mean 1.495 ms   P50 0.900 ms   P95 2.500 ms   P99 4.300 ms
-Max 806.900 ms   At or above 8 ms 36/6599
+Frames 6656   Mean cadence 59.90 fps   JS warnings/errors 0
+Mean 0.855 ms   P50 0.800 ms   P95 1.800 ms   P99 2.400 ms
+Max 30.800 ms   At or above 8 ms 7/6656
+E window [76.98, 79.47) s   Frames 149   P95 1.250 ms   Max 1.900 ms   At or above 8 ms 0/149
+
+10 longest callbacks on the Kit timeline (s, ms)
+   96.95    30.800
+  105.45    26.700
+    0.00    20.100
+  103.07    17.700
+   57.03    16.900
+    2.82    12.600
+   97.00    11.800
+   67.03     7.400
+   83.72     7.300
+   90.03     7.100

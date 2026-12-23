@@ -75,11 +75,52 @@ FOOT = H - geometry(r"footerY = work.maxY - mHy\(m, ([\d.]+)")
 PAD = WX * geometry(r"let pad = mWx\(m, ([\d.]+)")
 DECK = Rect(PAD, TOP, W * geometry(r"deckW = work.width \* ([\d.]+)"), FOOT - TOP)
 PW = W * geometry(r"pocketW = work.width \* ([\d.]+)")
-POCKET = Rect(W - PAD - PW, TOP + DECK.h * 0.63, PW, 126)
+POCKET = Rect(
+    W - PAD - PW,
+    TOP + DECK.h * geometry(r"pocketTop = work.minY \+ panelH \* ([\d.]+)"),
+    PW,
+    geometry(r"let pocket = DashRect\(.*?height: dMin\(mHy\(m, ([\d.]+)"),
+)
 PREFERRED = W / 2 + WX * geometry(r"preferredX = work.midX .+?mWx\(m, ([\d.]+)")
 MARGIN = geometry(r"let margin = mPx\(m, ([\d.]+)")
 CENTRE = round(DECK.x + DECK.w * 158 / 270)
 SPEED_Y = round(TOP + DECK.h * 0.438 - 16)
+
+
+def battery_track(box):
+    """Evaluate the non-D track rectangle in evaPocket for the current panel."""
+    src = section("private func evaPocket(", "private func evaWheel(")
+    rect = field(src, r"let track = DashRect\(([^)]+)\)")
+    return Rect(
+        box.x + box.w * float(field(rect, r"x: box.x \+ box.width \* ([\d.]+)")),
+        box.y + box.h * float(field(rect, r"y: box.y \+ h \* ([\d.]+)")),
+        box.w * float(field(rect, r"width: box.width \* ([\d.]+)")),
+        box.h * float(field(rect, r"height: h \* ([\d.]+)")),
+    )
+
+
+ECO_TRACK = battery_track(POCKET)
+ECO_STYLE = section("private func evaBatteryTrack(", "private func evaScope(")
+ECO_TICKS = int(field(ECO_STYLE, r"eco \? (\d+) : \d+, eco \? 0\.0"))
+ECO_DEPTH = float(field(ECO_STYLE, r"1\.0, eco \? ([\d.]+) :"))
+RESERVOIR = section("private func evaReservoir(", "private func evaDiamond(")
+ECO_LINE = max(1.4, min(WX, H / 480) * float(field(RESERVOIR, r"let line = mLine\(m, ([\d.]+)")))
+ECO_INSET = ECO_LINE * float(field(RESERVOIR, r"fluid = box.insetBy\(dx: line \* ([\d.]+)"))
+ECO_STOP = float(field(RESERVOIR, r"locations: \[0\.0, ([\d.]+), 1\.0\]"))
+ECO_GLASS = float(field(RESERVOIR, r"fillPath\(path: tube, color: withAlpha\(ink, ([\d.]+)"))
+ECO_RIM = float(field(RESERVOIR, r"strokePath\(path: tube, color: withAlpha\(ink, ([\d.]+)"))
+ECO_MARK = float(field(RESERVOIR, r"strokePath\(path: scale, color: withAlpha\(surface, ([\d.]+)"))
+ECO_ALPHAS = tuple(
+    float(n)
+    for n in re.findall(
+        r"withAlpha\(ink, ([\d.]+) \* alpha\)", field(RESERVOIR, r"colors: \[([^\]]+)\]")
+    )
+)
+EVA_GREEN = (
+    bytes(int(float(n)) for n in field(SWIFT, r"let evaGreen = rgba\(([^)]+)\)").split(","))
+    .hex()
+    .upper()
+)
 
 
 def portrait_rect(code):

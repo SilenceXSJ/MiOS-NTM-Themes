@@ -16,6 +16,7 @@ from dashboard import BINARY, DASHBOARD, MODALS, ROOT, SLOTS, THEME, Meter, NtmP
 from design import GEARS, TIMINGS, tokens
 from original import CODES, DECK, FOOT, POCKET, PREFERRED, RECTS, SWIFT, WX
 from PIL import ImageChops
+from preview import render
 
 
 @pytest.fixture(scope="session")
@@ -45,6 +46,63 @@ def test_original_canvas():
     assert TIMINGS["SHIFT"] == 1.18 and "evaPortraitRect" in SWIFT
     for r in RECTS.values():
         assert DECK.x + DECK.w < r.x < r.x + r.w < POCKET.x
+
+
+def test_e_track_matches_swift_parameters():
+    from original import ECO_ALPHAS, ECO_DEPTH, ECO_INSET, ECO_LINE, ECO_STOP, ECO_TICKS, ECO_TRACK
+
+    box = ECO_TRACK
+    assert box.x == pytest.approx(POCKET.x + POCKET.w * 0.03)
+    assert box.y == pytest.approx(POCKET.y + POCKET.h * 0.885)
+    assert box.x + box.w == pytest.approx(POCKET.x + POCKET.w)
+    assert box.h == pytest.approx(POCKET.h * 0.105)
+    assert (ECO_TICKS, ECO_DEPTH, ECO_LINE) == (5, 0.86, 1.5)
+    assert ECO_INSET == pytest.approx(2.4)
+    assert (ECO_ALPHAS, ECO_STOP) == ((0.42, 0.90), 0.84)
+
+
+def test_e_empty_has_square_glass_and_five_fixed_marks(package):
+    from original import ECO_TRACK
+
+    image = render(package, 2, bat_pct=0)
+    for x in (640, 829):
+        for y in (391, 398, 404):
+            assert image.getpixel((x, y))[1] > 140
+    # A 1.5 px stroke can straddle two columns. Check centres, not leftmost pixels.
+    expected = [ECO_TRACK.x + ECO_TRACK.w * i / 6 for i in range(1, 6)]
+    for y in (393, 398, 401):
+        marks = [x for x in range(642, 828) if image.getpixel((x, y))[1] > 100]
+        starts = [x for x in marks if x - 1 not in marks]
+        ends = [x + 1 for x in marks if x + 1 not in marks]
+        centres = [(a + b) / 2 for a, b in zip(starts, ends, strict=True)]
+        assert centres == pytest.approx(expected, abs=0.5)
+
+
+@pytest.mark.parametrize("level", [1, 17, 25, 50, 86, 99, 100])
+def test_e_fill_tracks_percent_without_reaching_frame(package, level):
+    from original import ECO_INSET, ECO_TRACK
+
+    def bar(percent):
+        return render(package, 2, bat_pct=percent).crop((639, 390, 831, 406))
+
+    empty, filled = bar(0), bar(level)
+    bounds = ImageChops.difference(empty, filled).getbbox()
+    assert bounds and bounds[0] == 3 and bounds[1:4:2] == (3, 12)
+    end = ECO_TRACK.x + ECO_INSET + (ECO_TRACK.w - 2 * ECO_INSET) * level / 100
+    assert abs((639 + bounds[2]) - end) <= 1
+    if level >= 17:
+        # Fully covered pixels just short of the trailing edge turn green, never white.
+        r, g, b = filled.getpixel((math.floor(end) - 640, 8))
+        assert g > 220 and g - b > 65 and r < 60
+
+
+def test_e_gradient_is_tied_to_the_filled_width(package):
+    full = render(package, 2, bat_pct=100)
+    half = render(package, 2, bat_pct=50)
+    assert full.getpixel((643, 398))[1] < full.getpixel((720, 398))[1] < full.getpixel((796, 398))[1]
+    assert full.getpixel((796, 398))[2] > full.getpixel((826, 398))[2]
+    assert half.getpixel((730, 398))[1] > full.getpixel((730, 398))[1] + 40
+    assert half.getpixel((760, 398))[1] < 80
 
 
 def test_determinism():

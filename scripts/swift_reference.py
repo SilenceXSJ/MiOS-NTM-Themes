@@ -30,7 +30,35 @@ def patch(file, changes, marker=""):
     file.write_text(original[:start] + edited, encoding="utf-8")
 
 
-def render(host, path, jobs):
+def battery_sweep(preview):
+    """Keep the original EVA code and change only the host viewport and inputs."""
+    marker = 'if let reviewDir = parseArg("--dump-asuka-hud")'
+    patch(
+        preview,
+        [
+            (
+                'let screen = DashScreenProfile.fromKey(parseArg("--screen")) ?? .fiveInch',
+                """let base = DashScreenProfile.fiveInch
+    let screen = DashScreenProfile(id: base.id, displayName: base.displayName,
+        width: 854, height: base.height, physicalInches: base.physicalInches,
+        topInset: base.topInset, floatingAnchor: base.floatingAnchor,
+        floatingKeepout: base.floatingKeepout, brand: base.brand, screenSize: base.screenSize)""",
+            ),
+            ('for mode in ["cruise"] {', 'for percent in 0...100 {\n        let mode = "cruise"'),
+            ("for gear in gears {", "for gear in gears where gear.raw == 1 {"),
+            ("vehicleBatteryPercent: 86", "vehicleBatteryPercent: percent"),
+            (r'"\(snap.vehicleGear.label)-\(mode).png"', r'"E-\(percent).png"'),
+        ],
+        marker,
+    )
+    # The stock contact sheet expects a full set of gears.
+    text = preview.read_text(encoding="utf-8")
+    start = text.index("        guard let sheet = composeReviewContactSheet", text.index(marker))
+    end = text.index("    exit(0)", start)
+    preview.write_text(text[:start] + "    }\n" + text[end:], encoding="utf-8")
+
+
+def render(host, path, jobs, sweep=False):
     with tempfile.TemporaryDirectory(prefix="eva-reference-") as tmp:
         copy = Path(tmp)
         shutil.copyfile(host / "Package.swift", copy / "Package.swift")
@@ -66,6 +94,8 @@ def render(host, path, jobs):
             ],
             'if let reviewDir = parseArg("--dump-asuka-hud")',
         )
+        if sweep:
+            battery_sweep(copy / "Sources/NinebotDashPreview/main.swift")
         subprocess.run(
             ["swift", "build", "--product", "NinebotDashPreview", "-c", "debug", "-j", str(jobs)],
             cwd=copy,
@@ -79,15 +109,17 @@ def render(host, path, jobs):
             env={**os.environ, "TZ": "Asia/Shanghai"},
         )
         path.mkdir(parents=True, exist_ok=True)
-        for code in CODES:
-            name = code + "-cruise.png"
+        names = [f"E-{i}.png" for i in range(101)] if sweep else [f"{code}-cruise.png" for code in CODES]
+        for name in names:
             shutil.copyfile(out / name, path / name)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", type=Path, help="Local trusted NinebotDash source tree")
-    parser.add_argument("--out", type=Path, default=ROOT / "build/reference")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--e-battery", action="store_true", help="E at 854x480 for each whole percent")
     parser.add_argument("--jobs", type=int, default=6)
     args = parser.parse_args()
-    render(args.host.resolve(), args.out.resolve(), args.jobs)
+    out = args.out or ROOT / ("build/reference-e" if args.e_battery else "build/reference")
+    render(args.host.resolve(), out.resolve(), args.jobs, args.e_battery)
