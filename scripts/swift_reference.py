@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "themes/xsj_eva_sync/assets"
-CODES = ("A", "E", "D", "S", "X1", "X2")
+CODES = ("E", "D", "S", "X1", "X2")
 
 
 def patch(file, changes, marker=""):
@@ -81,7 +81,7 @@ def shift_refs(preview):
     i = text.index(start, text.index(marker))
     j = text.index(stop, i)
     loop = """            let target = snap.vehicleGear
-            let source = [0:6,1:0,2:1,3:2,5:3,6:5][gear.raw]!
+            let source = [1:6,2:1,3:2,5:3,6:5][gear.raw]!
             for tick in -4...71 {
                 snap.vehicleGear = tick < 0 ? .fromNinebotRaw(source) : target
                 snap.timestamp = time.addingTimeInterval(Double(tick)/60)
@@ -137,6 +137,13 @@ def render(host, path, jobs, sweep=False, native_width=False, shifts=False):
             ],
             'if let reviewDir = parseArg("--dump-asuka-hud")',
         )
+        if not sweep:
+            # Keep raw Swift IDs. The five-stage cycle wraps X2 -> E.
+            patch(
+                copy / "Sources/NinebotDashPreview/main.swift",
+                [("for gear in gears {", "for gear in gears where gear.raw != 0 {")],
+                'if let reviewDir = parseArg("--dump-asuka-hud")',
+            )
         if sweep or native_width or shifts:
             match_canvas(copy / "Sources/NinebotDashPreview/main.swift")
         if shifts:

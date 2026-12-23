@@ -1,26 +1,25 @@
 # MiOS TFT 原生主题
 
-这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 六档座舱**，六个行驶档位共用一个安装包。
+这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 五档座舱**，五个行驶场景共用一个安装包。
 
-[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.3](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.3) · [交互模拟](docs/验收.md#交互模拟) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
+[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.4/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.4](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.4) · [交互模拟](docs/验收.md#交互模拟) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
 
-> **预览版**　面向 854 × 480 的 MiOS v1.6.4。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
+> **预览版**　仅面向 5 寸、854 × 480 的 MiOS v1.6.4 仪表。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
 
-![从 NTM 安装包直接离线渲染的六档座舱，按 A、E、D、S、X1、X2 排列](previews/eva-six-gears.png)
+![从 NTM 安装包直接离线渲染的五档座舱，按 E、D、S、X1、X2 排列](previews/eva-five-gears.png)
 
-**换档**　按原版 Swift 重做了六种全屏过渡，持续 1.18 秒。安装包按实时输入绘制，支持在[本机模拟器](docs/验收.md#交互模拟)里重播、暂停和拖动换档进度。[Swift 与安装包同一时刻的画面](themes/xsj_eva_sync/report/compare_shifts.png)只包含这两个来源。
+**换档**　按原版 Swift 重做了五种全屏过渡，持续 1.18 秒。安装包按实时输入绘制，支持在[本机模拟器](docs/验收.md#交互模拟)里重播、暂停和拖动换档进度。[Swift 与安装包同一时刻的画面](themes/xsj_eva_sync/report/compare_shifts.png)只包含这两个来源。
 
-**P3 更新**　按原版 Swift 逐项区分连续笔画、开口、刻度和虚线。A、E、S、X1、X2 加入各自的低亮底纹，D 沿用蜂窝与雷达。保留原始角色图集和 E 档五刻线电量槽。
+**档位映射**　仪表上报 A 或 E 时，座舱和菜单均显示 E。两种输入互相切换时，液面、角色和仪表连续运行。D、S、X1、X2 维持各自的档位与转场。主题只负责显示，不更改车辆的实际档位。
 
-[波形原图](themes/xsj_eva_sync/report/compare_waves.png) · [电量条对照](themes/xsj_eva_sync/report/compare_e_battery.png) · [30 种换档记录](themes/xsj_eva_sync/report/shifts.txt) · [SDK 九场景](themes/xsj_eva_sync/report/sdk_preview.png) · [六项菜单](themes/xsj_eva_sync/report/sdk_modals.png)
+[波形原图](themes/xsj_eva_sync/report/compare_waves.png) · [电量条对照](themes/xsj_eva_sync/report/compare_e_battery.png) · [20 种换档与 A 输入验证](themes/xsj_eva_sync/report/shifts.txt) · [SDK 九场景](themes/xsj_eva_sync/report/sdk_preview.png) · [六项菜单](themes/xsj_eva_sync/report/sdk_modals.png)
 
-## EVA 六档座舱
+## EVA 五档座舱
 
 原版 [EVA 1.0.4](https://github.com/SilenceXSJ/NinebotDash-Theme-EVA/tree/fd87a6c522dff5e5198a17d4e27d2926ce8b3dc4/themes/eva) 的左侧速度表、中央角色、右下电量和底栏沿用原绘制逻辑。安装后由仪表根据车辆上报的档位和数据绘制，不需要手机持续投屏。X1 与 X2 属于这个主题，车辆需要提供相应的档位信号才会切入。
 
 | 档位 | 画面 |
 | --- | --- |
-| A | 绫波零、冷月格纳架、月面校准环与银蓝刻尺 |
 | E | 绫波零、LCL 培养舱、液流纹与双向液柱 |
 | D | 明日香、蜂窝雷达与同步频谱 |
 | S | 碇真嗣、肩部机架、斜向推进纹与双轨平显 |
@@ -31,10 +30,10 @@ P、坡驻 H 及未知档位使用 D 背板，状态文字独立显示。开机�
 
 ## 取用安装包
 
-只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/xsj_eva_sync.ntm)**。包大小 **1,039,540 B**，距 1 MiB 上限还剩 **9,036 B**。源码、对拍图和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.3/SHA256SUMS.txt) 核对文件。
+只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.4/xsj_eva_sync.ntm)**。包大小 **1,022,016 B**，占 1 MiB 的 **97.47%**。保留作者要求的 8 KiB 后，还有 18,368 B 可用。角色图集占 70.22%，完整数据见[包内各项占用](docs/移植记录.md#安装包体积)。源码、对拍图和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.4/SHA256SUMS.txt) 核对文件。
 
 ```text
-eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588  xsj_eva_sync.ntm
+29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6  xsj_eva_sync.ntm
 ```
 
 仅适用于已经运行兼容 MiOS 的仪表。请先参阅[固件作者的版本说明与导入流程](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/tree/c9ec3346a26502c3ff3f1348e19da5ac6b9f4201#readme)，确认版本与 `/data` 实际可用空间。停车状态下在 `miosflasher` 卡片 4「外部主题管理与无线上传」选择「选择本地 `.ntm` 主题包」。需要回退时使用「切回内置默认主题」。此仓库不提供整机固件。
@@ -43,7 +42,7 @@ eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588  xsj_eva_sync.n
 
 - [移植记录](docs/移植记录.md)列出原版 Swift 函数、几何尺寸、档位映射和简化项。五份角色矢量母稿按实际显示区域渲染。X1 直接画最终裂痕，保留头部与下颚动作。
 - [验收与复现](docs/验收.md)列出 SDK 校验、换档验证、原版对照和待验证项目。模拟结果不能代替真车表现。
-- [主题定义卡](themes/xsj_eva_sync/主题定义卡.md) · [特效实现单](themes/xsj_eva_sync/特效实现单-六档座舱.md) · [预算](themes/xsj_eva_sync/report/budget.txt) · [角色校验](themes/xsj_eva_sync/report/artwork.txt) · [社区分享草稿](docs/投稿草稿.md)
+- [主题定义卡](themes/xsj_eva_sync/主题定义卡.md) · [特效实现单](themes/xsj_eva_sync/特效实现单-五档座舱.md) · [预算](themes/xsj_eva_sync/report/budget.txt) · [角色校验](themes/xsj_eva_sync/report/artwork.txt) · [社区分享草稿](docs/投稿草稿.md)
 
 ## 本地构建
 

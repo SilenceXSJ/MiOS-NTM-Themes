@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from dashboard import BINARY, REPORT, ROOT, NtmPackage
-from original import CODES
+from design import GEARS
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from preview import render
@@ -40,10 +40,10 @@ def main():
         headings(plate)
         with Image.open(plate) as base:
             sheet = base.convert("RGB")
-    for i, code in enumerate(CODES):
+    for i, (gear, code) in enumerate(GEARS.items()):
         with Image.open(args.swift_dir / f"{code}-cruise.png") as original:
             assert original.size == (854, 480)
-            for x, frame in [(140, original), (698, render(package, i + 1))]:
+            for x, frame in [(140, original), (698, render(package, gear))]:
                 crop = frame.crop(ROI).convert("RGB").resize((536, 156), Image.Resampling.NEAREST)
                 sheet.paste(crop, (x, 110 + i * 174))
     REPORT.mkdir(exist_ok=True)

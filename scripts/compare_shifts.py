@@ -5,11 +5,12 @@
 import hashlib
 
 from dashboard import BINARY, DASHBOARD, REPORT, ROOT, SLOTS, THEME, Meter
+from design import GEARS
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 from preview import SOURCE_TIME
-from swift_reference import CODES, SHIFT_FRAMES
+from swift_reference import SHIFT_FRAMES
 
-SELECT = (9, 28, 28, 16, 9, 20)
+SELECT = {2: 28, 3: 28, 4: 16, 5: 9, 6: 20}
 REFERENCE = ROOT / "build/reference-shifts"
 
 
@@ -24,12 +25,12 @@ def main():
         "",
         "From  To   Tick    Phase    RGB MAE",
     ]
-    sheet = Image.new("RGB", (1728, 6 * 522), "#080E16")
+    sheet = Image.new("RGB", (1728, len(GEARS) * 522), "#080E16")
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.truetype(str(THEME / "fonts/SyncSansBold.ttf"), 19)
-    for gear, code in enumerate(CODES, 1):
+    for row, (gear, code) in enumerate(GEARS.items()):
         vm = Meter()
-        prior = gear - 1 or 6
+        prior = gear - 1 if gear > 2 else 6
         vm.state[SLOTS["secs"]] = SOURCE_TIME - 5 / 60
         for _ in range(4):
             vm.step(dict(DASHBOARD, gear_id=prior))
@@ -46,17 +47,15 @@ def main():
             assert abs(vm.value("shift") - min(1, (tick + 1) / (60 * 1.18))) < 1e-5
             delta = ImageStat.Stat(ImageChops.difference(current, swift))
             mae = sum(delta.mean) / 3
-            result.append(
-                f"{CODES[prior - 1]:<6}{code:<5}{tick:4}  {vm.value('shift'):7.4f}    {mae:7.3f}"
-            )
-            if tick != SELECT[gear - 1]:
+            result.append(f"{GEARS[prior]:<6}{code:<5}{tick:4}  {vm.value('shift'):7.4f}    {mae:7.3f}")
+            if tick != SELECT[gear]:
                 continue
-            y = (gear - 1) * 522
+            y = row * 522
             for x, label, image in (
                 (0, "NinebotDash   /   Swift", swift),
                 (874, "MiOS   /   NTM1 SDK", current),
             ):
-                draw.text((x + 14, y + 9), f"{CODES[prior - 1]}  >  {code}", font=font, fill="#71F9CB")
+                draw.text((x + 14, y + 9), f"{GEARS[prior]}  >  {code}", font=font, fill="#71F9CB")
                 draw.text((x + 135, y + 9), label, font=font, fill="#E1EAF8")
                 draw.text((x + 645, y + 9), f"T + {tick / 60:.3f} s", font=font, fill="#A4B8CD")
                 sheet.paste(image, (x, y + 42))
@@ -64,7 +63,7 @@ def main():
     REPORT.mkdir(exist_ok=True)
     (REPORT / "swift_shifts.txt").write_text("\n".join(result) + "\n")
     sheet.save(REPORT / "compare_shifts.png")
-    print(len(CODES) * len(SHIFT_FRAMES), "matched Swift/NTM samples")
+    print(len(GEARS) * len(SHIFT_FRAMES), "matched Swift/NTM samples")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
 # Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
-"""Use the SDK's own review sequence, followed by additional six-stage coverage."""
+"""Use the SDK's own review sequence, followed by five driving stages."""
 
 import re
 from ast import literal_eval
@@ -9,10 +9,9 @@ from pathlib import Path
 
 EVENTS = [
     [74, "ready", 1],
-    [74, "gear", 1],
+    [74, "gear", 2],
     [74, "weather", {"sign": 1}],
     [74.15, "throttle", 0.46],
-    [76.5, "gear", 2],
     [79, "gear", 3],
     [81, "gear", 4],
     [83, "gear", 5],
@@ -30,7 +29,7 @@ EVENTS = [
     [98.8, "naviMode", "cast"],
     [100.2, "naviMode", "turn"],
     [100.6, "modal", -1],
-    [101, "gear", 1],
+    [101, "gear", 2],
     [101.24, "gear", 5],
     [101.62, "gear", 4],
     [103, "gear", 5],
@@ -46,9 +45,9 @@ EVENTS = [
     [109.5, "ready", 0],
 ]
 EXTRA = [
-    [74.45, "A / 闭锁"],
-    [75.9, "A / 静音"],
-    [76.9, "E / 液面"],
+    [74.45, "E / 液面"],
+    [75.9, "E / 双向液柱"],
+    [76.9, "E / 双波"],
     [78, "E / 待机"],
     [79.42, "D / 链接"],
     [80.6, "D / 同步"],

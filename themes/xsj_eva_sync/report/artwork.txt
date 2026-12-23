@@ -1,4 +1,4 @@
-Package SHA256  eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
+Package SHA256  29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6
 64 decoded A8 atlases compared with encoder inputs. Raw and RLE masks match.
 Source SVG at display size vs decoded source-over planes, no motion or FX.
 RGB absolute errors are measured over covered pixels on black and white.

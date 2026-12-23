@@ -3,7 +3,7 @@
 # Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Instrument, indicators, boot sequence and six-slot dock."""
 
-from design import GEARS, scene_values
+from design import GEAR_LABELS, GEARS, scene_values
 from drive import footer, instruments
 from hardware import backdrop
 from shifts import mask_old_deck, portal_clip, projection, restore_deck, shift
@@ -41,7 +41,7 @@ def header(k, boot=False):
                 k.text(2, 24, 26, "P", "AMBER")
                 k.text(1, 64, 26, "驻车", "INK_DIM")
         return
-    for i, label in enumerate(("P", "A", "E", "D", "S", "X1", "X2", "C", "ES", "F", "H", "R")):
+    for i, label in GEAR_LABELS.items():
         with k.when(E("gearLabel"), "==", i):
             k.text(2, 24, 26, label, "HOT" if i == 11 else "AMBER" if i in (10, 0) else "INK")
     with k.when(E("gearLabel"), "<", 0):

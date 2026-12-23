@@ -13,7 +13,7 @@ SECONDS = 24
 
 
 def telemetry(t):
-    gear = 1 + sum(t >= s for s in (2.6, 5.4, 8.3, 12.0, 17.5))
+    gear = 2 + sum(t >= s for s in (5.4, 8.3, 12.0, 17.5))
     if t >= 21.5:
         gear = 3
     speed = 12 + min(t, 14) * 3.2
@@ -22,7 +22,7 @@ def telemetry(t):
     if t > 18:
         speed -= 5.5 * (t - 18)
     load = 0.50 + 0.22 * math.sin(t * 2.2) + 0.12 * math.cos(t * 4.4)
-    power = (1300, 1800, 2600, 3400, 4200, 5000)[gear - 1] * load
+    power = (1800, 2600, 3400, 4200, 5000)[gear - 2] * load
     if 6.65 < t < 7.48:
         power = -980 * math.sin((t - 6.65) * math.pi / 0.83)
     boost = 9.75 < t < 10.5 or 10.8 < t < 11.25 or 19.08 < t < 20.20
@@ -44,7 +44,7 @@ def telemetry(t):
 
 
 def main():
-    out = ROOT / "build" / "eva-six-gears.mp4"
+    out = ROOT / "build" / "eva-five-gears.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
     vm = Meter()
     cmd = [
@@ -93,7 +93,7 @@ def main():
         encoder.stdin.close()
         if encoder.wait():
             raise RuntimeError("ffmpeg failed")
-    assert seen == set(range(1, 7))
+    assert seen == set(range(2, 7))
     print(out.name, out.stat().st_size, "B")
 
 

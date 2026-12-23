@@ -15,10 +15,10 @@ from pathlib import Path
 from threading import Lock
 
 from dashboard import BINARY, DASHBOARD, MODALS, SLOTS, Meter, NtmPackage, sdk
+from design import GEARS
 from preview import SOURCE_TIME
 
 PAGE = Path(__file__).with_name("simulator.html")
-GEARS = ("A", "E", "D", "S", "X1", "X2")
 
 
 class Simulation:
@@ -105,7 +105,7 @@ class Simulation:
         img = io.BytesIO()
         fb.save(img, format="PNG", compress_level=1)
         stage = int(self.vm.value("stage"))
-        current = GEARS[stage - 1] if 1 <= stage <= 6 else "-"
+        current = GEARS.get(stage, "-")
         return (
             img.getvalue(),
             f"{self.t:.3f},{current},{self.vm.value('shift'):.4f},{'-'.join(map(str, self.vm.runs))}",
@@ -188,6 +188,7 @@ def main():
         server.sims = OrderedDict()
         server.html = (
             PAGE.read_text(encoding="utf-8")
+            .replace("@GEARS@", json.dumps(GEARS))
             .replace("@SHA@", preview.sha)
             .replace("@SIZE@", f"{len(data):,}")
             .encode()

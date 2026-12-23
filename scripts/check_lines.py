@@ -16,7 +16,8 @@ from contextlib import nullcontext
 
 import numpy as np
 from dashboard import BINARY, DASHBOARD, REPORT, ROOT, SLOTS, Meter, sdk
-from original import CODES, DECK
+from design import GEARS
+from original import DECK
 from PIL import Image
 from preview import SOURCE_TIME
 
@@ -113,7 +114,7 @@ def check_frame(vm, code, t, load=DASHBOARD["power_w"] / DASHBOARD["peak_pwr_w"]
             x0 for x0, y0, x1, y1, _ in vm.rects if 28 <= x0 < 285 and y1 in (336, 337) and x1 - x0 == 10
         ]
         assert len(bars) == 18, bars
-    assert len(vm.lines) == (1 if code == "A" else 2), (code, len(vm.lines))
+    assert len(vm.lines) == 2, (code, len(vm.lines))
     results = []
     for layer, passes in enumerate(vm.lines.values()):
         image = Image.new("RGB", (310, 100))
@@ -131,20 +132,16 @@ def check_frame(vm, code, t, load=DASHBOARD["power_w"] / DASHBOARD["peak_pwr_w"]
                 if current:
                     gap = max(gap, math.dist(current[-1], pts[0]))
                 current.extend(pts[1:] if current else pts)
-        assert len(paths) == (1 if code in ("A", "X2") else 2)
+        assert len(paths) == (1 if code == "X2" else 2)
         if len(paths) == 2:
             delta = np.asarray(paths[1]) - np.asarray(paths[0])
             assert np.allclose(delta, (0, 0.5), atol=0.0001)
         path = np.mean(np.asarray(paths), axis=0)
         assert gap < 0.001, (code, "join", gap)
-        max_error = 0
-        if code == "A":
-            assert len(path) == 8
-        else:
-            original = expected(code, layer == 0, t, load)
-            assert len(path) == len(original)
-            max_error = float(np.max(np.abs(np.asarray(path) - original)))
-            assert max_error < 0.10, (code, layer, t, max_error)
+        original = expected(code, layer == 0, t, load)
+        assert len(path) == len(original)
+        max_error = float(np.max(np.abs(np.asarray(path) - original)))
+        assert max_error < 0.10, (code, layer, t, max_error)
         pixels = np.asarray(image)[:, 32:282, 0] > 0
         coverage = pixels.sum(axis=0)
         # Every neighboring pair of columns must touch horizontally or diagonally.
@@ -161,7 +158,7 @@ def playback(args):
     vm = LineProbe()
     vm.state[SLOTS["secs"]] = SOURCE_TIME - 1 / 60
     vm.state[SLOTS["face"]] = 4 - 1 / 60
-    code = CODES[gear - 1]
+    code = GEARS[gear]
     rows = []
     sink = (directory / (code + ".rgb")).open("wb") if directory else nullcontext(None)
     with sink as raw:
@@ -177,7 +174,7 @@ def playback(args):
         result.append("    18 independent spikes in every frame")
     else:
         for j, data in enumerate(np.asarray(rows).transpose(1, 0, 2)):
-            name = "main" if j or code == "A" else "echo"
+            name = "main" if j else "echo"
             result.append(
                 f"    {name:4} {data[0, 0]:2.0f} vertices, one-pixel columns {data[:, 1].mean():.3f}/250, "
                 f"max joint delta {data[:, 2].max():.7f} px, max sample error {data[:, 3].max():.6f} px"
@@ -199,7 +196,7 @@ def main():
     if directory:
         directory.mkdir(exist_ok=True, parents=True)
     digest = hashlib.sha256(BINARY.read_bytes()).hexdigest()
-    tasks = [(g, args.frames, directory) for g in (6, 5, 3, 4, 1, 2)]
+    tasks = [(g, args.frames, directory) for g in reversed(GEARS)]
     entries = {}
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
         for (g, _, _), row in zip(tasks, pool.map(playback, tasks), strict=True):
@@ -211,7 +208,7 @@ def main():
             f"NTM SHA256  {digest}",
             "854 x 480   48 km/h   1850 W   SOC 86%   60 Hz input / 7 s per gear",
             "Every SDK frame rendered. Single-layer coverage at x=32..281, 8-connected, no blank columns.",
-            "Samples evaluated against Swift phase/envelope for E, D, S and X2. A uses the original pulse path.",
+            "Samples evaluated against Swift phase/envelope for E, D, S and X2.",
             "X1 checks individual spike geometry. No real firmware timing inferred.",
             "",
         ]

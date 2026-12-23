@@ -33,7 +33,7 @@ def test_metadata_and_budget(package):
     assert max(n for pc, n in package.progs.values()) <= 12000
     # Straight-line leaves are forward-only and cannot call another leaf.
     assert any(op[0] == sdk.NOP_CALL for op in package.code)
-    # P3 permits only bounded counter loops. The counter is private, the last
+    # The theme permits only bounded counter loops. The counter is private, the last
     # iteration skips the back edge, and targets are relative to their program.
     for start, count in package.progs.values():
         ops = package.code[start : start + count]
@@ -94,7 +94,8 @@ def test_original_canvas():
     assert DECK.w == pytest.approx(854 * 0.318)
     assert POCKET.w == pytest.approx(854 * 0.229)
     assert FOOT == 418 and PREFERRED == pytest.approx(427 + 60 * WX)
-    assert CODES == tuple(GEARS.values()) == ("A", "E", "D", "S", "X1", "X2")
+    assert CODES == tuple(GEARS.values()) == ("E", "D", "S", "X1", "X2")
+    assert list(GEARS) == [2, 3, 4, 5, 6]
     assert TIMINGS["SHIFT"] == 1.18 and "evaPortraitRect" in SWIFT
     for r in RECTS.values():
         assert DECK.x + DECK.w < r.x < r.x + r.w < POCKET.x
@@ -169,6 +170,31 @@ def test_determinism():
     assert hashlib.sha256(data).hexdigest() in report(native, data, art)
 
 
+def test_size_report_reconciles_packed_sections_and_portraits(package):
+    # Check the bytes in the SDK's actual sprite directory, independent of
+    # the packer's cost estimates for the unmerged source layers.
+    raw = package.blob
+    header = struct.unpack_from("<IHHIIIHHI20s32sIHHIIIIIIHHIII", raw)
+    count, offset = header[13:15]
+    entries = [struct.unpack_from("<HHBBHII", raw, offset + i * 16) for i in range(count)]
+    budget = (THEME / "report/budget.txt").read_text()
+    packed = budget.split("Packed section", 1)[1].split("Portraits by scene", 1)[0]
+    values = {
+        row.rsplit(None, 2)[0]: int(row.rsplit(None, 2)[1])
+        for row in packed.splitlines()[1:]
+        if row.strip()
+    }
+    assert values.pop("Total") == sum(values.values()) == len(raw)
+    assert values["Instructions"] == len(package.code) * 16
+    assert entries[-1][:2] == (95, 19 * len(GEARS))
+    assert entries[-1][-1] == values["Nameplates"]
+    assert sum(entry[-1] for entry in entries[:-1]) == values["Portraits"]
+    lines = budget.split("Portraits by scene", 1)[1].splitlines()[1 : 1 + len(GEARS)]
+    assert [line.split()[0] for line in lines] == list(GEARS.values())
+    assert sum(int(line.split()[1]) for line in lines) == count - 1
+    assert sum(int(line.split()[2]) for line in lines) == values["Portraits"]
+
+
 def test_crc_rejects_damaged_copy():
     blob = bytearray(BINARY.read_bytes())
     blob[-16] ^= 1
@@ -184,7 +210,7 @@ def test_decoded_art():
 def test_first_frame_no_spurious_shift(package, gear):
     vm = Meter(package)
     vm.step(dict(DASHBOARD, gear_id=gear))
-    assert vm.value("stage") == vm.value("target") == vm.value("gearLabel") == gear
+    assert vm.value("stage") == vm.value("target") == vm.value("gearLabel") == (2 if gear == 1 else gear)
     assert vm.value("shift") == 1 and vm.value("paint") == 0
     assert vm.value("speedFrac") == pytest.approx(0.6)
     assert vm.value("demand") == pytest.approx(1850 / 4000)
@@ -215,13 +241,44 @@ def test_park_hill_and_persistent_reverse(package):
     assert vm.value("gearLabel") == 4 and vm.value("stage") == 4
 
 
+def test_a_input_during_e_reveal_never_restarts_it(package):
+    actual, reference = Meter(package), Meter(package)
+    for tick in range(76):
+        gear = 6 if tick < 4 else 1 + tick % 2
+        data = dict(DASHBOARD, gear_id=gear)
+        normal = dict(data, gear_id=6 if tick < 4 else 2)
+        if tick in (0, 4, 20, 32, 33, 40, 74, 75):
+            got = actual.render_frame(data, dt_s=1 / 60)
+            expected = reference.render_frame(normal, dt_s=1 / 60)
+            assert got.tobytes() == expected.tobytes(), tick
+        else:
+            actual.step(data)
+            reference.step(normal)
+        assert list(actual.state) == list(reference.state), tick
+        if tick >= 4:
+            assert actual.value("shift") == pytest.approx(min(1, (tick - 3) / 70.8))
+            assert actual.value("gearLabel") == 2
+
+
+@pytest.mark.parametrize("modal", [None, *MODALS])
+def test_a_equals_e_in_cockpit_and_menus(package, modal):
+    a, e = Meter(package), Meter(package)
+    for gear in (1, 2, 1):
+        raw = dict(DASHBOARD, gear_id=gear)
+        fb = a.render_frame(raw, modal_prog=modal)
+        ref = e.render_frame(dict(raw, gear_id=2), modal_prog=modal)
+        assert fb.tobytes() == ref.tobytes()
+        assert a.value("stage") == a.value("gearLabel") == 2
+        assert a.value("shift") == 1 and a.value("paint") == 0
+
+
 def test_interrupted_direction_and_mask_switch(package):
     vm = Meter(package)
     vm.step(dict(DASHBOARD, gear_id=1))
     for _ in range(11):
         vm.step(dict(DASHBOARD, gear_id=5))
-    assert vm.value("source") == 1 and vm.value("stage") == 5
-    assert vm.value("paint") == 1 and vm.value("base") == 1
+    assert vm.value("source") == 2 and vm.value("stage") == 5
+    assert vm.value("paint") == 1 and vm.value("base") == 2
     vm.step(dict(DASHBOARD, gear_id=2))
     assert vm.value("direction") == -1 and vm.value("source") == 5
     assert vm.value("shift") == pytest.approx(1 / (60 * 1.18))

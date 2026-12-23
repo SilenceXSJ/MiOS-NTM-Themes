@@ -1,23 +1,43 @@
-EVA 六档座舱 · P3  v0.1.0-preview.3  xsj_eva_sync  V1/C1
-SHA256 eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
-File 1039540 / 1048576 bytes   Free 9036 bytes
-Sprites 64/64 (724842 B)   Polygons & alignment 14386 B
-Glyphs 275    Font masks incl. padding 79064 B
-Fonts 8/8   Palette 118/128   Programs 11/16
-State 32/32   Code 13293 words (212688 B)
-Strings 1220 B   Palette 472 B   Header and tables 6868 B
+EVA 五档座舱 · P4  v0.1.0-preview.4  xsj_eva_sync  V1/C1
+SHA256 29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6
+File 1022016 / 1048576 bytes   Free 26560 bytes
+Sprites 64/64 (723667 B)   Polygons & alignment 13565 B
+Glyphs 272    Font masks incl. padding 77692 B
+Fonts 8/8   Palette 109/128   Programs 11/16
+State 32/32   Code 12420 words (198720 B)
+Strings 1128 B   Palette 436 B   Header and tables 6808 B
+
+File usage 97.47%   Reserve 8192 B   Usable 18368 B
+Packed section                 bytes    % of file
+Portraits                     717681     70.22%
+Instructions                  198720     19.44%
+Glyphs incl. padding           77692      7.60%
+Polygons incl. padding         13565      1.33%
+Nameplates                      5986      0.59%
+Strings                         1128      0.11%
+Palette                          436      0.04%
+Header and tables               6808      0.67%
+Total                        1022016    100.00%
+
+Portraits by scene           atlases   bytes    % of file
+E                                  8   111041     10.86%
+D                                 11   168817     16.52%
+S                                  6   160501     15.70%
+X1                                27   151902     14.86%
+X2                                11   125420     12.27%
+X1 includes the body, head and jaw. All five nameplates share one sprite.
 
 Program            words   bytes  worst-case ops (upper bound)
 boot                1020   16320      7645
-cockpit            10767  172272     11782
+cockpit             9915  158640     11761
 leftMenu              56     896        56
-pwr                  137    2192       126
-music                249    3984       238
-trip                 130    2080       119
-msg                  234    3744       223
-navi                 227    3632       205
+pwr                  134    2144       124
+music                246    3936       236
+trip                 127    2032       117
+msg                  231    3696       221
+navi                 221    3536       201
 charge               123    1968       123
-set                  305    4880       294
+set                  302    4832       292
 popup                 45     720        45
 
 Source planes   width x height    layers     A8 bytes (standalone)

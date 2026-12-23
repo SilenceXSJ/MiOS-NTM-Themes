@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EVA 六档座舱 · MiOS TFT 预览</title>
+<title>EVA 五档座舱 · MiOS TFT 预览</title>
 <style>
 @font-face{font-family:EvaTech;src:url("fonts/SyncSansBold.ttf");font-weight:700}
 @font-face{font-family:EvaTech;src:url("fonts/SyncHan.ttf");font-weight:700;unicode-range:U+2E80-9FFF,U+3000-303F,U+FF00-FFEF}
@@ -13,7 +13,7 @@ body{margin:0;background:#05090f;color:#e3f0fc;font:15px system-ui,sans-serif}
 </style>
 </head>
 <body>
-<p id="load">正在载入 EVA 六档座舱。若长时间停留，先在项目根目录执行 <code>git submodule update --init sdk</code>。</p>
+<p id="load">正在载入 EVA 五档座舱。若长时间停留，先在项目根目录执行 <code>git submodule update --init sdk</code>。</p>
 <script src="../../sdk/tools/ntm-kit.js"></script>
 <script src="tokens.js"></script>
 <script src="prototype.js"></script>
@@ -24,7 +24,13 @@ if (window.NTM && typeof THEME_SPEC !== "undefined" && typeof engine === "functi
     ...THEME_SPEC, engine, boot, cockpit, leftMenu, charge, popup,
     modals: {msg, navi, pwr, music, trip, set}
   };
-  NTM.run(theme);
+  // The SDK's generic toolbar always contains all six inputs. This theme
+  // has five selectable scenes. The VM still accepts raw A telemetry.
+  NTM.run(theme).then(() => {
+    document.querySelectorAll("button.ntm-btn").forEach(button => {
+      if (button.textContent === "A") button.remove();
+    });
+  });
 }
 </script>
 </body>

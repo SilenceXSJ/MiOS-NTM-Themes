@@ -29,11 +29,11 @@ OBSERVER = """() => {
 
 
 def eco_window(samples):
-    # In demo.py the vehicle switches to E at 76.5 s and D at 79 s.
-    # Both portraits switch 40% of the way through a 1.18 s transition.
-    values = [cost for _, cost, t in samples if 76.98 <= t < 79.47]
+    # In demo.py the vehicle switches to E at 74 s and D at 79 s.
+    # Sample only steady E, after the reveal and before D starts.
+    values = [cost for _, cost, t in samples if 75.20 <= t < 79.00]
     return (
-        f"E window [76.98, 79.47) s   Frames {len(values)}   "
+        f"E window [75.20, 79.00) s   Frames {len(values)}   "
         f"P95 {statistics.quantiles(values, n=100)[94]:.3f} ms   Max {max(values):.3f} ms   "
         f"At or above 8 ms {sum(v >= 8 for v in values)}/{len(values)}"
     )

@@ -1,38 +1,30 @@
-Package SHA256 eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
-SDK rendered 30 directed shifts x 72 frames = 2160 full frames at 60 Hz input.
+Package SHA256 29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6
+SDK rendered 20 directed shifts x 72 frames = 1440 full frames at 60 Hz input.
+Raw input 1 (A): 10 ordered pairs x 72 frames = 720 frames identical in pixels and state to input 2 (E).
+A to E and E to A: no transition, no new portrait, no timeline reset.
 Precondition 4 s of state updates. 48 km/h, 1850 W, SOC 86%. No real-time FPS inferred.
-First incoming portrait by target (1-based): A 29, E 30, D 31, S 16, X1 4, X2 15.
+First incoming portrait by target (1-based): E 30, D 31, S 16, X1 4, X2 15.
 Dual instrument windows: E 17..42, D 3..53, S 1..32, X1 1..14. Complete at 71.
-Peak measured cockpit instruction count 9713.
+Peak measured cockpit instruction count 9690.
 
 From     To     Peak cockpit ops
-A        E       9713
-A        D       8161
-A        S       8268
-A        X1      4862
-A        X2      8869
-E        A       7980
-E        D       8671
-E        S       8268
-E        X1      4582
-E        X2      9117
-D        A       7053
-D        E       9713
-D        S       8268
-D        X1      4477
-D        X2      8869
-S        A       7918
-S        E       9713
-S        D       8611
-S        X1      4448
-S        X2      9055
-X1       A       4317
-X1       E       9713
-X1       D       7808
-X1       S       8268
-X1       X2      8867
-X2       A       7093
-X2       E       9713
-X2       D       8479
-X2       S       8268
-X2       X1      5555
+E        D       8650
+E        S       8239
+E        X1      4559
+E        X2      9095
+D        E       9690
+D        S       8239
+D        X1      4452
+D        X2      8848
+S        E       9690
+S        D       8584
+S        X1      4422
+S        X2      9027
+X1       E       9690
+X1       D       7783
+X1       S       8239
+X1       X2      8846
+X2       E       9690
+X2       D       8454
+X2       S       8239
+X2       X1      5530

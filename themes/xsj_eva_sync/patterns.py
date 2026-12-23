@@ -1,45 +1,13 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
 # Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
-"""Five original underlays. D retains evaBackdrop's honeycomb and calibrated radar."""
+"""Four original underlays. D retains evaBackdrop's honeycomb and calibrated radar."""
 
 import math
 
 from design import colors
 
 from shared.scene import state as E
-
-
-def calibration(k, ink):
-    x, y = 492, 193
-    for j in range(6):
-        radius = 158 + 46 * j
-        k.arc(x, y, radius, 0, 360, ink, 1.25, 0.18 if j % 3 == 0 else 0.115)
-        if j % 3 == 0:
-            k.arc(x, y, radius + 5, 0, 360, ink, 1, 0.08)
-        with k.repeat(8) as block:
-            angle = k.let(4, block * math.pi / 4)
-            for tick in range(6):
-                major = tick == 0
-                length = 8 if major else 3
-                k.poly(
-                    [(radius - length, 0), (radius, 0)],
-                    x,
-                    y,
-                    ink,
-                    angle=angle + tick * math.pi / 24,
-                    mode=2,
-                    w=1.35 if major else 1.25,
-                    a=0.23 if major else 0.13,
-                )
-    with k.repeat(16) as i:
-        k.poly([(140, 0), (540, 0)], x, y, ink, angle=i * math.pi / 8, mode=2, a=0.085)
-    with k.repeat(13) as i:
-        cx = k.let(4, 24 + 64 * i)
-        with k.repeat(6) as j:
-            cy = k.let(5, 64 + 64 * j)
-            k.poly([(-3.5, 0), (3.5, 0)], cx, cy, ink, mode=2, w=1.35, a=0.22)
-            k.poly([(0, -3.5), (0, 3.5)], cx, cy, ink, mode=2, w=1.35, a=0.22)
 
 
 def liquid(k, ink, secondary):
@@ -154,9 +122,7 @@ def restraints(k, ink, hot):
 
 def underlay(k, g):
     ink, secondary, hot, _, _ = colors(g)
-    if g == 1:
-        calibration(k, ink)
-    elif g == 2:
+    if g == 2:
         liquid(k, ink, secondary)
     elif g == 4:
         thrust(k, ink)

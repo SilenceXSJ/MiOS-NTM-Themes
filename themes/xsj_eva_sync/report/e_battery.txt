@@ -1,6 +1,5 @@
-Package SHA256  eb91a3105bec5db94a257b96a91abc61d8dac362689f248a24de055796875588
+Package SHA256  29b3ac3add832a4a962622c20f3e03f2f8007980ef1d2072388a806d555e85a6
 Swift EVATheme.swift v1.0.4 and current NTM1 SDK at 854x480. Every integer SOC from 0 to 100%.
-A    101/101   100 strictly increasing fill endpoints
 E    101/101   100 strictly increasing fill endpoints
 D    101/101   20 separated tiles, exact rounded count and transition points
 S    101/101   12 separated tiles, exact rounded count and transition points

@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from check_lines import LineProbe, check_frame
 from dashboard import SLOTS
-from original import CODES
+from design import GEARS
 from preview import SOURCE_TIME
 
 
@@ -25,7 +25,7 @@ def probe(gear, *, face=4.0, **fields):
 @pytest.mark.parametrize("gear", range(1, 7))
 def test_wave_paths_and_independent_spikes(gear):
     vm = probe(gear)
-    rows = check_frame(vm, CODES[gear - 1], SOURCE_TIME)
+    rows = check_frame(vm, GEARS[max(2, gear)], SOURCE_TIME)
     assert all(single_columns == 0 for _, single_columns, _, _ in rows)
 
 
@@ -40,26 +40,8 @@ def test_lines_at_rest_regen_and_peak_power(gear, speed, watts, soc, boost, load
     vm.state[SLOTS["secs"]] = t - 1 / 60
     vm.state[SLOTS["face"]] = 4 - 1 / 60
     vm.frame(gear, speed=speed, power_w=watts, bat_pct=soc, nitro_act=boost)
-    rows = check_frame(vm, CODES[gear - 1], t, load=load)
+    rows = check_frame(vm, GEARS[max(2, gear)], t, load=load)
     assert all(single_columns == 0 for _, single_columns, _, _ in rows)
-
-
-def test_a_rings_partial_arcs_and_reservoir():
-    vm = probe(1, bat_pct=0)
-    sweeps = sorted(
-        round(b - a)
-        for x, y, r, a, b, w in vm.arcs
-        if 450 < x < 510 and 180 < y < 210 and 100 < r < 150 and w > 0 and b - a > 0
-    )
-    assert sweeps == [51, 51, 63, 63, 360, 360]
-    marks = [
-        p
-        for p, w, closed, col in vm.outlines
-        if w == 1.5 and len(p) == 2 and p[0][0] > 639 and p[0][1] > 390
-    ]
-    assert len(marks) == 8
-    assert all(p[0][0] == p[1][0] and 3 < p[1][1] - p[0][1] < 4 for p in marks)
-    assert any(closed and len(p) == 8 and p[0][1] > 390 for p, _, closed, _ in vm.outlines)
 
 
 @pytest.mark.parametrize("power", [1850, -950])
@@ -155,7 +137,7 @@ def test_x2_glow_and_core_follow_the_same_four_separate_arcs():
 
 
 def test_e_shift_foam_is_one_continuous_wave_with_glow():
-    vm = probe(1)
+    vm = probe(6)
     vm.step(dict(ready=1, gear_id=2), dt=0.1)
     vm.frame(2)
     assert vm.value("shift") < 1

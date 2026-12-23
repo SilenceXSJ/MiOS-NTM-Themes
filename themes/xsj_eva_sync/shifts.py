@@ -26,12 +26,12 @@ from shared.scene import clamp, cos, ease, floor, local, sin, smooth
 from shared.scene import reg as R
 from shared.scene import state as E
 
-STEPS = ("BlastDoors", "LCLWave", "HexCascade", "CombatGlitch", "OctWarpPortal", "XSlashShatter")
+STEPS = ("LCLWave", "HexCascade", "CombatGlitch", "OctWarpPortal", "XSlashShatter")
 TITLE_END = float(field(SWIFT, r"let asukaX1PortalTitleEnd = ([.\d]+)"))
 
 
 def caption(g):
-    text = section("private func eva" + STEPS[g - 1] + "(", "\n}")
+    text = section("private func eva" + STEPS[g - 2] + "(", "\n}")
     label, start, end = re.search(r'evaShiftTitle\(c, s, "([^"]+)", ([.\d]+), ([\w.]+)\)', text).groups()
     return label, float(start), TITLE_END if end == "asukaX1PortalTitleEnd" else float(end)
 
@@ -74,20 +74,6 @@ def tape(k, y, h, pitch, ink, scroll, a=1):
     for i in range(math.ceil((854 + h + pitch) / (12 * pitch))):
         k.poly(slats, i * 12 * pitch - h - pitch, 0, ink)
     k.reset()
-
-
-def blast_doors(k, p, now, ink, secondary, core):
-    h = k.let(2, 246 * ease(p / 0.36) * (1 - ease((p - 0.44) / 0.56)))
-    with k.when(h, ">", 0.1):
-        for top in (True, False):
-            y = 0 if top else 480 - h
-            edge = h if top else y
-            k.grad(0, y, 854, h, "DOOR_TOP", "DOOR_BASE")
-            tape(k, edge - 12 if top else edge, 12, 22, ink, now * (60 if top else -60))
-            k.line(0, edge, 854, edge, core, 2.6)
-    flash = k.let(3, clamp(1 - abs(p - 0.41) / 0.11))
-    with k.when(flash, ">", 0):
-        k.line(0, 240, 854, 240, core, 8 * flash, flash)
 
 
 def lcl_wave(k, t, ink, secondary, core):
@@ -247,10 +233,6 @@ def shade(k, p):
     u = k.let(1, clamp(1 - p / 0.22))
     fade = cubic(k, (p - 0.68) / 0.32, 2)
     a = k.let(4, 0.68 * (1 - u * u * u - fade))
-    # Draw only the part of the dimmed deck visible between the moving doors.
-    gap = k.let(2, 0)
-    with k.when(E("target"), "==", 1):
-        k.let(2, 246 * ease(p / 0.36) * (1 - ease((p - 0.44) / 0.56)))
     # Composite X2's white flash and HUD attenuation into one pass. The SDK
     # palette has no runtime RGB expression, so sample its tint in 10 levels.
     pulse = k.let(3, 0)
@@ -258,7 +240,7 @@ def shade(k, p):
         k.let(3, floor(10 * clamp(1 - abs(p - 0.23) / 0.05) + 0.5))
     with k.when(pulse, "<", 0.5):
         with k.when(a, ">", 0.002):
-            k.rect(0, gap, 854, clamp(480 - 2 * gap, 0, 480), "BG", a)
+            k.rect(0, 0, 854, 480, "BG", a)
     for n in range(1, 11):
         with k.when(pulse, "==", n):
             k.rect(0, 0, 854, 480, f"FLASH_{n}", a * (1 - 0.058 * n) + 0.058 * n)
@@ -414,7 +396,5 @@ def shift(k):
                 if g == 2:
                     lcl_wave(k, p, c, d, core)
                 else:
-                    (blast_doors, None, hex_cascade, combat_glitch, portal, shatter)[g - 1](
-                        k, p, now, c, d, core
-                    )
+                    (hex_cascade, combat_glitch, portal, shatter)[g - 3](k, p, now, c, d, core)
                 title(k, g, p)

@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from dashboard import BINARY, REPORT, ROOT, THEME, NtmPackage
-from original import CODES
+from design import GEARS
 from PIL import Image, ImageDraw, ImageFont
 from preview import render
 
@@ -51,7 +51,7 @@ def save_sheet(rows):
 
 def check_track(gear):
     pkg = NtmPackage(BINARY.read_bytes())
-    count = (0, 0, 20, 12, 14, 10)[gear - 1]
+    count = {2: 0, 3: 20, 4: 12, 5: 14, 6: 10}[gear]
 
     def track(pct):
         return np.asarray(render(pkg, gear, bat_pct=pct).crop(AREA), dtype=np.int16)
@@ -81,7 +81,7 @@ def check_track(gear):
         summary = f"{count} separated tiles, exact rounded count and transition points"
     else:
         summary = "100 strictly increasing fill endpoints"
-    return f"{CODES[gear - 1]:2}   101/101   " + summary
+    return f"{GEARS[gear]:2}   101/101   " + summary
 
 
 def compare_e(tracks):
@@ -130,4 +130,4 @@ def compare_e(tracks):
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(max_workers=3) as pool:
-        compare_e(list(pool.map(check_track, range(1, 7))))
+        compare_e(list(pool.map(check_track, GEARS)))

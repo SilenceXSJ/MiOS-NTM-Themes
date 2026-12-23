@@ -294,7 +294,7 @@ def portrait(k, art, g, compact=True, boot=False):
     c, d = colors(g)[:2]
     rect = RECTS[GEARS[g]]
     x, y, w, h = rect.x, rect.y, rect.w, rect.h
-    part = ("ae", "ae", "d", "s", "x1", "x2")[g - 1]
+    part = ("ae", "d", "s", "x1", "x2")[g - 2]
     k.annotate("portrait_" + str(g))
     radius = h * (0.38 if g == 5 else 0.52)
     if not boot:
@@ -322,16 +322,16 @@ def portrait(k, art, g, compact=True, boot=False):
     dy = floor(dy + 0.5)
     k.xform(dx, dy)
     paint(k, art, part, x, y)
-    if g in (1, 2, 3) and not boot:
+    if g in (2, 3) and not boot:
         blink(k, g, rect)
-    if g in (1, 2):
+    if g == 2:
         light = k.let(4, 0.25 + 0.13 * sin(T, 1.16))
         unit = h / 740
         for u, v in ((151, 70), (306, 57)):
             k.glow(
                 x + u * unit, y + v * unit, (19 + 17 * BOOST) * unit, c, light + (0.92 - light) * BOOST
             )
-        light2 = light + (0.24 * BRAKE if g == 2 else 0)
+        light2 = light + 0.24 * BRAKE
         k.glow(
             x + 209 * unit, y + 472 * unit, (23 + 35 * BOOST) * unit, c, light2 + (0.94 - light2) * BOOST
         )
@@ -379,7 +379,7 @@ def portrait(k, art, g, compact=True, boot=False):
         weapon_light(k, rect, False)
         face01(k, art, x, y)
     else:
-        length = 46 if g in (1, 2, 4) else 22
+        length = 46 if g in (2, 4) else 22
         k.grad(295, 418 - length, 343, length, "GLASS", "BG", 0.94)
 
 

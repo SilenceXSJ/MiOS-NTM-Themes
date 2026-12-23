@@ -79,7 +79,7 @@ def schedule():
         times[round(100 * t)] = "上电"
     for t in (74, 76.5, 79, 81, 83, 87.7):
         for delta in (0.14, 0.88, 1.21):
-            times[round(100 * (t + delta))] = "换挡"
+            times[round(100 * (t + delta))] = "E 稳态" if t == 76.5 else "换挡"
     # Centisecond labels can coincide on a single 60 Hz frame.
     unique = {}
     for t, n in sorted(times.items()):
@@ -115,6 +115,8 @@ def run(browser, html, fast):
             base64.b64decode(page.locator("canvas").first.evaluate('e=>e.toDataURL().split(",")[1]'))
         )
     load(page, html.as_uri() + "?t=0.1")
+    buttons = page.locator("button.ntm-btn").all_text_contents()
+    assert "A" not in buttons and all(g in buttons for g in ("E", "D", "S", "X1", "X2"))
     trace = page.evaluate(
         "() => {audit.run=true; audit.seek(111); audit.run=false; return JSON.stringify(audit.trace)}"
     )
@@ -182,7 +184,7 @@ def main():
         source = (THEME / "index.html").read_text(encoding="utf-8")
         bridge = Path(__file__).with_name("observe_kit.js").read_text(encoding="utf-8")
         with tempfile.NamedTemporaryFile(mode="w", suffix=".html", dir=THEME, encoding="utf-8") as f:
-            f.write(source.replace("NTM.run(theme);", bridge + "\nNTM.run(theme);"))
+            f.write(source.replace("NTM.run(theme)", bridge + "\nNTM.run(theme)"))
             f.flush()
             run(browser, Path(f.name), args.quick)
         browser.close()

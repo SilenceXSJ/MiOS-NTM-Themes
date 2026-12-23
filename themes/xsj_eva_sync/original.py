@@ -20,7 +20,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 SWIFT = (ASSETS / "EVATheme.swift").read_text(encoding="utf-8")
 SVG = "{http://www.w3.org/2000/svg}"
 ET.register_namespace("", SVG[1:-1])
-CODES = ("A", "E", "D", "S", "X1", "X2")
+CODES = ("E", "D", "S", "X1", "X2")
 
 
 def section(begin, end):
@@ -127,14 +127,13 @@ def portrait_rect(code):
     # evaPortraitRect, with no external navigation inset.
     p = PALETTES[code]
     aspect = {
-        "A": 438 / 740,
         "E": 438 / 740,
         "S": 550 / 880,
         "D": 583 / 592,
         "X1": 646 / 900,
         "X2": 670 / 900,
     }[code]
-    travel = 2.6 if code == "D" else 1.2 if code in ("A", "E") else 0.0
+    travel = 2.6 if code == "D" else 1.2 if code == "E" else 0.0
     bottom = FOOT + (p["portraitOffset"] or -travel)
     lane_left = DECK.x + DECK.w + MARGIN
     lane_right = POCKET.x - MARGIN
@@ -159,7 +158,7 @@ LAYER_ORDER = {
     "jaw": ("jaw",),
     "x2": ("*",),
 }
-PART_CODE = {"ae": "A", "d": "D", "s": "S", "x1": "X1", "skull": "X1", "jaw": "X1", "x2": "X2"}
+PART_CODE = {"ae": "E", "d": "D", "s": "S", "x1": "X1", "skull": "X1", "jaw": "X1", "x2": "X2"}
 
 
 def collect_parts(node, inherited, parts):

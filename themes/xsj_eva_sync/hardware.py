@@ -10,7 +10,7 @@ from design import GEARS, colors
 from original import DECK, FOOT, MARGIN, POCKET, RECTS, SWIFT, TOP, WX, H, W, field, section
 from patterns import underlay
 
-from shared.scene import clamp, local, sin, smooth, wave
+from shared.scene import clamp, local, sin, smooth
 from shared.scene import reg as R
 from shared.scene import state as E
 
@@ -255,47 +255,6 @@ def gantry(k, g, c, d):
     coord = RECTS[GEARS[g]]
     focus = max(-26, min(27, (coord.x + coord.w * 0.5 - HW) / UNIT + 5))
     x = HW + focus * UNIT
-    if g == 1:
-        cy = OY + 140 * UNIT
-        k.dot(x, cy, 130 * UNIT, "FROST", 0.15 + 0.05 * wave(T, 0.132))
-        for radius, width, alpha in ((130, 1.6, 0.79), (102, 1.3, 0.28)):
-            k.arc(x, cy, radius * UNIT, 0, 360, "FROST", width * UNIT, alpha)
-        phase = E("speedFrac") * 9 - clamp(-R("POWER_W") / 1200) * 4
-        a = k.let(4, (T * 4.5 + phase) % 360)
-        iris = k.let(5, ((T * 1.08 + phase * 0.24) % 360) * (math.pi / 180))
-        with k.repeat(6) as step:
-            k.poly(
-                [
-                    (119, 0),
-                    (91 * math.cos(0.31), 91 * math.sin(0.31)),
-                    (57 * math.cos(0.52), 57 * math.sin(0.52)),
-                ],
-                x,
-                cy,
-                "FROST",
-                UNIT,
-                UNIT,
-                angle=iris + step * math.pi / 3,
-                mode=2,
-                w=1.4,
-                a=0.28,
-            )
-        for j in range(2):
-            start = a + 180 * j
-            k.arc(x, cy, 139 * UNIT, start, start + 63, d, 2, 0.74)
-            k.arc(x, cy, 123 * UNIT, 14 - start, 65 - start, "FROST", 1.5, 0.65)
-        for s in (-1, 1):
-            u = s * 146
-            truss(k, u - 9, 6, u - 9, 352, 18, 18, "FROST")
-            jaw_at(
-                k,
-                HW + u * UNIT,
-                OY + (106 if s < 0 else 169) * UNIT,
-                -s,
-                3 * wave(T, 0.132) + 2 * E("demand"),
-                c,
-                d,
-            )
     if g == 2:
         chamber(k, c, d)
     if g == 3:
@@ -443,18 +402,15 @@ def backdrop(k, g, boot=False):
                 right = POCKET.x - 27 * WX
                 k.grad(0, 0, left, H, "BG", "GLASS", 0.70, False)
                 k.grad(right, 0, W - right, H, "GLASS", "BG", 0.70, False)
-    if g in (1, 2):
+    if g == 2:
         for y in (0, 478):
-            if g == 1:
-                k.rect(0, y, 854, 2, c, 0.64 + 0.1 * sin(T, 0.8))
-            else:
-                pitch = 34 * WX
-                yy = 0 if y == 0 else 480 - 2.6
-                k.rect(0, yy, W, 2.6, c, 0.22)
-                drift = (T * (8 * WX)) % pitch
-                x = drift - pitch if y == 0 else -drift
-                with k.repeat(26) as i:
-                    k.rect(x + pitch * i, yy, pitch * 0.74, 2.6, c, 0.84)
+            pitch = 34 * WX
+            yy = 0 if y == 0 else 480 - 2.6
+            k.rect(0, yy, W, 2.6, c, 0.22)
+            drift = (T * (8 * WX)) % pitch
+            x = drift - pitch if y == 0 else -drift
+            with k.repeat(26) as i:
+                k.rect(x + pitch * i, yy, pitch * 0.74, 2.6, c, 0.84)
     else:
         rail = 9 if g >= 5 else 7 if g == 4 else 5
         scroll = T * WX * (76 if g == 6 else 48 if g == 4 else 22) + PHASE * (18 * WX)

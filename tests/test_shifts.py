@@ -17,7 +17,7 @@ from simulate import Simulation
 def sample(target, tick):
     vm = LineProbe()
     vm.state[SLOTS["secs"]] = SOURCE_TIME - 5 / 60
-    for gear in [target - 1 or 6] * 4 + [target] * tick:
+    for gear in [target - 1 if target > 2 else 6] * 4 + [target] * tick:
         vm.step(dict(DASHBOARD, gear_id=gear))
     fb = vm.frame(target)
     assert vm.value("shift") == pytest.approx((tick + 1) / 70.8)
@@ -26,16 +26,6 @@ def sample(target, tick):
 
 def paths(vm, n, width):
     return [points for points, w, _, _ in vm.outlines if len(points) == n and abs(w - width) < 1e-4]
-
-
-def test_a_two_moving_full_width_doors():
-    for tick in (5, 9, 24, 36, 50):
-        vm, _ = sample(1, tick)
-        p = (tick + 1) / 70.8
-        q = min(1, p / 0.36) if p < 0.44 else (p - 0.44) / 0.56
-        h = 246 * ((1 - (1 - q) ** 4) if p < 0.44 else (1 - q) ** 4)
-        seams = paths(vm, 2, 2.6)
-        assert np.allclose(seams, [[(0, h), (854, h)], [(0, 480 - h), (854, 480 - h)]], atol=0.001)
 
 
 def test_e_continuous_liquid_foam_and_bubbles():
@@ -112,7 +102,7 @@ def test_interactive_seek_reexecutes_the_binary():
     for tick in (28, 9, 28):
         data = dict(
             gear=2,
-            source=1,
+            source=6,
             scene=0,
             speed=48,
             power=1850,

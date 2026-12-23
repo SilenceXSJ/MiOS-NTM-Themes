@@ -6,12 +6,16 @@ const engine = (function engine(S,R,V) {
   let dx=0, r0=0, r1=0, r2=0, r3=0, r4=0, r5=0;
   // telemetry
   E.reverse=(R.IND_REVERSE??0); S.set('reverse',E.reverse); S._calls++;
+  E.gearLabel=-1; S.set('gearLabel',E.gearLabel); S._calls++;
+  if (R.GEAR_ID >= 1) {
+    if (R.GEAR_ID <= 6) {
+      E.gearLabel=Math.min(6,Math.max(R.GEAR_ID,2)); S.set('gearLabel',E.gearLabel); S._calls++;
+    }
+  }
   E.target=3; S.set('target',E.target); S._calls++;
   if (R.READY > 0.5) {
-    if (R.GEAR_ID >= 1) {
-      if (R.GEAR_ID <= 6) {
-        E.target=R.GEAR_ID; S.set('target',E.target); S._calls++;
-      }
+    if (E.gearLabel > 0) {
+      E.target=E.gearLabel; S.set('target',E.target); S._calls++;
     }
   }
   if (Math.abs(E.init - 0) < .01) {
@@ -50,14 +54,6 @@ const engine = (function engine(S,R,V) {
   r0=E.shift;
   E.paint=0; S.set('paint',E.paint); S._calls++;
   if (r0 < 1) {
-    if (Math.abs(E.target - 1) < .01) {
-      if (r0 >= 0.4) {
-        if (Math.abs(E.stage - 1) >= .01) {
-          E.stage=1; S.set('stage',E.stage); S._calls++;
-          E.face=0; S.set('face',E.face); S._calls++;
-        }
-      }
-    }
     if (Math.abs(E.target - 2) < .01) {
       if (r0 >= 0.412) {
         if (Math.abs(E.stage - 2) >= .01) {
@@ -127,12 +123,6 @@ const engine = (function engine(S,R,V) {
     E.base=E.source; S.set('base',E.base); S._calls++;
   }
   // gear_label
-  E.gearLabel=-1; S.set('gearLabel',E.gearLabel); S._calls++;
-  if (R.GEAR_ID >= 1) {
-    if (R.GEAR_ID <= 6) {
-      E.gearLabel=R.GEAR_ID; S.set('gearLabel',E.gearLabel); S._calls++;
-    }
-  }
   if (Math.abs(R.GEAR_ID - 3) < .01) {
     if (Math.abs((R.EXT_199??0) - 1) < .01) {
       E.gearLabel=7; S.set('gearLabel',E.gearLabel); S._calls++;
@@ -403,7 +393,7 @@ const boot = (function boot(K,R,V) {
       }
       K.diag(80,16,9,"ACCENT",(r0 * 24),{x0:24,x1:63});
       K.clipRect(72,79,95,19);
-      K.sprite("plates",72,41,"ACCENT");
+      K.sprite("plates",72,60,"ACCENT");
       K.unclipRect();
       K.text("F1",176,88,"// EVA-02","ACCENT_2",0);
       r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -706,110 +696,6 @@ const cockpit = (function cockpit(K,R,E,V) {
     r1=E.run;
     r2=NTM.smooth(E.burst);
     r3=NTM.smooth(E.returnMix);
-    if (Math.abs(E.base - 1) < .01) {
-      K.rect(0,0,854,480,"BG",1);
-      if (R.CARD_ANIM < 0.001) {
-        K.glow(487.0,233.992,(((Math.min(1.0,Math.max(((E.shift + -0.83) * 5.8823529),0.0)) * 0.68) + 0.32) * 470),"back1",((Math.sin(r0*2.8 + 0.0) * 0.08) + 0.72));
-        K.clipRect(0,25,854,392);
-        K.poly("p10",0,0,"ROSE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
-        K.poly("p11",0,0,"ROSE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
-        K.poly("p12",0,0,"ROSE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
-        K.arc(492,193,158,0,360,"ICE",1.25,0.18);
-        K.arc(492,193,163,0,360,"ICE",1,0.08);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p13",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p14",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p14",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p14",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p14",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p14",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        K.arc(492,193,204,0,360,"ICE",1.25,0.115);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p15",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p16",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p16",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p16",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p16",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p16",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        K.arc(492,193,250,0,360,"ICE",1.25,0.115);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p17",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p18",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p18",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p18",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p18",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p18",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        K.arc(492,193,296,0,360,"ICE",1.25,0.18);
-        K.arc(492,193,301,0,360,"ICE",1,0.08);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p19",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p20",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p20",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p20",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p20",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p20",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        K.arc(492,193,342,0,360,"ICE",1.25,0.115);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p21",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p22",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p22",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p22",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p22",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p22",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        K.arc(492,193,388,0,360,"ICE",1.25,0.115);
-        for (let i0=0; i0<8; ++i0) {
-          r4=(i0 * 0.7853982);
-          K.poly("p23",492,193,"ICE",{sx:1,sy:1,ang:r4,mode:2,lw:1.35,alpha:0.23});
-          K.poly("p24",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.1308997),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p24",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.2617994),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p24",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.3926991),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p24",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.5235988),mode:2,lw:1.25,alpha:0.13});
-          K.poly("p24",492,193,"ICE",{sx:1,sy:1,ang:(r4 + 0.6544985),mode:2,lw:1.25,alpha:0.13});
-        }
-        for (let i0=0; i0<16; ++i0) {
-          K.poly("p25",492,193,"ICE",{sx:1,sy:1,ang:(i0 * 0.3926991),mode:2,lw:1,alpha:0.085});
-        }
-        for (let i0=0; i0<13; ++i0) {
-          r4=((i0 * 64) + 24);
-          for (let i1=0; i1<6; ++i1) {
-            r5=((i1 * 64) + 64);
-            K.poly("p26",r4,r5,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:1.35,alpha:0.22});
-            K.poly("p27",r4,r5,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:1.35,alpha:0.22});
-          }
-        }
-        if (Math.abs(E.paint - 0) < .01) {
-          K.linearGrad(0,25,854,40,"BG","GLASS",{dir:'v',alpha:0.8});
-          K.linearGrad(0,368,854,49,"GLASS","BG",{dir:'v',alpha:0.88});
-        }
-        K.poly("p28",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.unclipRect();
-        if (Math.abs(E.paint - 0) < .01) {
-        }
-      }
-      K.rect(0,0,854,2,"ICE",((Math.sin(r0*0.8 + 0.0) * 0.1) + 0.64));
-      K.rect(0,478,854,2,"ICE",((Math.sin(r0*0.8 + 0.0) * 0.1) + 0.64));
-    }
     if (Math.abs(E.base - 2) < .01) {
       K.rect(0,0,854,480,"BG",1);
       if (R.CARD_ANIM < 0.001) {
@@ -818,38 +704,38 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.poly("p10",0,0,"PALE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         K.poly("p11",0,0,"PALE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         K.poly("p12",0,0,"PALE",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
-        K.poly("p32",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p33",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p13",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p14",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p15",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p16",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p17",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p18",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p19",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p20",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p21",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p22",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p23",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p24",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p25",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p26",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p27",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p28",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p29",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p30",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p31",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p32",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p33",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p34",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p35",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p36",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p37",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p38",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p37",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p38",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
         K.poly("p39",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p40",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p41",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
+        K.poly("p40",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
+        K.poly("p41",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p42",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p43",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.poly("p44",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p45",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p46",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p47",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p48",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p49",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p50",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p51",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p52",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p53",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p54",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p55",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p56",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p57",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.7,alpha:0.145});
-        K.poly("p58",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p59",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p60",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p61",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p62",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
-        K.poly("p63",0,0,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.25,alpha:0.095});
         K.arc(53,75,4,0,360,"PALE",1.3,0.2);
         K.arc(81,308,5,0,360,"PALE",1.3,0.2);
         K.arc(81,308,3,204,254,"PALE",1.2,0.27);
@@ -878,18 +764,18 @@ const cockpit = (function cockpit(K,R,E,V) {
           K.linearGrad(0,25,854,40,"BG","GLASS",{dir:'v',alpha:0.8});
           K.linearGrad(0,368,854,49,"GLASS","BG",{dir:'v',alpha:0.88});
         }
-        K.poly("p28",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
         K.unclipRect();
         if (Math.abs(E.paint - 0) < .01) {
         }
@@ -939,16 +825,16 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.poly("p11",0,0,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         K.poly("p12",0,0,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         for (let i0=0; i0<12; ++i0) {
-          K.poly("p64",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1.55,alpha:0.115});
-          K.poly("p64",(((i0 + -1) * 82) + 25),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1,alpha:0.07});
+          K.poly("p49",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1.55,alpha:0.115});
+          K.poly("p49",(((i0 + -1) * 82) + 25),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1,alpha:0.07});
           if (Math.abs(mod(i0,3) - 1) < .01) {
-            K.poly("p64",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1.55,alpha:0.09});
+            K.poly("p49",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:1.55,alpha:0.09});
           }
-          K.poly("p65",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
-          K.poly("p66",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
-          K.poly("p67",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
-          K.poly("p68",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
-          K.poly("p69",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
+          K.poly("p50",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
+          K.poly("p51",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
+          K.poly("p52",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
+          K.poly("p53",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
+          K.poly("p54",(((i0 + -1) * 82) + 12),0,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.23});
         }
         K.line(0,74,854,74,"BLUE",1,0.075);
         K.line(0,147,854,147,"BLUE",1,0.075);
@@ -959,18 +845,18 @@ const cockpit = (function cockpit(K,R,E,V) {
           K.linearGrad(0,25,854,40,"BG","GLASS",{dir:'v',alpha:0.8});
           K.linearGrad(0,368,854,49,"GLASS","BG",{dir:'v',alpha:0.88});
         }
-        K.poly("p28",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
         K.unclipRect();
         if (Math.abs(E.paint - 0) < .01) {
           K.linearGrad(0,0,146.0259434,480,"risk4","GLASS",{dir:'h',alpha:((Math.sin(r0*6.5 + 0.0) * 0.04) + 0.14)});
@@ -982,20 +868,20 @@ const cockpit = (function cockpit(K,R,E,V) {
       }
       K.clipRect(0,0,854,7);
       K.xform(dx + mod(((r0 * 48.3396226) + (r1 * 18.1273585)),18.1273585),0,1);
-      K.poly("p70",-25.1273585,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p70",192.4009434,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p70",409.9292453,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p70",627.4575472,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p70",844.9858491,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p55",-25.1273585,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p55",192.4009434,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p55",409.9292453,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p55",627.4575472,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p55",844.9858491,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(0,473,854,7);
       K.xform(dx + mod((((r0 * 48.3396226) + (r1 * 18.1273585)) * -1),18.1273585),0,1);
-      K.poly("p70",-25.1273585,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p70",192.4009434,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p70",409.9292453,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p70",627.4575472,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p70",844.9858491,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p55",-25.1273585,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p55",192.4009434,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p55",409.9292453,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p55",627.4575472,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p55",844.9858491,473,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
       K.xform(dx + 0,0,1);
       K.unclipRect();
     }
@@ -1009,72 +895,72 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.poly("p12",0,0,"LIME",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         for (let i0=0; i0<10; ++i0) {
           if (Math.abs(mod(i0,3) - 1) < .01) {
-            K.poly("p71",416,195,"PURPLE",{sx:(((i0 * 39) + 89) * 0.015625),sy:(((i0 * 39) + 89) * 0.015625),ang:0,mode:1,lw:2.6,alpha:0.4});
+            K.poly("p56",416,195,"PURPLE",{sx:(((i0 * 39) + 89) * 0.015625),sy:(((i0 * 39) + 89) * 0.015625),ang:0,mode:1,lw:2.6,alpha:0.4});
           }
           if (Math.abs(mod(i0,3) - 1) >= .01) {
-            K.poly("p71",416,195,"PURPLE",{sx:(((i0 * 39) + 89) * 0.015625),sy:(((i0 * 39) + 89) * 0.015625),ang:0,mode:1,lw:1.7,alpha:0.28});
+            K.poly("p56",416,195,"PURPLE",{sx:(((i0 * 39) + 89) * 0.015625),sy:(((i0 * 39) + 89) * 0.015625),ang:0,mode:1,lw:1.7,alpha:0.28});
           }
-          K.poly("p71",416,195,"PURPLE",{sx:(((i0 * 39) + 95) * 0.015625),sy:(((i0 * 39) + 95) * 0.015625),ang:0,mode:1,lw:1.1,alpha:0.155});
+          K.poly("p56",416,195,"PURPLE",{sx:(((i0 * 39) + 95) * 0.015625),sy:(((i0 * 39) + 95) * 0.015625),ang:0,mode:1,lw:1.1,alpha:0.155});
           if (Math.abs(mod(i0,3) - 2) < .01) {
-            K.poly("p71",416,195,"LIME",{sx:(((i0 * 39) + 103) * 0.015625),sy:(((i0 * 39) + 103) * 0.015625),ang:0,mode:1,lw:1,alpha:0.11});
+            K.poly("p56",416,195,"LIME",{sx:(((i0 * 39) + 103) * 0.015625),sy:(((i0 * 39) + 103) * 0.015625),ang:0,mode:1,lw:1,alpha:0.11});
           }
         }
         for (let i0=0; i0<8; ++i0) {
-          K.poly("p72",416,195,"PURPLE",{sx:1,sy:1,ang:((i0 * 0.7853982) + 0.3926991),mode:2,lw:1.5,alpha:0.18});
+          K.poly("p57",416,195,"PURPLE",{sx:1,sy:1,ang:((i0 * 0.7853982) + 0.3926991),mode:2,lw:1.5,alpha:0.18});
         }
         if (Math.abs(E.paint - 0) < .01) {
           K.linearGrad(0,25,854,40,"BG","GLASS",{dir:'v',alpha:0.8});
           K.linearGrad(0,368,854,49,"GLASS","BG",{dir:'v',alpha:0.88});
         }
-        K.poly("p28",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
         K.unclipRect();
         if (Math.abs(E.paint - 0) < .01) {
           dx=layout.art[V]; K.xform(dx,0,1);
-          K.poly("p73",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
-          K.poly("p74",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
-          K.poly("p75",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p76",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p77",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p78",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p79",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p80",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p81",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p82",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p83",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p84",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p85",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p86",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p87",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p88",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p89",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p90",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p58",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
+          K.poly("p59",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
+          K.poly("p60",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p61",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p62",444.5,236.5,"PURPLE",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p63",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p64",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p65",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p66",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p67",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p68",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p69",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p70",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p71",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p72",444.5,236.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p73",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p74",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p75",444.5,236.5,"LIME",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
           K.clipRect(301.4474444,50.3311627,327.1111111,368.0);
           r4=(((Math.min(1.0,Math.max(((E.speedFrac * 0.35) + (Math.min(1.0,Math.max((E.demand + r3),0.0)) * 0.65)),0.0)) * 0.38) + 0.62) * ((Math.sin(r0*2.4 + 0.0) * 0.19) + 0.76));
-          K.poly("p91",393.0533333,201.0066667,"PURPLE",{sx:-0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.38)});
-          K.poly("p91",393.0533333,201.0066667,"LIME",{sx:-0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.7343333333333333,alpha:r4});
-          K.poly("p92",393.0533333,201.0066667,"LIME",{sx:-0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.45)});
-          K.poly("p92",393.0533333,201.0066667,"PURPLE",{sx:-0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.4116666666666666,alpha:r4});
-          K.poly("p93",473.72,172.37,"PURPLE",{sx:0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.38)});
-          K.poly("p93",473.72,172.37,"LIME",{sx:0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.7343333333333333,alpha:r4});
-          K.poly("p94",473.72,172.37,"LIME",{sx:0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.45)});
-          K.poly("p94",473.72,172.37,"PURPLE",{sx:0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.4116666666666666,alpha:r4});
+          K.poly("p76",393.0533333,201.0066667,"PURPLE",{sx:-0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.38)});
+          K.poly("p76",393.0533333,201.0066667,"LIME",{sx:-0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.7343333333333333,alpha:r4});
+          K.poly("p77",393.0533333,201.0066667,"LIME",{sx:-0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.45)});
+          K.poly("p77",393.0533333,201.0066667,"PURPLE",{sx:-0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.4116666666666666,alpha:r4});
+          K.poly("p78",473.72,172.37,"PURPLE",{sx:0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.38)});
+          K.poly("p78",473.72,172.37,"LIME",{sx:0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.7343333333333333,alpha:r4});
+          K.poly("p79",473.72,172.37,"LIME",{sx:0.4033333,sy:0.4033333,ang:0,mode:0,lw:1,alpha:(r4 * 0.45)});
+          K.poly("p79",473.72,172.37,"PURPLE",{sx:0.4033333,sy:0.4033333,ang:0,mode:1,lw:1.4116666666666666,alpha:r4});
           for (let i0=0; i0<22; ++i0) {
             if (Math.abs(mod(i0,5) - 0) < .01) {
-              K.poly("p95",(((211 - (i0 * 7.6666667)) * 0.4033333) + 314),((((i0 * 35.3333333) + 20) * 0.4033333) + 55),"risk5",{sx:1,sy:1,ang:0,mode:2,lw:1.5,alpha:0.69});
+              K.poly("p80",(((211 - (i0 * 7.6666667)) * 0.4033333) + 314),((((i0 * 35.3333333) + 20) * 0.4033333) + 55),"risk5",{sx:1,sy:1,ang:0,mode:2,lw:1.5,alpha:0.69});
             }
             if (Math.abs(mod(i0,5) - 0) >= .01) {
-              K.poly("p96",(((211 - (i0 * 7.6666667)) * 0.4033333) + 314),((((i0 * 35.3333333) + 20) * 0.4033333) + 55),"risk5",{sx:1,sy:1,ang:0,mode:2,lw:1.5,alpha:0.69});
+              K.poly("p81",(((211 - (i0 * 7.6666667)) * 0.4033333) + 314),((((i0 * 35.3333333) + 20) * 0.4033333) + 55),"risk5",{sx:1,sy:1,ang:0,mode:2,lw:1.5,alpha:0.69});
             }
           }
           K.unclipRect();
@@ -1093,32 +979,32 @@ const cockpit = (function cockpit(K,R,E,V) {
       }
       K.clipRect(0,0,854,9);
       K.xform(dx + mod(((r0 * 22.1556604) + (r1 * 18.1273585)),18.1273585),0,1);
-      K.poly("p97",-27.1273585,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",190.4009434,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",407.9292453,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",625.4575472,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",842.9858491,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",-27.1273585,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",190.4009434,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",407.9292453,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",625.4575472,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",842.9858491,0,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(0,471,854,9);
       K.xform(dx + mod((((r0 * 22.1556604) + (r1 * 18.1273585)) * -1),18.1273585),0,1);
-      K.poly("p97",-27.1273585,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",190.4009434,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",407.9292453,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",625.4575472,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",842.9858491,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",-27.1273585,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",190.4009434,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",407.9292453,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",625.4575472,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",842.9858491,471,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(0,0,204.96,9);
       K.xform(dx + mod(((r0 * 22.1556604) + (r1 * 18.1273585)),18.1273585),0,1);
-      K.poly("p97",-27.1273585,0,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p97",190.4009434,0,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",-27.1273585,0,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",190.4009434,0,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(649.04,471,204.96,9);
       K.xform(dx + mod((((r0 * 22.1556604) + (r1 * 18.1273585)) * -1),18.1273585),0,1);
-      K.poly("p97",621.9126415,471,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p97",839.4409434,471,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",621.9126415,471,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",839.4409434,471,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
       K.xform(dx + 0,0,1);
       K.unclipRect();
     }
@@ -1132,63 +1018,63 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.poly("p12",0,0,"REGEN",{sx:1,sy:1,ang:0,mode:2,lw:0.85,alpha:(((Math.sin(r0*1.3 + 0.0) * 0.02) + 0.048) * 0.35)});
         for (let i0=0; i0<4; ++i0) {
           r4=((((i0 * 111) + 72) * -1) + 450);
-          K.poly("p98",r4,215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.33});
-          K.poly("p99",r4,215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p99",(r4 + -7),215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p99",(r4 + -14),215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p98",(r4 + -37),215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
-          K.poly("p98",(r4 + -74),215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
+          K.poly("p83",r4,215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.33});
+          K.poly("p84",r4,215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p84",(r4 + -7),215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p84",(r4 + -14),215,"risk6",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p83",(r4 + -37),215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
+          K.poly("p83",(r4 + -74),215,"RED",{sx:-1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
         }
         for (let i0=0; i0<4; ++i0) {
           r4=((i0 * 111) + 522);
-          K.poly("p98",r4,215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.33});
-          K.poly("p99",r4,215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p99",(r4 + 7),215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p99",(r4 + 14),215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
-          K.poly("p98",(r4 + 37),215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
-          K.poly("p98",(r4 + 74),215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
+          K.poly("p83",r4,215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.3,alpha:0.33});
+          K.poly("p84",r4,215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p84",(r4 + 7),215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p84",(r4 + 14),215,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.23});
+          K.poly("p83",(r4 + 37),215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
+          K.poly("p83",(r4 + 74),215,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.21});
         }
         for (let i0=0; i0<3; ++i0) {
-          K.poly("p100",(i0 * 16),0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.14});
-          K.poly("p100",(i0 * 16),0,"risk6",{sx:1,sy:1,ang:0,mode:1,lw:1.1,alpha:0.14});
+          K.poly("p85",(i0 * 16),0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.14});
+          K.poly("p85",(i0 * 16),0,"risk6",{sx:1,sy:1,ang:0,mode:1,lw:1.1,alpha:0.14});
         }
         if (Math.abs(E.paint - 0) < .01) {
           K.linearGrad(0,25,854,40,"BG","GLASS",{dir:'v',alpha:0.8});
           K.linearGrad(0,368,854,49,"GLASS","BG",{dir:'v',alpha:0.88});
         }
-        K.poly("p28",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p28",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p29",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p30",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
-        K.poly("p31",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p45",174,196,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p46",739,350,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p47",151,358,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.83,sy:0.83,ang:0,mode:0,lw:1,alpha:0.17});
+        K.poly("p48",143,77,"BG",{sx:0.68,sy:0.68,ang:0,mode:0,lw:1,alpha:0.17});
         K.unclipRect();
         if (Math.abs(E.paint - 0) < .01) {
           K.linearGrad(0,0,146.0259434,480,"risk6","GLASS",{dir:'h',alpha:((Math.sin(r0*4 + 0.0) * 0.08) + 0.2)});
           K.linearGrad(707.9740566,0,146.0259434,480,"GLASS","risk6",{dir:'h',alpha:((Math.sin(r0*4 + 0.0) * 0.08) + 0.2)});
           dx=layout.art[V]; K.xform(dx,0,1);
-          K.poly("p101",487.0,231.5,"RED",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
-          K.poly("p102",487.0,231.5,"RED",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
-          K.poly("p103",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p104",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p105",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p106",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p107",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p108",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
-          K.poly("p109",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p110",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p111",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p112",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p113",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p114",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p115",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
-          K.poly("p116",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p86",487.0,231.5,"RED",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
+          K.poly("p87",487.0,231.5,"RED",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.57)});
+          K.poly("p88",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p89",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p90",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p91",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p92",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p93",487.0,231.5,"risk6",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:((r2 * 0.14) + 0.34)});
+          K.poly("p94",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p95",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p96",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p97",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p98",487.0,231.5,"DEEP",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p99",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p100",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
+          K.poly("p101",487.0,231.5,"NITRO_FX",{sx:0.9075,sy:0.9075,ang:0,mode:0,lw:1,alpha:0.8});
           K.glow(383,255,106,"EMBER",((E.demand * 0.45) + 0.4));
           K.line(0,306,373,215,"risk6",2,((r2 * 0.29) + 0.52));
           K.line(125,36,167,125,"BG",5,0.79);
@@ -1206,32 +1092,32 @@ const cockpit = (function cockpit(K,R,E,V) {
       }
       K.clipRect(0,0,854,9);
       K.xform(dx + mod(((r0 * 76.5377358) + (r1 * 18.1273585)),18.1273585),0,1);
-      K.poly("p97",-27.1273585,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",190.4009434,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",407.9292453,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",625.4575472,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
-      K.poly("p97",842.9858491,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",-27.1273585,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",190.4009434,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",407.9292453,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",625.4575472,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
+      K.poly("p82",842.9858491,0,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.88});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(0,471,854,9);
       K.xform(dx + mod((((r0 * 76.5377358) + (r1 * 18.1273585)) * -1),18.1273585),0,1);
-      K.poly("p97",-27.1273585,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",190.4009434,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",407.9292453,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",625.4575472,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
-      K.poly("p97",842.9858491,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",-27.1273585,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",190.4009434,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",407.9292453,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",625.4575472,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
+      K.poly("p82",842.9858491,471,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.9});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(0,0,204.96,9);
       K.xform(dx + mod(((r0 * 76.5377358) + (r1 * 18.1273585)),18.1273585),0,1);
-      K.poly("p97",-27.1273585,0,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p97",190.4009434,0,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",-27.1273585,0,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",190.4009434,0,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
       K.xform(dx + 0,0,1);
       K.unclipRect();
       K.clipRect(649.04,471,204.96,9);
       K.xform(dx + mod((((r0 * 76.5377358) + (r1 * 18.1273585)) * -1),18.1273585),0,1);
-      K.poly("p97",621.9126415,471,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p97",839.4409434,471,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",621.9126415,471,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p82",839.4409434,471,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
       K.xform(dx + 0,0,1);
       K.unclipRect();
     }
@@ -1239,7 +1125,7 @@ const cockpit = (function cockpit(K,R,E,V) {
       if (Math.abs(E.target - 5) < .01) {
         if (Math.abs(E.stage - 5) < .01) {
           r2=(NTM.eo4((E.shift * 1.25)) * 607.3835941);
-          K.poly("p117",427,240,"SHADE",{sx:(r2 * 0.0078125),sy:(r2 * 0.0078125),ang:(((1 - NTM.eo4((E.shift * 1.25))) * 1.15) + 0.3926991),mode:0,lw:1,alpha:1});
+          K.poly("p102",427,240,"SHADE",{sx:(r2 * 0.0078125),sy:(r2 * 0.0078125),ang:(((1 - NTM.eo4((E.shift * 1.25))) * 1.15) + 0.3926991),mode:0,lw:1,alpha:1});
           r4=(r2 * 0.94);
           K.clipRect((427 - r4),(240 - r4),(r4 * 2),(r4 * 2));
         }
@@ -1249,109 +1135,6 @@ const cockpit = (function cockpit(K,R,E,V) {
     r1=E.run;
     r2=NTM.smooth(E.burst);
     r3=NTM.smooth(E.returnMix);
-    if (Math.abs(E.stage - 1) < .01) {
-      dx=layout.art[V]; K.xform(dx,0,1);
-      K.clipRect(300,44,331,374);
-      K.circle(492.1111111,193.4422738,132.8888889,"FROST",((((Math.sin(r0*0.8293805 + 0.0) * 0.5) + 0.5) * 0.05) + 0.15));
-      K.arc(492.1111111,193.4422738,132.8888889,0,360,"FROST",1.6355556,0.79);
-      K.arc(492.1111111,193.4422738,104.2666667,0,360,"FROST",1.3288889,0.28);
-      r4=mod(((r0 * 4.5) + ((E.speedFrac * 9) - (Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0)) * 4))),360);
-      r5=(mod(((r0 * 1.08) + (((E.speedFrac * 9) - (Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0)) * 4)) * 0.24)),360) * 0.0174533);
-      for (let i0=0; i0<6; ++i0) {
-        K.poly("p118",492.1111111,193.4422738,"FROST",{sx:1.0222222,sy:1.0222222,ang:(r5 + (i0 * 1.0471976)),mode:2,lw:1.4,alpha:0.28});
-      }
-      K.arc(492.1111111,193.4422738,142.0888889,r4,(r4 + 63),"ROSE",2,0.74);
-      K.arc(492.1111111,193.4422738,125.7333333,(14 - r4),(65 - r4),"FROST",1.5,0.65);
-      K.arc(492.1111111,193.4422738,142.0888889,(r4 + 180),(r4 + 243),"ROSE",2,0.74);
-      K.arc(492.1111111,193.4422738,125.7333333,(14 - (r4 + 180)),(65 - (r4 + 180)),"FROST",1.5,0.65);
-      K.poly("p119",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-      K.poly("p119",0,0,"FROST",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-      K.poly("p120",0,0,"FROST",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
-      K.poly("p121",315.7585556,158.6867183,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
-      K.xform(dx + ((((Math.sin(r0*0.8293805 + 0.0) * 0.5) + 0.5) * 3) + (E.demand * 2)),0,1);
-      K.poly("p122",315.7585556,158.6867183,"SURFACE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",315.7585556,158.6867183,"ICE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
-      K.circle(327.7585556,158.6867183,3,"ROSE",1);
-      K.xform(dx + 0,0,1);
-      K.poly("p123",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-      K.poly("p123",0,0,"FROST",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-      K.poly("p124",0,0,"FROST",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
-      K.poly("p121",614.2474444,223.0867183,"ICE",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
-      K.xform(dx + (((((Math.sin(r0*0.8293805 + 0.0) * 0.5) + 0.5) * 3) + (E.demand * 2)) * -1),0,1);
-      K.poly("p122",614.2474444,223.0867183,"SURFACE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",614.2474444,223.0867183,"ICE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
-      K.circle(602.2474444,223.0867183,3,"ROSE",1);
-      K.xform(dx + 0,0,1);
-      K.unclipRect();
-      K.xform(dx + 0,0,0.065);
-      K.text("F5",354.0660377,123.992,"零","ICE",1);
-      K.text("F5",354.0660377,204.992,"号","ICE",1);
-      K.text("F5",354.0660377,285.992,"機","ICE",1);
-      K.text("F7",616.9127358,267.992,"00","ROSE",1);
-      K.xform(dx + 0,0,1);
-      K.clipRect(289,44,354,374.0);
-      // portrait_1
-      K.glow(487.0,217.76,(((Math.min(1.0,Math.max(((E.shift + -0.78) * 4.5454545),0.0)) * 0.7) + 0.3) * 197.08),"ICE",0.24);
-      K.xform(dx + 0,Math.floor(((Math.sin(r0*1.05 + 0.0) * 1.2) + 0.5)),1);
-      K.clipRect(403,54,187,376);
-      K.sprite("mask00",403,54,"rgb_ffffff");
-      K.unclipRect();
-      K.clipRect(406,72,175,358);
-      K.sprite("mask01",406,72,"rgb_ffff00");
-      K.unclipRect();
-      K.clipRect(403,54,187,376);
-      K.sprite("mask02",403,54,"rgb_0000ff");
-      K.unclipRect();
-      K.sprite("mask03",404,72,"rgb_ff00ff");
-      K.clipRect(406,75,176,354);
-      K.sprite("mask04",406,75,"rgb_00ff00");
-      K.unclipRect();
-      K.clipRect(405,54,184,376);
-      K.sprite("mask00",218,54,"rgb_00ffff");
-      K.unclipRect();
-      K.clipRect(406,72,175,358);
-      K.sprite("mask01",231,72,"rgb_ff0000");
-      K.unclipRect();
-      K.clipRect(403,54,187,376);
-      K.sprite("mask02",216,54,"rgb_000000");
-      K.unclipRect();
-      K.clipRect(406,199,176,231);
-      K.sprite("mask05",406,199,"rgb_f4f3ef");
-      K.unclipRect();
-      K.clipRect(406,200,172,230);
-      K.sprite("mask06",406,200,"rgb_dae1e9");
-      K.unclipRect();
-      K.clipRect(414,199,174,231);
-      K.sprite("mask05",238,199,"rgb_b3bfd0");
-      K.unclipRect();
-      K.clipRect(411,75,174,355);
-      K.sprite("mask04",235,75,"rgb_242431");
-      K.unclipRect();
-      K.clipRect(462,118,70,75);
-      K.sprite("mask07",462,118,"rgb_ffe1cd");
-      K.unclipRect();
-      K.clipRect(414,201,158,229);
-      K.sprite("mask06",242,201,"rgb_fffdf7");
-      K.unclipRect();
-      K.clipRect(432,60,94,80);
-      K.sprite("mask07",362,60,"rgb_9ab9e5");
-      K.unclipRect();
-      r4=(NTM.smooth(((mod(r0,5.8) + -1) * 7.1428571)) * (1 - NTM.smooth(((mod(r0,5.8) + -1.26) * 5.0))));
-      if (r4 > 0.001) {
-        K.poly("p125",461.5554054,133.9702703,"SKIN",{sx:0.5761824,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p126",461.5554054,133.9702703,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
-        K.poly("p125",527.9828378,131.6655405,"SKIN",{sx:-0.5672196,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p127",527.9828378,131.6655405,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
-      }
-      r4=((Math.sin(r0*1.16 + 0.0) * 0.13) + 0.25);
-      K.glow(452.3364865,86.8513514,(((r2 * 17) + 19) * 0.5121622),"ICE",(r4 + ((0.92 - r4) * r2)));
-      K.glow(531.7216216,80.1932432,(((r2 * 17) + 19) * 0.5121622),"ICE",(r4 + ((0.92 - r4) * r2)));
-      K.glow(482.0418919,292.7405405,(((r2 * 35) + 23) * 0.5121622),"ICE",(r4 + ((0.94 - r4) * r2)));
-      K.xform(dx + 0,0,1);
-      K.linearGrad(295,372,343,46,"GLASS","BG",{dir:'v',alpha:0.94});
-      K.unclipRect();
-      dx=layout.normal[V]; K.xform(dx,0,1);
-    }
     if (Math.abs(E.stage - 2) < .01) {
       dx=layout.art[V]; K.xform(dx,0,1);
       K.clipRect(300,44,331,374);
@@ -1360,14 +1143,14 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.linearGrad(339.2696667,64.6422738,125.7333333,338.3555556,"MINT","GLASS",{dir:'h',alpha:0.23});
       K.linearGrad(465.003,64.6422738,125.7333333,338.3555556,"GLASS","MINT",{dir:'h',alpha:0.23});
       r4=(((E.speedFrac * 3) + 6) * Math.sin(((r0 * 0.44) + (E.demand * 0.25))*1.0 + 0.0));
-      K.poly("p128",(((r4 + -197) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 0) * 0.025) + 0.075)});
-      K.poly("p128",(((r4 + -111) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 1) * 0.025) + 0.075)});
-      K.poly("p128",(((r4 + -25) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 2) * 0.025) + 0.075)});
-      K.poly("p128",(((r4 + 61) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 3) * 0.025) + 0.075)});
-      K.poly("p129",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 45) * 1.0222222) + 50.3311627),"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:0.32});
-      K.poly("p129",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 45) * 1.0222222) + 50.3311627),"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:(r5 * 0.32)});
-      K.poly("p129",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 53) * 1.0222222) + 50.3311627),"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:0.18});
-      K.poly("p129",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 53) * 1.0222222) + 50.3311627),"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:(r5 * 0.18)});
+      K.poly("p103",(((r4 + -197) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 0) * 0.025) + 0.075)});
+      K.poly("p103",(((r4 + -111) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 1) * 0.025) + 0.075)});
+      K.poly("p103",(((r4 + -25) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 2) * 0.025) + 0.075)});
+      K.poly("p103",(((r4 + 61) * 1.0222222) + 465.003),50.3311627,"PALE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:((Math.sin(r0*0.63 + 3) * 0.025) + 0.075)});
+      K.poly("p104",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 45) * 1.0222222) + 50.3311627),"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:0.32});
+      K.poly("p104",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 45) * 1.0222222) + 50.3311627),"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:(r5 * 0.32)});
+      K.poly("p104",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 53) * 1.0222222) + 50.3311627),"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:0.18});
+      K.poly("p104",465.003,((((Math.sin(r0*0.7 + 0.0) * 3) + 53) * 1.0222222) + 50.3311627),"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.5,alpha:(r5 * 0.18)});
       r4=mod((r0 * 0.082),1);
       K.arc(((((Math.sin(r4*6.2831853 + 0) * 7) + -95) * 1.0222222) + 465.003),(((1 - r4) * 338.3555556) + 64.6422738),4.0888889,0,360,"PALE",1.5,(((r5 * 0.22) + 0.45) * Math.sin(r4*3.1415927 + 0.0)));
       r4=mod(((r0 * 0.082) + 0.618),1);
@@ -1381,11 +1164,11 @@ const cockpit = (function cockpit(K,R,E,V) {
       r4=mod(((r0 * 0.082) + 3.09),1);
       K.arc(((((Math.sin(r4*6.2831853 + 5) * 7) + 97) * 1.0222222) + 465.003),(((1 - r4) * 338.3555556) + 64.6422738),5.1111111,0,360,"PALE",1.5,(((r5 * 0.22) + 0.45) * Math.sin(r4*3.1415927 + 0.0)));
       K.unclipRect();
-      K.poly("p130",465.003,50.3311627,"MINT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.6,alpha:0.26});
+      K.poly("p105",465.003,50.3311627,"MINT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.6,alpha:0.26});
       K.rect(338.7585556,65.6644961,3.0666667,336.3111111,"MINT",0.71);
-      K.poly("p131",465.003,50.3311627,"DUCT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:6.644444444444444,alpha:1});
-      K.poly("p131",465.003,50.3311627,"MINT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:0.59});
-      K.poly("p131",465.003,50.3311627,"REGEN",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:(r5 * 0.98)});
+      K.poly("p106",465.003,50.3311627,"DUCT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:6.644444444444444,alpha:1});
+      K.poly("p106",465.003,50.3311627,"MINT",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:0.59});
+      K.poly("p106",465.003,50.3311627,"REGEN",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:(r5 * 0.98)});
       K.rect(316.7807778,137.2200516,10.2222222,5.6222222,"MINT",0.86);
       K.rect(316.7807778,137.2200516,10.2222222,5.6222222,"REGEN",(r5 * 0.86));
       K.rect(316.7807778,159.7089405,10.2222222,5.6222222,"MINT",0.86);
@@ -1407,11 +1190,11 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.line(343.3585556,r4,348.4696667,r4,"REGEN",1.45,(r5 * 0.99));
       }
       K.rect(319.8474444,((((mod((r0 * 0.55),1) * 111) + 53) * 1.0222222) + 50.3311627),4.0888889,12.2666667,"REGEN",r5);
-      K.poly("p130",465.003,50.3311627,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.6,alpha:0.26});
+      K.poly("p105",465.003,50.3311627,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.6,alpha:0.26});
       K.rect(588.1807778,65.6644961,3.0666667,336.3111111,"MINT",0.71);
-      K.poly("p131",465.003,50.3311627,"DUCT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:6.644444444444444,alpha:1});
-      K.poly("p131",465.003,50.3311627,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:0.59});
-      K.poly("p131",465.003,50.3311627,"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:(r5 * 0.98)});
+      K.poly("p106",465.003,50.3311627,"DUCT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:6.644444444444444,alpha:1});
+      K.poly("p106",465.003,50.3311627,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:0.59});
+      K.poly("p106",465.003,50.3311627,"REGEN",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2.2488888888888887,alpha:(r5 * 0.98)});
       K.rect(603.003,137.2200516,10.2222222,5.6222222,"MINT",0.86);
       K.rect(603.003,137.2200516,10.2222222,5.6222222,"REGEN",(r5 * 0.86));
       K.rect(603.003,159.7089405,10.2222222,5.6222222,"MINT",0.86);
@@ -1434,12 +1217,12 @@ const cockpit = (function cockpit(K,R,E,V) {
       }
       K.rect(606.0696667,((((mod(((r0 * 0.55) + 0.5),1) * 111) + 53) * 1.0222222) + 50.3311627),4.0888889,12.2666667,"REGEN",r5);
       K.rect(329.0474444,55.4422738,271.9111111,10.2222222,"FLANGE",1);
-      K.poly("p132",465.003,55.4422738,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:0.83});
+      K.poly("p107",465.003,55.4422738,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:0.83});
       for (let i0=0; i0<7; ++i0) {
         K.rect(((((i0 * 41) + -125) * 1.0222222) + 465.003),58.5089405,5.1111111,4.0888889,"PALE",1);
       }
       K.rect(329.0474444,401.9756072,271.9111111,10.2222222,"FLANGE",1);
-      K.poly("p132",465.003,401.9756072,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:0.83});
+      K.poly("p107",465.003,401.9756072,"MINT",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:0.83});
       for (let i0=0; i0<7; ++i0) {
         K.rect(((((i0 * 41) + -125) * 1.0222222) + 465.003),405.0422738,5.1111111,4.0888889,"PALE",1);
       }
@@ -1499,10 +1282,10 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.unclipRect();
       r4=(NTM.smooth(((mod(r0,5.8) + -1) * 7.1428571)) * (1 - NTM.smooth(((mod(r0,5.8) + -1.26) * 5.0))));
       if (r4 > 0.001) {
-        K.poly("p125",461.5554054,133.9702703,"SKIN",{sx:0.5761824,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p126",461.5554054,133.9702703,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
-        K.poly("p125",527.9828378,131.6655405,"SKIN",{sx:-0.5672196,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p127",527.9828378,131.6655405,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
+        K.poly("p108",461.5554054,133.9702703,"SKIN",{sx:0.5761824,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
+        K.poly("p109",461.5554054,133.9702703,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
+        K.poly("p108",527.9828378,131.6655405,"SKIN",{sx:-0.5672196,sy:0.5121622,ang:0,mode:0,lw:1,alpha:r4});
+        K.poly("p110",527.9828378,131.6655405,"EYE",{sx:0.5121622,sy:0.5121622,ang:0,mode:2,lw:2.2,alpha:r4});
       }
       r4=((Math.sin(r0*1.16 + 0.0) * 0.13) + 0.25);
       K.glow(452.3364865,86.8513514,(((r2 * 17) + 19) * 0.5121622),"MINT",(r4 + ((0.92 - r4) * r2)));
@@ -1598,10 +1381,10 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.unclipRect();
       r4=((NTM.smooth(((mod(r0,10) + -1) * 9.5238095)) * (1 - NTM.smooth(((mod(r0,10) + -1.3) * 6.25)))) + (NTM.smooth(((mod(r0,10) + -4.9) * 9.5238095)) * (1 - NTM.smooth(((mod(r0,10) + -5.14) * 6.25)))));
       if (r4 > 0.001) {
-        K.poly("p125",422.4621622,184.7216216,"SKIN",{sx:0.5608108,sy:0.5608108,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p133",422.4621622,184.7216216,"DARK",{sx:0.5608108,sy:0.5608108,ang:0,mode:2,lw:2.2,alpha:r4});
-        K.poly("p125",494.1898649,173.897973,"SKIN",{sx:-0.6168919,sy:0.5608108,ang:0,mode:0,lw:1,alpha:r4});
-        K.poly("p134",494.1898649,173.897973,"DARK",{sx:0.5608108,sy:0.5608108,ang:0,mode:2,lw:2.2,alpha:r4});
+        K.poly("p108",422.4621622,184.7216216,"SKIN",{sx:0.5608108,sy:0.5608108,ang:0,mode:0,lw:1,alpha:r4});
+        K.poly("p111",422.4621622,184.7216216,"DARK",{sx:0.5608108,sy:0.5608108,ang:0,mode:2,lw:2.2,alpha:r4});
+        K.poly("p108",494.1898649,173.897973,"SKIN",{sx:-0.6168919,sy:0.5608108,ang:0,mode:0,lw:1,alpha:r4});
+        K.poly("p112",494.1898649,173.897973,"DARK",{sx:0.5608108,sy:0.5608108,ang:0,mode:2,lw:2.2,alpha:r4});
       }
       if (r2 > 0.001) {
         K.glow(468.5608108,261.2162162,37.0135135,"REGEN",(r2 * 0.8));
@@ -1617,51 +1400,51 @@ const cockpit = (function cockpit(K,R,E,V) {
       dx=layout.art[V]; K.xform(dx,0,1);
       K.clipRect(300,44,331,374);
       r4=((E.demand * ((Math.sin(r0*6.4 + 0.0) * 0.17) + 0.36)) + 0.47);
-      K.poly("p135",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.13});
-      K.poly("p135",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.6,alpha:0.79});
-      K.poly("p136",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:0.72});
-      K.poly("p137",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.11});
-      K.poly("p137",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:2.1,alpha:0.85});
-      K.poly("p138",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.35,alpha:0.66});
+      K.poly("p113",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.13});
+      K.poly("p113",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.6,alpha:0.79});
+      K.poly("p114",492.1111111,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:0.72});
+      K.poly("p115",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.11});
+      K.poly("p115",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:2.1,alpha:0.85});
+      K.poly("p116",465.003,50.3311627,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.35,alpha:0.66});
       K.line(333.1363333,261.9311627,359.7141111,274.1978294,"BLUE",1.6,0.44);
       K.line(335.1807778,275.2200516,361.7585556,287.4867183,"BLUE",1.6,0.44);
       K.line(337.2252222,288.5089405,363.803,300.7756072,"BLUE",1.6,0.44);
-      K.poly("p139",465.003,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:(r4 * 0.2)});
-      K.poly("p139",465.003,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:r4});
+      K.poly("p117",465.003,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:(r4 * 0.2)});
+      K.poly("p117",465.003,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:r4});
       K.glow(396.0222222,187.3089405,13,"AMBER",(r4 * 0.34));
-      K.poly("p140",492.1111111,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:r4});
+      K.poly("p118",492.1111111,50.3311627,"AMBER",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:r4});
       K.line(398.0666667,187.3089405,343.8888889,152.553385,"AMBER",1.5,(r4 * 0.7));
-      K.poly("p141",(((163 - ((((1 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((1 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((2 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((2 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((3 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((3 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((4 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((4 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((5 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((5 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p121",311.6696667,244.553385,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
+      K.poly("p119",(((163 - ((((1 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((1 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((2 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((2 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((3 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((3 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((4 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((4 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((5 - r1) * 23) + 7) * 0.32)) * -1.0222222) + 465.003),(((((5 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p120",311.6696667,244.553385,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
       K.xform(dx + (9 - (E.demand * 7)),0,1);
-      K.poly("p122",311.6696667,244.553385,"SURFACE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",311.6696667,244.553385,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
+      K.poly("p121",311.6696667,244.553385,"SURFACE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
+      K.poly("p121",311.6696667,244.553385,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
       K.circle(323.6696667,244.553385,3,"AMBER",1);
       K.xform(dx + 0,0,1);
-      K.poly("p137",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.11});
-      K.poly("p137",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:2.1,alpha:0.85});
-      K.poly("p138",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.35,alpha:0.66});
+      K.poly("p115",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.11});
+      K.poly("p115",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:2.1,alpha:0.85});
+      K.poly("p116",465.003,50.3311627,"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:1.35,alpha:0.66});
       K.line(596.8696667,261.9311627,570.2918889,274.1978294,"BLUE",1.6,0.44);
       K.line(594.8252222,275.2200516,568.2474444,287.4867183,"BLUE",1.6,0.44);
       K.line(592.7807778,288.5089405,566.203,300.7756072,"BLUE",1.6,0.44);
-      K.poly("p139",465.003,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:(r4 * 0.2)});
-      K.poly("p139",465.003,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:r4});
+      K.poly("p117",465.003,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:(r4 * 0.2)});
+      K.poly("p117",465.003,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.7,alpha:r4});
       K.glow(588.2,187.3089405,13,"AMBER",(r4 * 0.34));
-      K.poly("p140",492.1111111,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:r4});
+      K.poly("p118",492.1111111,50.3311627,"AMBER",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:r4});
       K.line(586.1555556,187.3089405,640.3333333,152.553385,"AMBER",1.5,(r4 * 0.7));
-      K.poly("p141",(((163 - ((((1 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((1 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((2 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((2 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((3 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((3 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((4 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((4 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p141",(((163 - ((((5 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((5 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
-      K.poly("p121",618.3363333,244.553385,"BLUE",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
+      K.poly("p119",(((163 - ((((1 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((1 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((2 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((2 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((3 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((3 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((4 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((4 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p119",(((163 - ((((5 - r1) * 23) + 7) * 0.32)) * 1.0222222) + 465.003),(((((5 - r1) * 23) + 199) * 1.0222222) + 50.3311627),"BLUE",{sx:1.0222222,sy:1.0222222,ang:0,mode:2,lw:2,alpha:((E.speedFrac * 0.24) + 0.52)});
+      K.poly("p120",618.3363333,244.553385,"BLUE",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
       K.xform(dx + ((9 - (E.demand * 7)) * -1),0,1);
-      K.poly("p122",618.3363333,244.553385,"SURFACE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",618.3363333,244.553385,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
+      K.poly("p121",618.3363333,244.553385,"SURFACE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
+      K.poly("p121",618.3363333,244.553385,"BLUE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
       K.circle(606.3363333,244.553385,3,"AMBER",1);
       K.xform(dx + 0,0,1);
       K.unclipRect();
@@ -1731,25 +1514,25 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.clipRect(300,44,331,374);
       r4=((Math.min(1.0,Math.max(((E.speedFrac * 0.35) + (Math.min(1.0,Math.max((E.demand + r3),0.0)) * 0.65)),0.0)) * 0.38) + 0.62);
       r5=((Math.sin(r0*2.7 + 0.0) * 1.7) * r4);
-      K.poly("p142",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-      K.poly("p142",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-      K.poly("p143",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
-      K.poly("p144",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-      K.poly("p144",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-      K.poly("p145",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
-      K.poly("p121",318.8252222,(204.6867183 - r5),"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
+      K.poly("p122",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
+      K.poly("p122",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
+      K.poly("p123",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
+      K.poly("p124",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
+      K.poly("p124",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
+      K.poly("p125",0,0,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
+      K.poly("p120",318.8252222,(204.6867183 - r5),"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
       K.xform(dx + 9,0,1);
-      K.poly("p122",318.8252222,(204.6867183 - r5),"SURFACE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",318.8252222,(204.6867183 - r5),"PURPLE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
+      K.poly("p121",318.8252222,(204.6867183 - r5),"SURFACE",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
+      K.poly("p121",318.8252222,(204.6867183 - r5),"PURPLE",{sx:1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
       K.circle(330.8252222,(204.6867183 - r5),3,"risk5",1);
       K.xform(dx + 0,0,1);
-      K.poly("p121",607.0918889,(235.353385 - (r5 * -1)),"PURPLE",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
+      K.poly("p120",607.0918889,(235.353385 - (r5 * -1)),"PURPLE",{sx:-1,sy:1,ang:0,mode:0,lw:1,alpha:0.58});
       K.xform(dx + -6,0,1);
-      K.poly("p122",607.0918889,(235.353385 - (r5 * -1)),"SURFACE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
-      K.poly("p122",607.0918889,(235.353385 - (r5 * -1)),"PURPLE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
+      K.poly("p121",607.0918889,(235.353385 - (r5 * -1)),"SURFACE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:0,lw:1.5,alpha:0.91});
+      K.poly("p121",607.0918889,(235.353385 - (r5 * -1)),"PURPLE",{sx:-1.0222222,sy:1.0222222,ang:0,mode:1,lw:1.5,alpha:0.83});
       K.circle(595.0918889,(235.353385 - (r5 * -1)),3,"risk5",1);
       K.xform(dx + 0,0,1);
-      K.poly("p146",465.003,50.3311627,"LIME",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.75});
+      K.poly("p126",465.003,50.3311627,"LIME",{sx:1.0222222,sy:1.0222222,ang:0,mode:0,lw:1,alpha:0.75});
       K.unclipRect();
       K.xform(dx + 0,0,0.065);
       K.text("F5",311.5660377,123.992,"初","PURPLE",1);
@@ -1764,87 +1547,87 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.linearGrad(0,286,854,132,"HORIZON","STONE",{dir:'v',alpha:0.43});
       if (E.shift >= 0.82) {
         K.glow(405.96,386.3383333,60.0,"VIOLET",0.29);
-        K.poly("p147",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p148",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p149",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p150",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p151",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p152",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p153",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p154",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p155",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p156",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p157",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p158",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p159",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p160",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p161",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p162",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p163",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p164",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p165",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
-        K.poly("p166",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
-        K.poly("p167",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p168",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p168",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p169",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p169",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p170",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p170",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p171",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p171",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p172",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p172",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p173",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p173",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p174",405.96,386.3383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p174",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p175",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p175",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p176",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p176",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p177",405.96,386.3383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p177",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p178",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p178",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p179",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
-        K.poly("p179",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p127",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p128",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p129",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p130",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p131",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p132",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p133",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p134",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p135",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p136",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p137",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p138",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p139",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p140",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p141",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p142",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p143",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p144",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p145",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.94});
+        K.poly("p146",405.96,385.5383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:1.2,alpha:0.59});
+        K.poly("p147",405.96,387.6383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p148",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p148",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p149",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p149",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p150",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p150",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p151",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p151",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p152",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p152",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p153",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p153",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p154",405.96,386.3383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p154",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p155",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p155",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p156",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p156",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p157",405.96,386.3383333,"ROCK",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p157",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p158",405.96,386.3383333,"STONE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p158",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p159",405.96,386.3383333,"SHADE",{sx:0.9595506,sy:0.7363178,ang:0,mode:0,lw:1,alpha:0.9});
+        K.poly("p159",405.96,386.3383333,"DEEP",{sx:0.9595506,sy:0.7363178,ang:0,mode:1,lw:1,alpha:0.82});
         K.glow(463.8383333,311.7216667,43.2,"VIOLET",0.2088);
-        K.poly("p180",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
-        K.poly("p181",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
-        K.poly("p182",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p183",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
-        K.poly("p184",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
-        K.poly("p185",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p186",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
-        K.poly("p187",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
-        K.poly("p188",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
-        K.poly("p189",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p189",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p190",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p190",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p191",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p191",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p192",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p192",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p193",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p193",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p194",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p194",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p195",463.8383333,311.7216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p195",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p196",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p196",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p197",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p197",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p198",463.8383333,311.7216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p198",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p199",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p199",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p200",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
-        K.poly("p200",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
-        K.poly("p201",0,0,"DEEP",{sx:1,sy:1,ang:0,mode:2,lw:7,alpha:1});
-        K.poly("p202",0,0,"ROCK",{sx:1,sy:1,ang:0,mode:2,lw:2,alpha:1});
+        K.poly("p160",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
+        K.poly("p161",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
+        K.poly("p162",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p163",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
+        K.poly("p164",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
+        K.poly("p165",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p166",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.6768});
+        K.poly("p167",463.8383333,310.9216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:1.2,alpha:0.4248});
+        K.poly("p168",463.8383333,313.0216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:2,lw:2.5,alpha:0.94});
+        K.poly("p169",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p169",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p170",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p170",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p171",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p171",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p172",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p172",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p173",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p173",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p174",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p174",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p175",463.8383333,311.7216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p175",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p176",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p176",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p177",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p177",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p178",463.8383333,311.7216667,"ROCK",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p178",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p179",463.8383333,311.7216667,"STONE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p179",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p180",463.8383333,311.7216667,"SHADE",{sx:0.6908764,sy:0.6534,ang:0,mode:0,lw:1,alpha:0.648});
+        K.poly("p180",463.8383333,311.7216667,"DEEP",{sx:0.6908764,sy:0.6534,ang:0,mode:1,lw:1,alpha:0.82});
+        K.poly("p181",0,0,"DEEP",{sx:1,sy:1,ang:0,mode:2,lw:7,alpha:1});
+        K.poly("p182",0,0,"ROCK",{sx:1,sy:1,ang:0,mode:2,lw:2,alpha:1});
       }
       K.xform(dx + 0,0,1);
       K.sprite("mask25",315,57,"rgb_ffffff");
@@ -1882,8 +1665,8 @@ const cockpit = (function cockpit(K,R,E,V) {
       r4=((Math.min(1.0,Math.max(((E.speedFrac * 0.35) + (Math.min(1.0,Math.max((E.demand + E.regen),0.0)) * 0.65)),0.0)) * 0.38) + 0.62);
       r5=((((((r4 * ((Math.sin(r0*4.2 + 0.0) * 0.15) + 0.73)) * (1 - r2)) + r2) * 0.55) + 0.65) * 12.88408);
       K.glow(406.99,58.2266667,(r5 * 0.68),"HOT",0.86);
-      K.poly("p203",406.99,58.2266667,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p204",406.99,58.2266667,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p183",406.99,58.2266667,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p184",406.99,58.2266667,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
       K.circle(406.99,58.2266667,(r5 * 0.041),"white6",1);
       r0=E.face;
       r1=(NTM.smooth(((r0 + -2.36) * 12.5)) * (1 - NTM.smooth(((r0 + -2.46) * 3.3333333))));
@@ -1893,7 +1676,7 @@ const cockpit = (function cockpit(K,R,E,V) {
       r5=((((r3 * 0.65) - (r1 * 0.3)) + (r2 * 0.12)) * 0.0174533);
       if (r4 > 0.01) {
         K.xform(dx + (r3 * -0.1411667),(((r3 * -3.7) + (r1 * 0.65)) * 0.4033333),1);
-        K.poly("p205",413,185,"DARK",{sx:1,sy:r4,ang:0,mode:0,lw:1,alpha:1});
+        K.poly("p185",413,185,"DARK",{sx:1,sy:r4,ang:0,mode:0,lw:1,alpha:1});
         K.line(406,186,418,187,"PEACH",1.6,r4);
         K.glow(410,188,12,"HOT",(r4 * 0.55));
       }
@@ -1930,17 +1713,17 @@ const cockpit = (function cockpit(K,R,E,V) {
               r3=((NTM.eo4((r1 * 0.92)) * 0.72) + (r1 * 0.28));
               r4=((r1 * 74.0) + 34.0);
               r5=((r3 * 648.3241165) + (r4 * 0.33));
-              K.poly("p206",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:27.88,alpha:(r2 * 0.15)});
-              K.poly("p206",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
-              K.poly("p206",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
-              K.poly("p206",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
-              K.poly("p207",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p208",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.2585508)});
-              K.poly("p209",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.476863)});
-              K.poly("p210",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4955726)});
-              K.poly("p211",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.2962411)});
-              K.poly("p212",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p213",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p186",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:27.88,alpha:(r2 * 0.15)});
+              K.poly("p186",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
+              K.poly("p186",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
+              K.poly("p186",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
+              K.poly("p187",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p188",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.2585508)});
+              K.poly("p189",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.476863)});
+              K.poly("p190",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4955726)});
+              K.poly("p191",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.2962411)});
+              K.poly("p192",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p193",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
             }
           }
           r1=((r0 + -2.48) * 1.0204082);
@@ -1950,17 +1733,17 @@ const cockpit = (function cockpit(K,R,E,V) {
               r3=((NTM.eo4(r1) * 0.64) + (r1 * 0.36));
               r4=((r1 * 58.0) + 26.0);
               r5=((r3 * 637.6958523) + (r4 * 0.33));
-              K.poly("p214",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:21.32,alpha:(r2 * 0.15)});
-              K.poly("p214",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
-              K.poly("p214",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
-              K.poly("p214",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
-              K.poly("p215",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p216",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3693765)});
-              K.poly("p217",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5123359)});
-              K.poly("p218",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4273566)});
-              K.poly("p219",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p220",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p221",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p194",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:21.32,alpha:(r2 * 0.15)});
+              K.poly("p194",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
+              K.poly("p194",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
+              K.poly("p194",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
+              K.poly("p195",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p196",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3693765)});
+              K.poly("p197",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5123359)});
+              K.poly("p198",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4273566)});
+              K.poly("p199",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p200",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p201",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
             }
           }
           r1=((r0 + -2.62) * 0.9803922);
@@ -1970,17 +1753,17 @@ const cockpit = (function cockpit(K,R,E,V) {
               r3=((NTM.eo4(r1) * 0.55) + (r1 * 0.45));
               r4=((r1 * 44.0) + 20.0);
               r5=((r3 * 627.0675881) + (r4 * 0.33));
-              K.poly("p222",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:16.4,alpha:(r2 * 0.15)});
-              K.poly("p222",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
-              K.poly("p222",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
-              K.poly("p222",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
-              K.poly("p223",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p224",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4519959)});
-              K.poly("p225",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5078692)});
-              K.poly("p226",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3356587)});
-              K.poly("p227",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p228",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p229",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p202",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:16.4,alpha:(r2 * 0.15)});
+              K.poly("p202",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
+              K.poly("p202",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
+              K.poly("p202",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
+              K.poly("p203",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p204",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4519959)});
+              K.poly("p205",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5078692)});
+              K.poly("p206",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3356587)});
+              K.poly("p207",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p208",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p209",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
             }
           }
           r1=((r0 + -2.78) * 0.9708738);
@@ -1990,17 +1773,17 @@ const cockpit = (function cockpit(K,R,E,V) {
               r3=((NTM.eo4(r1) * 0.46) + (r1 * 0.54));
               r4=((r1 * 31.0) + 15.0);
               r5=((r3 * 616.4393239) + (r4 * 0.33));
-              K.poly("p230",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:12.299999999999999,alpha:(r2 * 0.15)});
-              K.poly("p230",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
-              K.poly("p230",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
-              K.poly("p230",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
-              K.poly("p231",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3334536)});
-              K.poly("p232",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5117095)});
-              K.poly("p233",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4567338)});
-              K.poly("p234",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p235",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p236",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
-              K.poly("p237",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p210",410,188,"ICE",{sx:(((r5 - (r4 * 0.57)) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 - (r4 * 0.57)) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:12.299999999999999,alpha:(r2 * 0.15)});
+              K.poly("p210",410,188,"PURPLE",{sx:(((r5 + -5) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + -5) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.2,alpha:(r2 * 0.42)});
+              K.poly("p210",410,188,"LIME",{sx:(((r5 + 4) * 0.015625) * (1.04 - (r3 * 0.04))),sy:(((r5 + 4) * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:1.55,alpha:(r2 * 0.32)});
+              K.poly("p210",410,188,"white5",{sx:((r5 * 0.015625) * (1.04 - (r3 * 0.04))),sy:((r5 * 0.015625) * ((r3 * 0.06) + 0.94)),ang:0,mode:1,lw:2.65,alpha:(r2 * 0.78)});
+              K.poly("p211",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.3334536)});
+              K.poly("p212",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.5117095)});
+              K.poly("p213",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.4567338)});
+              K.poly("p214",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p215",410,188,"white5",{sx:((r5 - (r4 * 0.32)) * 0.015625),sy:((r5 - (r4 * 0.32)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p216",410,188,"white5",{sx:((r5 - (r4 * 0.44)) * 0.015625),sy:((r5 - (r4 * 0.44)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
+              K.poly("p217",410,188,"white5",{sx:((r5 - (r4 * 0.2)) * 0.015625),sy:((r5 - (r4 * 0.2)) * 0.015625),ang:0,mode:2,lw:1.9,alpha:(r2 * 0.22)});
             }
           }
           K.glow(409,186,24,"MINT",(1 - Math.min(1.0,Math.max(((r0 + -2.36) * 2.6315789),0.0))));
@@ -2014,61 +1797,61 @@ const cockpit = (function cockpit(K,R,E,V) {
         dx=layout.art[V]; K.xform(dx,0,1);
         K.clipRect(300,44,331,374);
         r4=((Math.min(1.0,Math.max(((E.speedFrac * 0.35) + (Math.min(1.0,Math.max((E.demand + r3),0.0)) * 0.65)),0.0)) * 0.38) + 0.62);
-        K.poly("p238",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-        K.poly("p238",0,0,"RED",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-        K.poly("p239",0,0,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
-        K.poly("p240",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
-        K.poly("p240",0,0,"RED",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
-        K.poly("p241",0,0,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
+        K.poly("p218",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
+        K.poly("p218",0,0,"RED",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
+        K.poly("p219",0,0,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
+        K.poly("p220",0,0,"BG",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.77});
+        K.poly("p220",0,0,"RED",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.62});
+        K.poly("p221",0,0,"RED",{sx:1,sy:1,ang:0,mode:2,lw:1.3,alpha:0.48});
         r5=(((Math.sin(r0*3.8 + 0.0) * 3.8) + (Math.sin(r0*29 + 0) * 0.65)) * r4);
         K.xform(dx + (r5 * 0.8678192),(r5 * -0.4968801),1);
-        K.poly("p242",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:0,lw:1,alpha:0.65});
-        K.poly("p243",348.4696667,85.0867183,"DEEP",{sx:1,sy:1,ang:-0.52,mode:0,lw:2,alpha:0.97});
-        K.poly("p243",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:1,lw:2,alpha:0.97});
-        K.poly("p244",348.4696667,85.0867183,"REGEN",{sx:1,sy:1,ang:-0.52,mode:0,lw:1,alpha:1});
-        K.poly("p245",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
-        K.poly("p246",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
-        K.poly("p247",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
+        K.poly("p222",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:0,lw:1,alpha:0.65});
+        K.poly("p223",348.4696667,85.0867183,"DEEP",{sx:1,sy:1,ang:-0.52,mode:0,lw:2,alpha:0.97});
+        K.poly("p223",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:1,lw:2,alpha:0.97});
+        K.poly("p224",348.4696667,85.0867183,"REGEN",{sx:1,sy:1,ang:-0.52,mode:0,lw:1,alpha:1});
+        K.poly("p225",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
+        K.poly("p226",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
+        K.poly("p227",348.4696667,85.0867183,"risk6",{sx:1,sy:1,ang:-0.52,mode:2,lw:1.5,alpha:1});
         K.xform(dx + 0,0,1);
         r5=(((Math.sin(r0*3.8 + 2.1) * 3.8) + (Math.sin(r0*29 + 1) * 0.65)) * r4);
         K.xform(dx + (r5 * 0.9047517),(r5 * 0.4259395),1);
-        K.poly("p242",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:0,lw:1,alpha:0.65});
-        K.poly("p243",594.8252222,79.9756072,"DEEP",{sx:1,sy:1,ang:0.44,mode:0,lw:2,alpha:0.97});
-        K.poly("p243",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:1,lw:2,alpha:0.97});
-        K.poly("p244",594.8252222,79.9756072,"REGEN",{sx:1,sy:1,ang:0.44,mode:0,lw:1,alpha:1});
-        K.poly("p245",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
-        K.poly("p246",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
-        K.poly("p247",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
+        K.poly("p222",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:0,lw:1,alpha:0.65});
+        K.poly("p223",594.8252222,79.9756072,"DEEP",{sx:1,sy:1,ang:0.44,mode:0,lw:2,alpha:0.97});
+        K.poly("p223",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:1,lw:2,alpha:0.97});
+        K.poly("p224",594.8252222,79.9756072,"REGEN",{sx:1,sy:1,ang:0.44,mode:0,lw:1,alpha:1});
+        K.poly("p225",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
+        K.poly("p226",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
+        K.poly("p227",594.8252222,79.9756072,"risk6",{sx:1,sy:1,ang:0.44,mode:2,lw:1.5,alpha:1});
         K.xform(dx + 0,0,1);
         r5=(((Math.sin(r0*3.8 + 4.2) * 3.8) + (Math.sin(r0*29 + 2) * 0.65)) * r4);
         K.xform(dx + (r5 * 0.96639),(r5 * -0.2570806),1);
-        K.poly("p242",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:0,lw:1,alpha:0.65});
-        K.poly("p243",334.1585556,294.6422738,"DEEP",{sx:1,sy:1,ang:-0.26,mode:0,lw:2,alpha:0.97});
-        K.poly("p243",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:1,lw:2,alpha:0.97});
-        K.poly("p244",334.1585556,294.6422738,"REGEN",{sx:1,sy:1,ang:-0.26,mode:0,lw:1,alpha:1});
-        K.poly("p245",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
-        K.poly("p246",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
-        K.poly("p247",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
+        K.poly("p222",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:0,lw:1,alpha:0.65});
+        K.poly("p223",334.1585556,294.6422738,"DEEP",{sx:1,sy:1,ang:-0.26,mode:0,lw:2,alpha:0.97});
+        K.poly("p223",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:1,lw:2,alpha:0.97});
+        K.poly("p224",334.1585556,294.6422738,"REGEN",{sx:1,sy:1,ang:-0.26,mode:0,lw:1,alpha:1});
+        K.poly("p225",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
+        K.poly("p226",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
+        K.poly("p227",334.1585556,294.6422738,"risk6",{sx:1,sy:1,ang:-0.26,mode:2,lw:1.5,alpha:1});
         K.xform(dx + 0,0,1);
         r5=(((Math.sin(r0*3.8 + 6.3) * 3.8) + (Math.sin(r0*29 + 3) * 0.65)) * r4);
         K.xform(dx + (r5 * 0.9610554),(r5 * 0.2763556),1);
-        K.poly("p242",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:0,lw:1,alpha:0.65});
-        K.poly("p243",605.0474444,149.4867183,"DEEP",{sx:1,sy:1,ang:0.28,mode:0,lw:2,alpha:0.97});
-        K.poly("p243",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:1,lw:2,alpha:0.97});
-        K.poly("p244",605.0474444,149.4867183,"REGEN",{sx:1,sy:1,ang:0.28,mode:0,lw:1,alpha:1});
-        K.poly("p245",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
-        K.poly("p246",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
-        K.poly("p247",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
+        K.poly("p222",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:0,lw:1,alpha:0.65});
+        K.poly("p223",605.0474444,149.4867183,"DEEP",{sx:1,sy:1,ang:0.28,mode:0,lw:2,alpha:0.97});
+        K.poly("p223",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:1,lw:2,alpha:0.97});
+        K.poly("p224",605.0474444,149.4867183,"REGEN",{sx:1,sy:1,ang:0.28,mode:0,lw:1,alpha:1});
+        K.poly("p225",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
+        K.poly("p226",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
+        K.poly("p227",605.0474444,149.4867183,"risk6",{sx:1,sy:1,ang:0.28,mode:2,lw:1.5,alpha:1});
         K.xform(dx + 0,0,1);
         r5=(((Math.sin(r0*3.8 + 8.4) * 3.8) + (Math.sin(r0*29 + 4) * 0.65)) * r4);
         K.xform(dx + (r5 * 0.9089657),(r5 * -0.4168708),1);
-        K.poly("p242",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:0,lw:1,alpha:0.65});
-        K.poly("p243",593.803,350.8644961,"DEEP",{sx:1,sy:1,ang:-0.43,mode:0,lw:2,alpha:0.97});
-        K.poly("p243",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:1,lw:2,alpha:0.97});
-        K.poly("p244",593.803,350.8644961,"REGEN",{sx:1,sy:1,ang:-0.43,mode:0,lw:1,alpha:1});
-        K.poly("p245",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
-        K.poly("p246",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
-        K.poly("p247",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
+        K.poly("p222",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:0,lw:1,alpha:0.65});
+        K.poly("p223",593.803,350.8644961,"DEEP",{sx:1,sy:1,ang:-0.43,mode:0,lw:2,alpha:0.97});
+        K.poly("p223",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:1,lw:2,alpha:0.97});
+        K.poly("p224",593.803,350.8644961,"REGEN",{sx:1,sy:1,ang:-0.43,mode:0,lw:1,alpha:1});
+        K.poly("p225",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
+        K.poly("p226",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
+        K.poly("p227",593.803,350.8644961,"risk6",{sx:1,sy:1,ang:-0.43,mode:2,lw:1.5,alpha:1});
         K.xform(dx + 0,0,1);
         r5=(r4 * ((Math.sin(r0*29 + 0.0) * 0.29) + 0.68));
         K.path([{op:"M",x:310.6474444,y:((((((Math.sin(r0*25 + 0) * 3.6) + 7) * -1) + 96.0) * 1.0222222) + 50.3311627)},{op:"L",x:323.9363333,y:((((Math.sin(r0*25 + 1) * 3.6) + 105.6) * 1.0222222) + 50.3311627)},{op:"L",x:337.2252222,y:((((((Math.sin(r0*25 + 2) * 3.6) + 7) * -1) + 101.2) * 1.0222222) + 50.3311627)},{op:"L",x:350.5141111,y:((((Math.sin(r0*25 + 3) * 3.6) + 110.8) * 1.0222222) + 50.3311627)},{op:"L",x:363.803,y:((((((Math.sin(r0*25 + 4) * 3.6) + 7) * -1) + 106.4) * 1.0222222) + 50.3311627)},{op:"L",x:377.0918889,y:((((Math.sin(r0*25 + 5) * 3.6) + 116.0) * 1.0222222) + 50.3311627)},{op:"L",x:390.3807778,y:((((((Math.sin(r0*25 + 6) * 3.6) + 7) * -1) + 111.6) * 1.0222222) + 50.3311627)}],"REGEN",{lw:5.4177778,alpha:(r5 * 0.31),fill:false});
@@ -2137,8 +1920,8 @@ const cockpit = (function cockpit(K,R,E,V) {
         r4=((Math.min(1.0,Math.max(((E.speedFrac * 0.35) + (Math.min(1.0,Math.max((E.demand + E.regen),0.0)) * 0.65)),0.0)) * 0.38) + 0.62);
         r5=((((((r4 * ((Math.sin(r0*6.2 + 0.0) * 0.15) + 0.73)) * (1 - r2)) + r2) * 0.55) + 0.65) * 19.61894);
         K.glow(355.9166667,269.4133333,(r5 * 0.68),"EMBER",0.86);
-        K.poly("p248",355.9166667,269.4133333,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
-        K.poly("p249",355.9166667,269.4133333,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
+        K.poly("p228",355.9166667,269.4133333,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
+        K.poly("p229",355.9166667,269.4133333,"PEACH",{sx:(r5 * 0.015625),sy:(r5 * 0.015625),ang:0,mode:0,lw:1,alpha:1});
         K.circle(355.9166667,269.4133333,(r5 * 0.041),"white6",1);
         K.xform(dx + 0,0,1);
         K.linearGrad(295,396,343,22,"GLASS","BG",{dir:'v',alpha:0.94});
@@ -2173,162 +1956,29 @@ const cockpit = (function cockpit(K,R,E,V) {
     r1=E.run;
     r2=NTM.smooth(E.burst);
     r3=NTM.smooth(E.returnMix);
-    if (Math.abs(E.base - 1) < .01) {
-      // instrument_1
-      dx=layout.drive[V]; K.xform(dx,0,1);
-      r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.2652) + (E.demand * 0.19)),0.0));
-      K.line(24,70,285.523836,70,"ICE",1.5,0.83);
-      for (let i0=0; i0<25; ++i0) {
-        if (Math.abs(mod(i0,6) - 0) < .01) {
-          K.line(((i0 * 10.8968265) + 24),70,((i0 * 10.8968265) + 24),57,"ICE",1.5,0.83);
-        }
-        if (Math.abs(mod(i0,6) - 0) >= .01) {
-          K.line(((i0 * 10.8968265) + 24),70,((i0 * 10.8968265) + 24),64,"ICE",1.5,0.83);
-        }
-      }
-      K.poly("p250",((r4 * 249.523836) + 30),70,"ROSE",{sx:6,sy:6,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p250",43,88,"ROSE",{sx:4,sy:4,ang:0,mode:0,lw:1,alpha:1});
-      K.clipRect(72,79,95,19);
-      K.sprite("plates",72,79,"ICE");
-      K.unclipRect();
-      K.text("F1",176,88,"// EVA-00","ROSE",0);
-      r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
-      K.arc(187.1130113,207.812,152.8849778,138,222,"ICE",1.55,0.88);
-      K.arc(187.1130113,207.812,141.4186044,138,222,"ICE",1.55,0.48);
-      for (let i0=0; i0<25; ++i0) {
-        if (Math.abs(mod(i0,6) - 0) < .01) {
-          K.poly("p251",187.1130113,207.812,"ICE",{sx:1,sy:1,ang:((i0 * 0.0610865) + 2.4085544),mode:2,lw:1.55,alpha:0.72});
-        }
-        if (Math.abs(mod(i0,6) - 0) >= .01) {
-          K.poly("p252",187.1130113,207.812,"ICE",{sx:1,sy:1,ang:((i0 * 0.0610865) + 2.4085544),mode:2,lw:1.55,alpha:0.72});
-        }
-      }
-      r5=(((E.demand - Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))) * 0.7330383) + 3.1415927);
-      K.poly("p250",((Math.sin(r5*1.0 + 1.5707963) * 152.8849778) + 187.1130113),((Math.sin(r5*1.0 + 0.0) * 152.8849778) + 207.812),"ROSE",{sx:6.726939,sy:6.726939,ang:0,mode:0,lw:1,alpha:1});
-      if (Math.abs(E.paint - 0) < .01) {
-        K.glow(149,192,85,"ICE",0.19);
-        K.glow(219,192,78,"ICE",0.23);
-      }
-      K.xform(dx + 0,0,0.08);
-      if (R.SPEED >= 9.5) {
-        K.text("F6",183,192,"88","ICE",1);
-      }
-      K.xform(dx + 0,0,1);
-      if (R.SPEED < 99.5) {
-        K.fmt("F6",183,192,0,R.SPEED,"white1",1);
-      }
-      if (R.SPEED >= 99.5) {
-        K.fmt("F7",183,192,0,R.SPEED,"white1",1);
-      }
-      r2=0;
-      if (R.POWER_W < -9999.49) {
-        r2=-15;
-      }
-      if (R.POWER_W > 99999.49) {
-        r2=-15;
-      }
-      K.xform(dx + r2,0,1);
-      K.text("F2",171,269,"km/h","white1",2);
-      if (R.POWER_W >= -30) {
-        K.poly("p9",183,269,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-        K.fmt("F2",195,269,0,R.POWER_W,"ICE",0);
-      }
-      if (R.POWER_W < -30) {
-        K.arc(183,269,7,-60,246,"REGEN",2.2,1);
-        K.line(180,262,177,266,"REGEN",2,1);
-        K.fmt("F2",195,269,0,R.POWER_W,"REGEN",0);
-      }
-      r5=1;
-      if (Math.abs(R.POWER_W) > 9.49) {
-        r5=(r5 + 1);
-      }
-      if (Math.abs(R.POWER_W) > 99.49) {
-        r5=(r5 + 1);
-      }
-      if (Math.abs(R.POWER_W) > 999.49) {
-        r5=(r5 + 1);
-      }
-      if (Math.abs(R.POWER_W) > 9999.49) {
-        r5=(r5 + 1);
-      }
-      if (Math.abs(R.POWER_W) > 99999.49) {
-        r5=(r5 + 1);
-      }
-      if (R.POWER_W < -0.49) {
-        r5=(r5 + 0.69);
-      }
-      K.xform(dx + ((r5 * 14) + r2),0,1);
-      if (R.POWER_W >= -30) {
-        K.text("F2",196,269,"W","ICE",0);
-      }
-      if (R.POWER_W < -30) {
-        K.text("F2",196,269,"W","REGEN",0);
-      }
-      K.xform(dx + 0,0,1);
-      r5=r4;
-      K.clipRect(30.9591113,311.784,252.56196,62.084);
-      r2=(((E.demand * 0.12) + 0.3) * 0.9700625);
-      K.poly("p253",((((mod((r0 * 0.16),1) * 1.32) + -0.16) * 252.56196) + 30.9591113),342.826,"ROSE",{sx:1,sy:r2,ang:0,mode:2,lw:3,alpha:0.36});
-      K.poly("p253",((((mod((r0 * 0.16),1) * 1.32) + -0.16) * 252.56196) + 30.9591113),342.826,"ROSE",{sx:1,sy:r2,ang:0,mode:2,lw:1.3,alpha:0.92});
-      K.circle(((((mod((r0 * 0.16),1) * 1.32) + -0.16) * 252.56196) + 53.9422497),342.826,2.9,"white1",1);
-      K.unclipRect();
-      K.text("F0",48,394,"SYNC","ICE",0);
-      K.fmt("F0",88,394,3,(r5 * 100),"ICE",0);
-      K.text("F0",139,394,"// SILENT STANDBY","ICE",0);
-      dx=layout.power[V]; K.xform(dx,0,1);
-      if (Math.abs(E.paint - 0) < .01) {
-        K.glow(760,331,93,"ICE",0.19);
-      }
-      K.text("F1",830,288,"補助電源 // ASSIST","ICE",2);
-      K.fmt("F5",830,331,2,Math.min(100,Math.max(R.BAT_PCT,0)),"white1",2);
-      if ((R.BAT_VOLT_V??0) > 0) {
-        if (R.RANGE_KM >= 0) {
-          K.fmt("F2",744,374,9,R.RANGE_KM,"ICE",2);
-        }
-        K.fmt("F2",814,374,1,(R.BAT_VOLT_V??0),"ROSE",2);
-        K.text("F2",830,374,"V","ROSE",2);
-      }
-      if ((R.BAT_VOLT_V??0) <= 0) {
-        if (R.RANGE_KM >= 0) {
-          K.fmt("F2",830,374,9,R.RANGE_KM,"ICE",2);
-        }
-      }
-      r0=Math.min(1.0,Math.max((R.BAT_PCT * 0.01),0.0));
-      K.poly("p254",640.1311687,392.7176,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.1});
-      if (r0 > 0) {
-        r5=(r0 * 184.89902);
-        K.linearGrad(642.5311687,395.1176,(Math.floor(((r5 * 0.84) + 643.0311687)) + -642.5311687),5.2548,"A_START","A_MID",{dir:'h',alpha:1});
-        K.linearGrad(Math.floor(((r5 * 0.84) + 643.0311687)),395.1176,((r5 + 642.5311687) - Math.floor(((r5 * 0.84) + 643.0311687))),5.2548,"A_MID","ROSE",{dir:'h',alpha:1});
-      }
-      for (let i0=0; i0<8; ++i0) {
-        K.line((((i0 + 1) * 21.0776689) + 640.1311687),394.2176,(((i0 + 1) * 21.0776689) + 640.1311687),397.543904,"ROSE",1.5,0.74);
-      }
-      K.poly("p254",640.1311687,392.7176,"ICE",{sx:1,sy:1,ang:0,mode:1,lw:1.5,alpha:0.76});
-      dx=layout.normal[V]; K.xform(dx,0,1);
-    }
     if (Math.abs(E.base - 2) < .01) {
       const drawSection = (function drawSection() {
         // instrument_2
         dx=layout.drive[V]; K.xform(dx,0,1);
         r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.4212) + (E.demand * 0.19)),0.0));
-        K.poly("p255",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.1});
+        K.poly("p230",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.1});
         if (r4 > 0) {
           r5=(r4 * 256.723836);
           K.linearGrad(26.5698113,56.4,(Math.floor(((r5 * 0.84) + 27.0698113)) + -26.5698113),11.2,"ECO_START","ECO_MID",{dir:'h',alpha:1});
           K.linearGrad(Math.floor(((r5 * 0.84) + 27.0698113)),56.4,((r5 + 26.5698113) - Math.floor(((r5 * 0.84) + 27.0698113))),11.2,"ECO_MID","white2",{dir:'h',alpha:1});
         }
-        K.poly("p255",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.5,alpha:0.76});
-        K.poly("p256",24.1698113,85.12,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
-        K.poly("p256",24.1698113,90.88,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
+        K.poly("p230",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.5,alpha:0.76});
+        K.poly("p231",24.1698113,85.12,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
+        K.poly("p231",24.1698113,90.88,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
         K.clipRect(72,79,95,19);
-        K.sprite("plates",72,60,"MINT");
+        K.sprite("plates",72,79,"MINT");
         K.unclipRect();
         K.text("F1",176,88,"// LCL-00","PALE",0);
         r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
         K.text("F0",53.3638013,124.3467449,"OUT","MINT",1);
         K.text("F0",53.3638013,291.2772551,"RGN","REGEN",1);
         K.rect(42.7317575,134.3467449,21.2640876,146.9305102,"MINT",0.1);
-        K.poly("p257",42.7317575,134.3467449,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.82});
+        K.poly("p232",42.7317575,134.3467449,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.82});
         r5=(E.demand * 71.8652551);
         if (r5 > 0) {
           K.linearGrad(44.9717575,(207.812 - r5),16.7840876,r5,"MINT","BG",{dir:'v',alpha:0.92});
@@ -2700,7 +2350,7 @@ const cockpit = (function cockpit(K,R,E,V) {
       }
       K.diag(80,16,9,"ACCENT",(r0 * 24),{x0:24,x1:63});
       K.clipRect(72,79,95,19);
-      K.sprite("plates",72,41,"ACCENT");
+      K.sprite("plates",72,60,"ACCENT");
       K.unclipRect();
       K.text("F1",176,88,"// EVA-02","ACCENT_2",0);
       r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -2993,17 +2643,17 @@ const cockpit = (function cockpit(K,R,E,V) {
       dx=layout.drive[V]; K.xform(dx,0,1);
       r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.7332) + (E.demand * 0.19)),0.0));
       for (let i0=0; i0<9; ++i0) {
-        K.poly("p258",((i0 * 14.529102) + 24),54,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
+        K.poly("p233",((i0 * 14.529102) + 24),54,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
       }
       for (let i0=9; i0<15; ++i0) {
-        K.poly("p258",((i0 * 14.529102) + 24),54,"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
+        K.poly("p233",((i0 * 14.529102) + 24),54,"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
       }
       for (let i0=15; i0<18; ++i0) {
-        K.poly("p258",((i0 * 14.529102) + 24),54,"risk4",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
+        K.poly("p233",((i0 * 14.529102) + 24),54,"risk4",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
       }
       K.diag(80,16,9,"BLUE",(r0 * 24),{x0:24,x1:63});
       K.clipRect(72,79,95,19);
-      K.sprite("plates",72,22,"BLUE");
+      K.sprite("plates",72,41,"BLUE");
       K.unclipRect();
       K.text("F1",176,88,"// SHINJI","AMBER",0);
       r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -3015,18 +2665,18 @@ const cockpit = (function cockpit(K,R,E,V) {
         }
         if (R.POWER_W >= 0) {
           if ((i0 * 0.0769231) < 0.64) {
-            K.poly("p259",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"BLUE",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p234",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"BLUE",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
           if ((i0 * 0.0769231) >= 0.64) {
-            K.poly("p259",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"AMBER",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p234",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"AMBER",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
         }
         if (R.POWER_W < 0) {
-          K.poly("p259",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"REGEN",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (13 - i0)),0.0)) * 0.72) + 0.26)});
+          K.poly("p234",33.6748313,(296.3243556 - ((i0 + 1) * 12.6446222)),"REGEN",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (13 - i0)),0.0)) * 0.72) + 0.26)});
         }
       }
-      K.poly("p260",61.2393893,((296.3243556 - ((r1 + ((1 - (r1 * 2)) * r3)) * 164.3800889)) + -6.3223111),"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-      K.poly("p260",61.2393893,((296.3243556 - ((r1 + ((1 - (r1 * 2)) * r3)) * 164.3800889)) + -6.3223111),"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:r3});
+      K.poly("p235",61.2393893,((296.3243556 - ((r1 + ((1 - (r1 * 2)) * r3)) * 164.3800889)) + -6.3223111),"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+      K.poly("p235",61.2393893,((296.3243556 - ((r1 + ((1 - (r1 * 2)) * r3)) * 164.3800889)) + -6.3223111),"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:r3});
       r5=124;
       if (R.SPEED >= 99.5) {
         r5=102.5704158;
@@ -3273,13 +2923,13 @@ const cockpit = (function cockpit(K,R,E,V) {
       r0=100;
       r1=Math.floor(divide(((Math.min(100,Math.max(R.BAT_PCT,0)) * 12) + 50),r0));
       for (let i0=0; i0<3; ++i0) {
-        K.poly("p261",((i0 * 14.7057517) + 640.1311687),391.13,"risk4",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
+        K.poly("p236",((i0 * 14.7057517) + 640.1311687),391.13,"risk4",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<6; ++i0) {
-        K.poly("p261",(((i0 + 3) * 14.7057517) + 640.1311687),391.13,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 3)),0.0)) * 0.76) + 0.2)});
+        K.poly("p236",(((i0 + 3) * 14.7057517) + 640.1311687),391.13,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 3)),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<3; ++i0) {
-        K.poly("p261",(((i0 + 9) * 14.7057517) + 640.1311687),391.13,"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 9)),0.0)) * 0.76) + 0.2)});
+        K.poly("p236",(((i0 + 9) * 14.7057517) + 640.1311687),391.13,"AMBER",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 9)),0.0)) * 0.76) + 0.2)});
       }
       dx=layout.normal[V]; K.xform(dx,0,1);
     }
@@ -3288,18 +2938,18 @@ const cockpit = (function cockpit(K,R,E,V) {
       dx=layout.drive[V]; K.xform(dx,0,1);
       r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.78) + (E.demand * 0.19)),0.0));
       for (let i0=0; i0<10; ++i0) {
-        K.poly("p262",((i0 * 14.529102) + 24),54,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
+        K.poly("p237",((i0 * 14.529102) + 24),54,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
       }
       for (let i0=10; i0<14; ++i0) {
-        K.poly("p262",((i0 * 14.529102) + 24),54,"risk5",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
+        K.poly("p237",((i0 * 14.529102) + 24),54,"risk5",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) - i0),0.0)) * 0.78) + 0.18)});
       }
-      K.poly("p263",227.407428,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -14),0.0)) * 0.78) + 0.18)});
-      K.poly("p264",241.93653,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -15),0.0)) * 0.78) + 0.18)});
-      K.poly("p265",256.465632,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -16),0.0)) * 0.78) + 0.18)});
-      K.poly("p266",270.994734,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -17),0.0)) * 0.78) + 0.18)});
+      K.poly("p238",227.407428,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -14),0.0)) * 0.78) + 0.18)});
+      K.poly("p239",241.93653,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -15),0.0)) * 0.78) + 0.18)});
+      K.poly("p240",256.465632,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -16),0.0)) * 0.78) + 0.18)});
+      K.poly("p241",270.994734,54,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -17),0.0)) * 0.78) + 0.18)});
       K.diag(80,16,9,"PURPLE",(r0 * 24),{x0:24,x1:63});
       K.clipRect(72,79,95,19);
-      K.sprite("plates",72,3,"PURPLE");
+      K.sprite("plates",72,22,"PURPLE");
       K.unclipRect();
       K.text("F1",176,88,"// EVA-01","LIME",0);
       r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -3307,17 +2957,17 @@ const cockpit = (function cockpit(K,R,E,V) {
       for (let i0=0; i0<17; ++i0) {
         if (R.POWER_W >= 0) {
           if ((i0 * 0.0625) < 0.64) {
-            K.poly("p267",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p242",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
           if ((i0 * 0.0625) >= 0.64) {
-            K.poly("p267",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p242",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
         }
         if (R.POWER_W < 0) {
-          K.poly("p267",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (16 - i0)),0.0)) * 0.72) + 0.26)});
+          K.poly("p242",((((Math.abs(((i0 * 0.125) + -1)) * 0.41) + 0.12) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (16 - i0)),0.0)) * 0.72) + 0.26)});
         }
       }
-      K.poly("p268",0,0,"LIME",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.84});
+      K.poly("p243",0,0,"LIME",{sx:1,sy:1,ang:0,mode:2,lw:1.6,alpha:0.84});
       if (Math.abs(E.paint - 0) < .01) {
         K.glow(149,192,85,"PURPLE",0.19);
         K.glow(219,192,78,"PURPLE",0.23);
@@ -3341,11 +2991,11 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.xform(dx + 0,0,1);
         K.fmt("F7",183,192,0,R.SPEED,"white5",1);
       }
-      K.poly("p269",209.1839623,269,"BG",{sx:1.8591557,sy:0.3453125,ang:0,mode:0,lw:1,alpha:0.037});
-      K.poly("p269",209.1839623,269,"BG",{sx:1.3560901,sy:0.251875,ang:0,mode:0,lw:1,alpha:0.06});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.9842589,sy:0.1828125,ang:0,mode:0,lw:1,alpha:0.073});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.6124278,sy:0.11375,ang:0,mode:0,lw:1,alpha:0.088});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.2843415,sy:0.0528125,ang:0,mode:0,lw:1,alpha:0.056});
+      K.poly("p244",209.1839623,269,"BG",{sx:1.8591557,sy:0.3453125,ang:0,mode:0,lw:1,alpha:0.037});
+      K.poly("p244",209.1839623,269,"BG",{sx:1.3560901,sy:0.251875,ang:0,mode:0,lw:1,alpha:0.06});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.9842589,sy:0.1828125,ang:0,mode:0,lw:1,alpha:0.073});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.6124278,sy:0.11375,ang:0,mode:0,lw:1,alpha:0.088});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.2843415,sy:0.0528125,ang:0,mode:0,lw:1,alpha:0.056});
       r2=0;
       if (R.POWER_W < -9999.49) {
         r2=-15;
@@ -3412,11 +3062,11 @@ const cockpit = (function cockpit(K,R,E,V) {
       K.fmt("F0",104,394,3,(r5 * 100),"LIME",0);
       K.text("F0",155,394,"// AWAKENING","LIME",0);
       dx=layout.power[V]; K.xform(dx,0,1);
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.8960735,sy:1.2885469,ang:0,mode:0,lw:1,alpha:0.037});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.3830183,sy:0.9398813,ang:0,mode:0,lw:1,alpha:0.06});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.0038036,sy:0.6821719,ang:0,mode:0,lw:1,alpha:0.073});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:0.6245889,sy:0.4244625,ang:0,mode:0,lw:1,alpha:0.088});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:0.2899877,sy:0.1970719,ang:0,mode:0,lw:1,alpha:0.056});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.8960735,sy:1.2885469,ang:0,mode:0,lw:1,alpha:0.037});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.3830183,sy:0.9398813,ang:0,mode:0,lw:1,alpha:0.06});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.0038036,sy:0.6821719,ang:0,mode:0,lw:1,alpha:0.073});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:0.6245889,sy:0.4244625,ang:0,mode:0,lw:1,alpha:0.088});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:0.2899877,sy:0.1970719,ang:0,mode:0,lw:1,alpha:0.056});
       if (Math.abs(E.paint - 0) < .01) {
         K.glow(760,331,93,"PURPLE",0.19);
       }
@@ -3437,13 +3087,13 @@ const cockpit = (function cockpit(K,R,E,V) {
       r0=100;
       r1=Math.floor(divide(((Math.min(100,Math.max(R.BAT_PCT,0)) * 14) + 50),r0));
       for (let i0=0; i0<3; ++i0) {
-        K.poly("p270",((i0 * 13.54993) + 646.9061337),397.745,"risk5",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
+        K.poly("p245",((i0 * 13.54993) + 646.9061337),397.745,"risk5",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<6; ++i0) {
-        K.poly("p270",(((i0 + 3) * 13.54993) + 646.9061337),397.745,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 3)),0.0)) * 0.76) + 0.2)});
+        K.poly("p245",(((i0 + 3) * 13.54993) + 646.9061337),397.745,"PURPLE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 3)),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<5; ++i0) {
-        K.poly("p270",(((i0 + 9) * 13.54993) + 646.9061337),397.745,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 9)),0.0)) * 0.76) + 0.2)});
+        K.poly("p245",(((i0 + 9) * 13.54993) + 646.9061337),397.745,"LIME",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 9)),0.0)) * 0.76) + 0.2)});
       }
       dx=layout.normal[V]; K.xform(dx,0,1);
     }
@@ -3451,27 +3101,27 @@ const cockpit = (function cockpit(K,R,E,V) {
       // instrument_6
       dx=layout.drive[V]; K.xform(dx,0,1);
       r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.78) + (E.demand * 0.19)),0.0));
-      K.poly("p271",24.0,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r4 * 18),0.0)) * 0.78) + 0.18)});
-      K.poly("p272",38.529102,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -1),0.0)) * 0.78) + 0.18)});
-      K.poly("p273",53.058204,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -2),0.0)) * 0.78) + 0.18)});
-      K.poly("p274",67.587306,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -3),0.0)) * 0.78) + 0.18)});
-      K.poly("p271",82.116408,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -4),0.0)) * 0.78) + 0.18)});
-      K.poly("p272",96.64551,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -5),0.0)) * 0.78) + 0.18)});
-      K.poly("p273",111.174612,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -6),0.0)) * 0.78) + 0.18)});
-      K.poly("p274",125.703714,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -7),0.0)) * 0.78) + 0.18)});
-      K.poly("p271",140.232816,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -8),0.0)) * 0.78) + 0.18)});
-      K.poly("p272",154.761918,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -9),0.0)) * 0.78) + 0.18)});
-      K.poly("p273",169.29102,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -10),0.0)) * 0.78) + 0.18)});
-      K.poly("p274",183.820122,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -11),0.0)) * 0.78) + 0.18)});
-      K.poly("p271",198.349224,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -12),0.0)) * 0.78) + 0.18)});
-      K.poly("p272",212.878326,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -13),0.0)) * 0.78) + 0.18)});
-      K.poly("p273",227.407428,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -14),0.0)) * 0.78) + 0.18)});
-      K.poly("p274",241.93653,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -15),0.0)) * 0.78) + 0.18)});
-      K.poly("p271",256.465632,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -16),0.0)) * 0.78) + 0.18)});
-      K.poly("p272",270.994734,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -17),0.0)) * 0.78) + 0.18)});
+      K.poly("p246",24.0,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r4 * 18),0.0)) * 0.78) + 0.18)});
+      K.poly("p247",38.529102,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -1),0.0)) * 0.78) + 0.18)});
+      K.poly("p248",53.058204,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -2),0.0)) * 0.78) + 0.18)});
+      K.poly("p249",67.587306,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -3),0.0)) * 0.78) + 0.18)});
+      K.poly("p246",82.116408,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -4),0.0)) * 0.78) + 0.18)});
+      K.poly("p247",96.64551,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -5),0.0)) * 0.78) + 0.18)});
+      K.poly("p248",111.174612,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -6),0.0)) * 0.78) + 0.18)});
+      K.poly("p249",125.703714,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -7),0.0)) * 0.78) + 0.18)});
+      K.poly("p246",140.232816,54,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -8),0.0)) * 0.78) + 0.18)});
+      K.poly("p247",154.761918,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -9),0.0)) * 0.78) + 0.18)});
+      K.poly("p248",169.29102,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -10),0.0)) * 0.78) + 0.18)});
+      K.poly("p249",183.820122,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -11),0.0)) * 0.78) + 0.18)});
+      K.poly("p246",198.349224,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -12),0.0)) * 0.78) + 0.18)});
+      K.poly("p247",212.878326,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -13),0.0)) * 0.78) + 0.18)});
+      K.poly("p248",227.407428,54,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -14),0.0)) * 0.78) + 0.18)});
+      K.poly("p249",241.93653,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -15),0.0)) * 0.78) + 0.18)});
+      K.poly("p246",256.465632,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -16),0.0)) * 0.78) + 0.18)});
+      K.poly("p247",270.994734,54,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((r4 * 18) + -17),0.0)) * 0.78) + 0.18)});
       K.diag(80,16,9,"RED",(r0 * 24),{x0:24,x1:63});
       K.clipRect(72,79,95,19);
-      K.sprite("plates",72,-16,"RED");
+      K.sprite("plates",72,3,"RED");
       K.unclipRect();
       K.text("F1",176,88,"// CODE:777","REGEN",0);
       r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -3480,14 +3130,14 @@ const cockpit = (function cockpit(K,R,E,V) {
         r2=((mod((i0 * 7),3) * 0.13) + 0.6);
         if (R.POWER_W >= 0) {
           if ((i0 * 0.0625) < 0.64) {
-            K.poly("p275",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"RED",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p250",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"RED",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
           if ((i0 * 0.0625) >= 0.64) {
-            K.poly("p275",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"risk6",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
+            K.poly("p250",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"risk6",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - i0),0.0)) * 0.72) + 0.26)});
           }
         }
         if (R.POWER_W < 0) {
-          K.poly("p275",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"REGEN",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (16 - i0)),0.0)) * 0.72) + 0.26)});
+          K.poly("p250",((((mod((i0 * 5),4) * 0.09) + 0.04) * 39.37794) + 33.6748313),(296.3243556 - ((i0 + 1) * 10.4132183)),"REGEN",{sx:r2,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r5 - (16 - i0)),0.0)) * 0.72) + 0.26)});
         }
       }
       if (Math.abs(E.paint - 0) < .01) {
@@ -3513,11 +3163,11 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.xform(dx + 0,0,1);
         K.fmt("F7",183,192,0,R.SPEED,"white6",1);
       }
-      K.poly("p269",209.1839623,269,"BG",{sx:1.8591557,sy:0.3453125,ang:0,mode:0,lw:1,alpha:0.037});
-      K.poly("p269",209.1839623,269,"BG",{sx:1.3560901,sy:0.251875,ang:0,mode:0,lw:1,alpha:0.06});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.9842589,sy:0.1828125,ang:0,mode:0,lw:1,alpha:0.073});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.6124278,sy:0.11375,ang:0,mode:0,lw:1,alpha:0.088});
-      K.poly("p269",209.1839623,269,"BG",{sx:0.2843415,sy:0.0528125,ang:0,mode:0,lw:1,alpha:0.056});
+      K.poly("p244",209.1839623,269,"BG",{sx:1.8591557,sy:0.3453125,ang:0,mode:0,lw:1,alpha:0.037});
+      K.poly("p244",209.1839623,269,"BG",{sx:1.3560901,sy:0.251875,ang:0,mode:0,lw:1,alpha:0.06});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.9842589,sy:0.1828125,ang:0,mode:0,lw:1,alpha:0.073});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.6124278,sy:0.11375,ang:0,mode:0,lw:1,alpha:0.088});
+      K.poly("p244",209.1839623,269,"BG",{sx:0.2843415,sy:0.0528125,ang:0,mode:0,lw:1,alpha:0.056});
       r2=0;
       if (R.POWER_W < -9999.49) {
         r2=-15;
@@ -3671,11 +3321,11 @@ const cockpit = (function cockpit(K,R,E,V) {
         K.text("F0",157,394,"LIMITER OFF // BEAST OVERDRIVE","REGEN",1);
       }
       dx=layout.power[V]; K.xform(dx,0,1);
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.8960735,sy:1.2885469,ang:0,mode:0,lw:1,alpha:0.037});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.3830183,sy:0.9398813,ang:0,mode:0,lw:1,alpha:0.06});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:1.0038036,sy:0.6821719,ang:0,mode:0,lw:1,alpha:0.073});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:0.6245889,sy:0.4244625,ang:0,mode:0,lw:1,alpha:0.088});
-      K.poly("p269",732.0471887,342.62,"BG",{sx:0.2899877,sy:0.1970719,ang:0,mode:0,lw:1,alpha:0.056});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.8960735,sy:1.2885469,ang:0,mode:0,lw:1,alpha:0.037});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.3830183,sy:0.9398813,ang:0,mode:0,lw:1,alpha:0.06});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:1.0038036,sy:0.6821719,ang:0,mode:0,lw:1,alpha:0.073});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:0.6245889,sy:0.4244625,ang:0,mode:0,lw:1,alpha:0.088});
+      K.poly("p244",732.0471887,342.62,"BG",{sx:0.2899877,sy:0.1970719,ang:0,mode:0,lw:1,alpha:0.056});
       if (Math.abs(E.paint - 0) < .01) {
         K.glow(760,331,93,"RED",0.19);
       }
@@ -3696,13 +3346,13 @@ const cockpit = (function cockpit(K,R,E,V) {
       r0=100;
       r1=Math.floor(divide(((Math.min(100,Math.max(R.BAT_PCT,0)) * 10) + 50),r0));
       for (let i0=0; i0<5; ++i0) {
-        K.poly("p276",((i0 * 18.0972865) + 640.1311687),391.13,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
+        K.poly("p251",((i0 * 18.0972865) + 640.1311687),391.13,"RED",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - i0),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<3; ++i0) {
-        K.poly("p276",(((i0 + 5) * 18.0972865) + 640.1311687),391.13,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 5)),0.0)) * 0.76) + 0.2)});
+        K.poly("p251",(((i0 + 5) * 18.0972865) + 640.1311687),391.13,"risk6",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 5)),0.0)) * 0.76) + 0.2)});
       }
       for (let i0=0; i0<2; ++i0) {
-        K.poly("p276",(((i0 + 8) * 18.0972865) + 640.1311687),391.13,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 8)),0.0)) * 0.76) + 0.2)});
+        K.poly("p251",(((i0 + 8) * 18.0972865) + 640.1311687),391.13,"REGEN",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:((Math.min(1.0,Math.max((r1 - (i0 + 8)),0.0)) * 0.76) + 0.2)});
       }
       dx=layout.normal[V]; K.xform(dx,0,1);
     }
@@ -3729,24 +3379,24 @@ const cockpit = (function cockpit(K,R,E,V) {
           dx=layout.drive[V]; K.xform(dx,0,1);
           r0=E.secs;
           r4=Math.min(1.0,Math.max((((E.speedFrac * 0.18) + 0.4212) + (E.demand * 0.19)),0.0));
-          K.poly("p255",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.1});
+          K.poly("p230",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:0.1});
           if (r4 > 0) {
             r5=(r4 * 256.723836);
             K.linearGrad(26.5698113,56.4,(Math.floor(((r5 * 0.84) + 27.0698113)) + -26.5698113),11.2,"ECO_START","ECO_MID",{dir:'h',alpha:1});
             K.linearGrad(Math.floor(((r5 * 0.84) + 27.0698113)),56.4,((r5 + 26.5698113) - Math.floor(((r5 * 0.84) + 27.0698113))),11.2,"ECO_MID","white2",{dir:'h',alpha:1});
           }
-          K.poly("p255",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.5,alpha:0.76});
-          K.poly("p256",24.1698113,85.12,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
-          K.poly("p256",24.1698113,90.88,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
+          K.poly("p230",24.1698113,54,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.5,alpha:0.76});
+          K.poly("p231",24.1698113,85.12,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
+          K.poly("p231",24.1698113,90.88,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:1.9,alpha:1});
           K.clipRect(72,79,95,19);
-          K.sprite("plates",72,60,"MINT");
+          K.sprite("plates",72,79,"MINT");
           K.unclipRect();
           K.text("F1",176,88,"// LCL-00","PALE",0);
           r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
           K.text("F0",53.3638013,124.3467449,"OUT","MINT",1);
           K.text("F0",53.3638013,291.2772551,"RGN","REGEN",1);
           K.rect(42.7317575,134.3467449,21.2640876,146.9305102,"MINT",0.1);
-          K.poly("p257",42.7317575,134.3467449,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.82});
+          K.poly("p232",42.7317575,134.3467449,"MINT",{sx:1,sy:1,ang:0,mode:1,lw:1.6,alpha:0.82});
           r5=(E.demand * 71.8652551);
           if (r5 > 0) {
             K.linearGrad(44.9717575,(207.812 - r5),16.7840876,r5,"MINT","BG",{dir:'v',alpha:0.92});
@@ -4008,7 +3658,7 @@ const cockpit = (function cockpit(K,R,E,V) {
         }
         K.diag(80,16,9,"ACCENT",(r0 * 24),{x0:24,x1:63});
         K.clipRect(72,79,95,19);
-        K.sprite("plates",72,41,"ACCENT");
+        K.sprite("plates",72,60,"ACCENT");
         K.unclipRect();
         K.text("F1",176,88,"// EVA-02","ACCENT_2",0);
         r1=Math.min(1.0,Math.max((E.demand + Math.min(1.0,Math.max((R.POWER_W * -0.0008333),0.0))),0.0));
@@ -4256,22 +3906,22 @@ const cockpit = (function cockpit(K,R,E,V) {
         dx=layout.art[V]; K.xform(dx,0,1);
         K.clipRect(265,40,385,376);
         K.xform(dx + 0,0,r2);
-        K.poly("p71",456,228,"NITRO_FX",{sx:(((mod((r0 * 1.5),1.0) * 128) + 98) * 0.015625),sy:(((mod((r0 * 1.5),1.0) * 128) + 98) * 0.015625),ang:0,mode:1,lw:3,alpha:(1 - mod((r0 * 1.5),1.0))});
-        K.poly("p71",456,228,"NITRO_FX",{sx:(((mod(((r0 * 1.5) + 0.5),1.0) * 128) + 98) * 0.015625),sy:(((mod(((r0 * 1.5) + 0.5),1.0) * 128) + 98) * 0.015625),ang:0,mode:1,lw:3,alpha:(1 - mod(((r0 * 1.5) + 0.5),1.0))});
+        K.poly("p56",456,228,"NITRO_FX",{sx:(((mod((r0 * 1.5),1.0) * 128) + 98) * 0.015625),sy:(((mod((r0 * 1.5),1.0) * 128) + 98) * 0.015625),ang:0,mode:1,lw:3,alpha:(1 - mod((r0 * 1.5),1.0))});
+        K.poly("p56",456,228,"NITRO_FX",{sx:(((mod(((r0 * 1.5) + 0.5),1.0) * 128) + 98) * 0.015625),sy:(((mod(((r0 * 1.5) + 0.5),1.0) * 128) + 98) * 0.015625),ang:0,mode:1,lw:3,alpha:(1 - mod(((r0 * 1.5) + 0.5),1.0))});
         K.glow(295,250,80,"RED",((((Math.sin(r0*25.1327412 + 0.0) * 0.5) + 0.5) * 0.5) + 0.32));
         K.line(295,(393 - (mod((r1 * 3),1.0) * 274)),292,(375 - (mod((r1 * 3),1.0) * 274)),"NITRO_FX",2,0.89);
         K.line(286,(393 - (mod(((r1 * 3) + 0.25),1.0) * 274)),283,(375 - (mod(((r1 * 3) + 0.25),1.0) * 274)),"NITRO_FX",3,0.89);
         K.line(277,(393 - (mod(((r1 * 3) + 0.5),1.0) * 274)),274,(375 - (mod(((r1 * 3) + 0.5),1.0) * 274)),"NITRO_FX",4,0.89);
         K.line(268,(393 - (mod(((r1 * 3) + 0.75),1.0) * 274)),265,(375 - (mod(((r1 * 3) + 0.75),1.0) * 274)),"NITRO_FX",5,0.89);
-        K.poly("p277",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
-        K.poly("p278",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
+        K.poly("p252",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
+        K.poly("p253",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
         K.glow(617,250,80,"RED",((((Math.sin(r0*25.1327412 + 0.0) * 0.5) + 0.5) * 0.5) + 0.32));
         K.line(617,(393 - (mod((r1 * 3),1.0) * 274)),620,(375 - (mod((r1 * 3),1.0) * 274)),"NITRO_FX",2,0.89);
         K.line(626,(393 - (mod(((r1 * 3) + 0.25),1.0) * 274)),629,(375 - (mod(((r1 * 3) + 0.25),1.0) * 274)),"NITRO_FX",3,0.89);
         K.line(635,(393 - (mod(((r1 * 3) + 0.5),1.0) * 274)),638,(375 - (mod(((r1 * 3) + 0.5),1.0) * 274)),"NITRO_FX",4,0.89);
         K.line(644,(393 - (mod(((r1 * 3) + 0.75),1.0) * 274)),647,(375 - (mod(((r1 * 3) + 0.75),1.0) * 274)),"NITRO_FX",5,0.89);
-        K.poly("p279",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
-        K.poly("p280",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
+        K.poly("p254",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
+        K.poly("p255",0,0,"NITRO_FX",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:1});
         K.xform(dx + 0,0,1);
         K.unclipRect();
         dx=layout.power[V]; K.xform(dx,0,1);
@@ -4318,12 +3968,6 @@ const cockpit = (function cockpit(K,R,E,V) {
       dx=layout.normal[V]; K.xform(dx,0,1);
     }
     K.rect(0,418,854,56,"DEEP",0.95);
-    if (Math.abs(E.stage - 1) < .01) {
-      K.rect(0,416,854,5,"ICE",0.3);
-      K.rect(0,417,854,2,"ICE",1);
-      K.text("F1",108,447,"TRIP","ICE",0);
-      K.text("F1",828,447,"REI // ASSIST","ROSE",2);
-    }
     if (Math.abs(E.stage - 2) < .01) {
       K.rect(0,416,854,5,"MINT",0.3);
       K.rect(0,417,854,2,"MINT",1);
@@ -4464,9 +4108,6 @@ const cockpit = (function cockpit(K,R,E,V) {
     if (Math.abs(E.gearLabel - 0) < .01) {
       K.text("F2",24,26,"P","AMBER",0);
     }
-    if (Math.abs(E.gearLabel - 1) < .01) {
-      K.text("F2",24,26,"A","INK",0);
-    }
     if (Math.abs(E.gearLabel - 2) < .01) {
       K.text("F2",24,26,"E","INK",0);
     }
@@ -4538,17 +4179,13 @@ const cockpit = (function cockpit(K,R,E,V) {
           r3=(1 - ((((1 - r2) * 4) * (1 - r2)) * (1 - r2)));
         }
         r4=(((1 - ((r1 * r1) * r1)) - r3) * 0.68);
-        r2=0;
-        if (Math.abs(E.target - 1) < .01) {
-          r2=((NTM.eo4((r0 * 2.7777778)) * 246) * (1 - NTM.eo4(((r0 + -0.44) * 1.7857143))));
-        }
         r3=0;
         if (Math.abs(E.target - 6) < .01) {
           r3=Math.floor(((Math.min(1.0,Math.max((1 - (Math.abs((r0 + -0.23)) * 20.0)),0.0)) * 10) + 0.5));
         }
         if (r3 < 0.5) {
           if (r4 > 0.002) {
-            K.rect(0,r2,854,Math.min(480,Math.max((480 - (r2 * 2)),0)),"BG",r4);
+            K.rect(0,0,854,480,"BG",r4);
           }
         }
         if (Math.abs(r3 - 1) < .01) {
@@ -4582,75 +4219,6 @@ const cockpit = (function cockpit(K,R,E,V) {
           K.rect(0,0,854,480,"FLASH_10",((r4 * 0.42) + 0.58));
         }
         r1=E.secs;
-        if (Math.abs(E.target - 1) < .01) {
-          // shift_A
-          r2=((NTM.eo4((r0 * 2.7777778)) * 246) * (1 - NTM.eo4(((r0 + -0.44) * 1.7857143))));
-          if (r2 > 0.1) {
-            K.linearGrad(0,0,854,r2,"DOOR_TOP","DOOR_BASE",{dir:'v',alpha:1});
-            K.xform(dx + mod((r1 * 60),22),(r2 + -12),1);
-            K.poly("p281",-34,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",230,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",494,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",758,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.xform(dx + 0,0,1);
-            K.line(0,r2,854,r2,"white1",2.6,1);
-            K.linearGrad(0,(480 - r2),854,r2,"DOOR_TOP","DOOR_BASE",{dir:'v',alpha:1});
-            K.xform(dx + mod((r1 * -60),22),(480 - r2),1);
-            K.poly("p281",-34,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",230,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",494,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.poly("p281",758,0,"ICE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-            K.xform(dx + 0,0,1);
-            K.line(0,(480 - r2),854,(480 - r2),"white1",2.6,1);
-          }
-          r3=Math.min(1.0,Math.max((1 - (Math.abs((r0 + -0.41)) * 9.0909091)),0.0));
-          if (r3 > 0) {
-            K.line(0,240,854,240,"white1",(r3 * 8),r3);
-          }
-          r1=(Math.min(1.0,Math.max(((r0 + -0.02) * 6.25),0.0)) * Math.min(1.0,Math.max(((0.78 - r0) * 5.0),0.0)));
-          if (r1 > 0.01) {
-            r2=Math.min(1.0,Math.max(((r0 + -0.02) * 1.3157895),0.0));
-            r3=((r1 * 0.68) * (1 - NTM.smooth(r2)));
-            r4=((r2 * 74.88) * (2 - r2));
-            for (let i0=0; i0<3; ++i0) {
-              K.circle(427,240,(100 - (i0 * 26)),"BLACK",(r1 * 0.265));
-            }
-            K.xform(dx + 0,0,r1);
-            K.text("F1",427,178,"REI // UNIT-00 ONLINE","ICE",1);
-            K.clipRect(380,293,95,19);
-            K.sprite("plates",380,293,"white1");
-            K.unclipRect();
-            if (r3 > 0.01) {
-              K.xform(dx + (r4 * -1),0,r3);
-              if (Math.abs(E.source - 2) < .01) {
-                K.poly("p282",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p283",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
-              if (Math.abs(E.source - 3) < .01) {
-                K.poly("p282",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p283",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
-              if (Math.abs(E.source - 4) < .01) {
-                K.poly("p282",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p283",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
-              if (Math.abs(E.source - 5) < .01) {
-                K.poly("p282",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p283",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
-              if (Math.abs(E.source - 6) < .01) {
-                K.poly("p282",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p283",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
-              K.xform(dx + r4,0,r3);
-              K.poly("p282",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p283",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-            }
-            K.xform(dx + 0,0,r1);
-            K.text("F7",427,240,"A","white1",1);
-            K.xform(dx + 0,0,1);
-          }
-        }
         if (Math.abs(E.target - 2) < .01) {
           const drawSection = (function drawSection() {
             // shift_E
@@ -4842,27 +4410,24 @@ const cockpit = (function cockpit(K,R,E,V) {
               K.xform(dx + 0,0,r1);
               K.text("F1",427,178,"UNIT-00 // LCL ECO","MINT",1);
               K.clipRect(380,293,95,19);
-              K.sprite("plates",380,274,"white2");
+              K.sprite("plates",380,293,"white2");
               K.unclipRect();
               if (r3 > 0.01) {
                 K.xform(dx + (r4 * -1),0,r3);
-                if (Math.abs(E.source - 1) < .01) {
-                  K.poly("p284",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                }
                 if (Math.abs(E.source - 3) < .01) {
-                  K.poly("p284",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                  K.poly("p256",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
                 }
                 if (Math.abs(E.source - 4) < .01) {
-                  K.poly("p284",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                  K.poly("p256",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
                 }
                 if (Math.abs(E.source - 5) < .01) {
-                  K.poly("p284",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                  K.poly("p256",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
                 }
                 if (Math.abs(E.source - 6) < .01) {
-                  K.poly("p284",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                  K.poly("p256",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
                 }
                 K.xform(dx + r4,0,r3);
-                K.poly("p284",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p256",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               K.xform(dx + 0,0,r1);
               K.text("F7",427,240,"E","white2",1);
@@ -4883,8 +4448,8 @@ const cockpit = (function cockpit(K,R,E,V) {
               if (r5 > 0.01) {
                 if (r5 < 0.96) {
                   r5=Math.sin(r5*3.1415927 + 0.0);
-                  K.poly("p285",r3,r4,"ACCENT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:(r5 * 0.34)});
-                  K.poly("p285",r3,r4,"white3",{sx:1,sy:1,ang:0,mode:1,lw:2.2,alpha:r5});
+                  K.poly("p257",r3,r4,"ACCENT",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:(r5 * 0.34)});
+                  K.poly("p257",r3,r4,"white3",{sx:1,sy:1,ang:0,mode:1,lw:2.2,alpha:r5});
                 }
               }
             }
@@ -4900,33 +4465,29 @@ const cockpit = (function cockpit(K,R,E,V) {
             K.xform(dx + 0,0,r1);
             K.text("F1",427,178,"SYNCHRO MATRIX // EVA-02","ACCENT",1);
             K.clipRect(380,293,95,19);
-            K.sprite("plates",380,255,"white3");
+            K.sprite("plates",380,274,"white3");
             K.unclipRect();
             if (r3 > 0.01) {
               K.xform(dx + (r4 * -1),0,r3);
-              if (Math.abs(E.source - 1) < .01) {
-                K.poly("p286",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p287",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
               if (Math.abs(E.source - 2) < .01) {
-                K.poly("p286",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p287",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p258",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p259",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 4) < .01) {
-                K.poly("p286",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p287",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p258",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p259",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 5) < .01) {
-                K.poly("p286",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p287",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p258",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p259",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 6) < .01) {
-                K.poly("p286",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p287",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p258",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p259",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               K.xform(dx + r4,0,r3);
-              K.poly("p286",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p287",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p258",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p259",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
             }
             K.xform(dx + 0,0,r1);
             K.text("F7",427,240,"D","white3",1);
@@ -4954,36 +4515,36 @@ const cockpit = (function cockpit(K,R,E,V) {
           r3=(r2 * ((Math.sin(r1*28 + 0.0) * 0.24) + 0.76));
           K.rect(0,56,854,32,"COMBAT",(r2 * 0.92));
           K.xform(dx + mod((r1 * 90),18),56,r3);
-          K.poly("p288",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
           K.xform(dx + 0,0,1);
           K.xform(dx + mod((r1 * -90),18),81,r3);
-          K.poly("p288",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
           K.xform(dx + 0,0,1);
           K.xform(dx + 0,0,r3);
           K.text("F1",427,72,"EVA-01 // 加速 // PILOT IKARI","BLUE",1);
           K.xform(dx + 0,0,1);
           K.rect(0,380,854,32,"COMBAT",(r2 * 0.92));
           K.xform(dx + mod((r1 * -90),18),380,r3);
-          K.poly("p288",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
           K.xform(dx + 0,0,1);
           K.xform(dx + mod((r1 * 90),18),405,r3);
-          K.poly("p288",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
-          K.poly("p288",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",-25,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",191,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",407,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",623,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
+          K.poly("p260",839,0,"BLUE",{sx:1,sy:1,ang:0,mode:0,lw:1,alpha:1});
           K.xform(dx + 0,0,1);
           K.xform(dx + 0,0,r3);
           K.text("F1",427,396,"EVA-01 // 加速 // PILOT IKARI","BLUE",1);
@@ -4999,33 +4560,29 @@ const cockpit = (function cockpit(K,R,E,V) {
             K.xform(dx + 0,0,r1);
             K.text("F1",427,178,"SHINJI // COMBAT SYNC","BLUE",1);
             K.clipRect(380,293,95,19);
-            K.sprite("plates",380,236,"white4");
+            K.sprite("plates",380,255,"white4");
             K.unclipRect();
             if (r3 > 0.01) {
               K.xform(dx + (r4 * -1),0,r3);
-              if (Math.abs(E.source - 1) < .01) {
-                K.poly("p289",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p290",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
               if (Math.abs(E.source - 2) < .01) {
-                K.poly("p289",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p290",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p261",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p262",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 3) < .01) {
-                K.poly("p289",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p290",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p261",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p262",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 5) < .01) {
-                K.poly("p289",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p290",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p261",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p262",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 6) < .01) {
-                K.poly("p289",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p290",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p261",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p262",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               K.xform(dx + r4,0,r3);
-              K.poly("p289",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p290",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p261",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p262",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
             }
             K.xform(dx + 0,0,r1);
             K.text("F7",427,240,"S","white4",1);
@@ -5038,20 +4595,20 @@ const cockpit = (function cockpit(K,R,E,V) {
           r3=(((1 - r2) * 1.15) + 0.3926991);
           r4=Math.min(1.0,Math.max(((1 - r0) * 3.5714286),0.0));
           r5=(r2 * 4.7451843);
-          K.poly("p117",427,240,"PURPLE",{sx:r5,sy:r5,ang:r3,mode:1,lw:8,alpha:(r4 * 0.3)});
-          K.poly("p117",427,240,"white5",{sx:r5,sy:r5,ang:r3,mode:1,lw:4,alpha:r4});
+          K.poly("p102",427,240,"PURPLE",{sx:r5,sy:r5,ang:r3,mode:1,lw:8,alpha:(r4 * 0.3)});
+          K.poly("p102",427,240,"white5",{sx:r5,sy:r5,ang:r3,mode:1,lw:4,alpha:r4});
           r5=(r2 * 4.0808585);
-          K.poly("p117",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.12),mode:1,lw:8,alpha:(r4 * 0.252)});
-          K.poly("p117",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.12),mode:1,lw:2.2,alpha:(r4 * 0.84)});
+          K.poly("p102",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.12),mode:1,lw:8,alpha:(r4 * 0.252)});
+          K.poly("p102",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.12),mode:1,lw:2.2,alpha:(r4 * 0.84)});
           r5=(r2 * 3.4165327);
-          K.poly("p117",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.24),mode:1,lw:8,alpha:(r4 * 0.204)});
-          K.poly("p117",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.24),mode:1,lw:2.2,alpha:(r4 * 0.68)});
+          K.poly("p102",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.24),mode:1,lw:8,alpha:(r4 * 0.204)});
+          K.poly("p102",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.24),mode:1,lw:2.2,alpha:(r4 * 0.68)});
           r5=(r2 * 2.7522069);
-          K.poly("p117",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.36),mode:1,lw:8,alpha:(r4 * 0.156)});
-          K.poly("p117",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.36),mode:1,lw:2.2,alpha:(r4 * 0.52)});
+          K.poly("p102",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.36),mode:1,lw:8,alpha:(r4 * 0.156)});
+          K.poly("p102",427,240,"LIME",{sx:r5,sy:r5,ang:(r3 + 0.36),mode:1,lw:2.2,alpha:(r4 * 0.52)});
           r5=(r2 * 2.0878811);
-          K.poly("p117",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.48),mode:1,lw:8,alpha:(r4 * 0.108)});
-          K.poly("p117",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.48),mode:1,lw:2.2,alpha:(r4 * 0.36)});
+          K.poly("p102",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.48),mode:1,lw:8,alpha:(r4 * 0.108)});
+          K.poly("p102",427,240,"PURPLE",{sx:r5,sy:r5,ang:(r3 + 0.48),mode:1,lw:2.2,alpha:(r4 * 0.36)});
           r1=(Math.min(1.0,Math.max(((r0 + -0.02) * 6.25),0.0)) * Math.min(1.0,Math.max(((0.82 - r0) * 5.0),0.0)));
           if (r1 > 0.01) {
             r2=Math.min(1.0,Math.max(((r0 + -0.02) * 1.25),0.0));
@@ -5063,39 +4620,34 @@ const cockpit = (function cockpit(K,R,E,V) {
             K.xform(dx + 0,0,r1);
             K.text("F1",427,178,"EVA-01 // AWAKENING","PURPLE",1);
             K.clipRect(380,293,95,19);
-            K.sprite("plates",380,217,"white5");
+            K.sprite("plates",380,236,"white5");
             K.unclipRect();
             if (r3 > 0.01) {
               K.xform(dx + (r4 * -1),0,r3);
-              if (Math.abs(E.source - 1) < .01) {
-                K.poly("p291",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p292",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p293",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
               if (Math.abs(E.source - 2) < .01) {
-                K.poly("p291",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p292",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p293",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p264",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p265",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 3) < .01) {
-                K.poly("p291",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p292",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p293",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p264",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p265",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 4) < .01) {
-                K.poly("p291",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p292",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p293",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p264",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p265",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 6) < .01) {
-                K.poly("p291",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p292",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p293",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p264",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p265",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               K.xform(dx + r4,0,r3);
-              K.poly("p291",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p292",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p293",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p263",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p264",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p265",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
             }
             K.xform(dx + 0,0,r1);
             K.text("F7",427,240,"X1","white5",1);
@@ -5117,12 +4669,12 @@ const cockpit = (function cockpit(K,R,E,V) {
                 r4=((r3 * Math.sin(((i0 * 0.5235988) + 0.0617994)*1.0 + 1.5707963)) + 427);
                 r5=((r3 * Math.sin(((i0 * 0.5235988) + 0.0617994)*1.0 + 0.0)) + 240);
                 r3=(((i0 * 0.5235988) + -0.2) + ((r2 * (1 - (mod(i0,2) * 2))) * ((mod(i0,4) * 0.1) + 0.28)));
-                K.poly("p294",r4,r5,"BG",{sx:1,sy:1,ang:r3,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.76) * Math.min(1.0,Math.max(((r0 + -0.23) * 20.0),0.0)))});
+                K.poly("p266",r4,r5,"BG",{sx:1,sy:1,ang:r3,mode:0,lw:1,alpha:((Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.76) * Math.min(1.0,Math.max(((r0 + -0.23) * 20.0),0.0)))});
                 if (Math.abs(mod(i0,2) - 0) < .01) {
-                  K.poly("p294",r4,r5,"REGEN",{sx:1,sy:1,ang:r3,mode:1,lw:2.2,alpha:(Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.9)});
+                  K.poly("p266",r4,r5,"REGEN",{sx:1,sy:1,ang:r3,mode:1,lw:2.2,alpha:(Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.9)});
                 }
                 if (Math.abs(mod(i0,2) - 1) < .01) {
-                  K.poly("p294",r4,r5,"RED",{sx:1,sy:1,ang:r3,mode:1,lw:2.2,alpha:(Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.9)});
+                  K.poly("p266",r4,r5,"RED",{sx:1,sy:1,ang:r3,mode:1,lw:2.2,alpha:(Math.min(1.0,Math.max(((0.86 - r0) * 2.4390244),0.0)) * 0.9)});
                 }
               }
             }
@@ -5167,33 +4719,29 @@ const cockpit = (function cockpit(K,R,E,V) {
             K.xform(dx + 0,0,r1);
             K.text("F1",427,178,"BACK DOOR // CODE: 777","RED",1);
             K.clipRect(380,293,95,19);
-            K.sprite("plates",380,198,"white6");
+            K.sprite("plates",380,217,"white6");
             K.unclipRect();
             if (r3 > 0.01) {
               K.xform(dx + (r4 * -1),0,r3);
-              if (Math.abs(E.source - 1) < .01) {
-                K.poly("p291",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p295",427,240,"ICE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              }
               if (Math.abs(E.source - 2) < .01) {
-                K.poly("p291",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p295",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p267",427,240,"MINT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 3) < .01) {
-                K.poly("p291",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p295",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p267",427,240,"ACCENT",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 4) < .01) {
-                K.poly("p291",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p295",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p267",427,240,"BLUE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               if (Math.abs(E.source - 5) < .01) {
-                K.poly("p291",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-                K.poly("p295",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p263",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+                K.poly("p267",427,240,"PURPLE",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
               }
               K.xform(dx + r4,0,r3);
-              K.poly("p291",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
-              K.poly("p295",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p263",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
+              K.poly("p267",427,240,"RED",{sx:1,sy:1,ang:0,mode:2,lw:2.4,alpha:1});
             }
             K.xform(dx + 0,0,r1);
             K.text("F7",427,240,"X2","white6",1);
@@ -5317,9 +4865,6 @@ const pwr = (function pwr(K,R,E,V) {
   if (Math.abs(E.gearLabel - 0) < .01) {
     K.text("F2",105,293,"P","ACCENT",1);
   }
-  if (Math.abs(E.gearLabel - 1) < .01) {
-    K.text("F2",105,293,"A","ACCENT",1);
-  }
   if (Math.abs(E.gearLabel - 2) < .01) {
     K.text("F2",105,293,"E","ACCENT",1);
   }
@@ -5394,16 +4939,16 @@ const pwr = (function pwr(K,R,E,V) {
   K.xform(dx + 0,0,1);
   r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
   if (E.left > 0.001) {
-    K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.right > 0.001) {
-    K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
 });
 const music = (function music(K,R,E,V) {
@@ -5419,9 +4964,6 @@ const music = (function music(K,R,E,V) {
   K.rect(26,244,158,1,"LINE",1);
   if (Math.abs(E.gearLabel - 0) < .01) {
     K.text("F2",105,293,"P","PURPLE",1);
-  }
-  if (Math.abs(E.gearLabel - 1) < .01) {
-    K.text("F2",105,293,"A","PURPLE",1);
   }
   if (Math.abs(E.gearLabel - 2) < .01) {
     K.text("F2",105,293,"E","PURPLE",1);
@@ -5491,16 +5033,16 @@ const music = (function music(K,R,E,V) {
   K.xform(dx + 0,0,1);
   r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
   if (E.left > 0.001) {
-    K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.right > 0.001) {
-    K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
 });
 const trip = (function trip(K,R,E,V) {
@@ -5516,9 +5058,6 @@ const trip = (function trip(K,R,E,V) {
   K.rect(26,244,158,1,"LINE",1);
   if (Math.abs(E.gearLabel - 0) < .01) {
     K.text("F2",105,293,"P","ICE",1);
-  }
-  if (Math.abs(E.gearLabel - 1) < .01) {
-    K.text("F2",105,293,"A","ICE",1);
   }
   if (Math.abs(E.gearLabel - 2) < .01) {
     K.text("F2",105,293,"E","ICE",1);
@@ -5579,16 +5118,16 @@ const trip = (function trip(K,R,E,V) {
   K.xform(dx + 0,0,1);
   r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
   if (E.left > 0.001) {
-    K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.right > 0.001) {
-    K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
 });
 const msg = (function msg(K,R,E,V) {
@@ -5604,9 +5143,6 @@ const msg = (function msg(K,R,E,V) {
   K.rect(26,244,158,1,"LINE",1);
   if (Math.abs(E.gearLabel - 0) < .01) {
     K.text("F2",105,293,"P","AMBER",1);
-  }
-  if (Math.abs(E.gearLabel - 1) < .01) {
-    K.text("F2",105,293,"A","AMBER",1);
   }
   if (Math.abs(E.gearLabel - 2) < .01) {
     K.text("F2",105,293,"E","AMBER",1);
@@ -5747,16 +5283,16 @@ const msg = (function msg(K,R,E,V) {
   K.xform(dx + 0,0,1);
   r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
   if (E.left > 0.001) {
-    K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.right > 0.001) {
-    K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
 });
 const navi = (function navi(K,R,E,V) {
@@ -5773,9 +5309,6 @@ const navi = (function navi(K,R,E,V) {
     K.rect(26,244,158,1,"LINE",1);
     if (Math.abs(E.gearLabel - 0) < .01) {
       K.text("F2",105,293,"P","MINT",1);
-    }
-    if (Math.abs(E.gearLabel - 1) < .01) {
-      K.text("F2",105,293,"A","MINT",1);
     }
     if (Math.abs(E.gearLabel - 2) < .01) {
       K.text("F2",105,293,"E","MINT",1);
@@ -5830,16 +5363,16 @@ const navi = (function navi(K,R,E,V) {
     K.xform(dx + 0,0,1);
     r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
     if (E.left > 0.001) {
-      K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.hazard > 0.001) {
-      K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.right > 0.001) {
-      K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.hazard > 0.001) {
-      K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
   }
   if ((R.NAVI_VIDEO_BG??0) > 0.5) {
@@ -5849,9 +5382,6 @@ const navi = (function navi(K,R,E,V) {
     K.dyn(5,392,450,22,"INK",0,{maxW:426,heavy:true});
     if (Math.abs(E.gearLabel - 0) < .01) {
       K.text("F2",24,26,"P","AMBER",0);
-    }
-    if (Math.abs(E.gearLabel - 1) < .01) {
-      K.text("F2",24,26,"A","INK",0);
     }
     if (Math.abs(E.gearLabel - 2) < .01) {
       K.text("F2",24,26,"E","INK",0);
@@ -5915,16 +5445,16 @@ const navi = (function navi(K,R,E,V) {
     K.xform(dx + 0,0,1);
     r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
     if (E.left > 0.001) {
-      K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.hazard > 0.001) {
-      K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.right > 0.001) {
-      K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
     if (E.hazard > 0.001) {
-      K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+      K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
     }
   }
 });
@@ -6012,9 +5542,6 @@ const set = (function set(K,R,E,V) {
   K.rect(26,244,158,1,"LINE",1);
   if (Math.abs(E.gearLabel - 0) < .01) {
     K.text("F2",105,293,"P","ACCENT",1);
-  }
-  if (Math.abs(E.gearLabel - 1) < .01) {
-    K.text("F2",105,293,"A","ACCENT",1);
   }
   if (Math.abs(E.gearLabel - 2) < .01) {
     K.text("F2",105,293,"E","ACCENT",1);
@@ -6179,16 +5706,16 @@ const set = (function set(K,R,E,V) {
   K.xform(dx + 0,0,1);
   r0=(((1 - NTM.smooth(((E.flash + -0.295) * 6.6666667))) * 0.8) + 0.2);
   if (E.left > 0.001) {
-    K.poly("p296",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"ACCENT_2",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",332,18,"AMBER",{sx:-1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.right > 0.001) {
-    K.poly("p296",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"ACCENT_2",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
   if (E.hazard > 0.001) {
-    K.poly("p296",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
+    K.poly("p268",522,18,"AMBER",{sx:1,sy:1,ang:0,mode:2,lw:4,alpha:r0});
   }
 });
 const popup = (function popup(K,R,E,V) {

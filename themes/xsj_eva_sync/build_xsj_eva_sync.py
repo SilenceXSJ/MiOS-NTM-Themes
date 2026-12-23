@@ -16,6 +16,7 @@ import pages  # noqa: E402
 from bake import bake  # noqa: E402
 from cockpit import cockpit, left_menu  # noqa: E402
 from design import FONTS, LAYOUT, SLOTS, SLUG, TITLE, VERSION, engine, tokens  # noqa: E402
+from original import CODES, PART_CODE  # noqa: E402
 
 from shared.native import Native, sdk  # noqa: E402
 from shared.web import write_page  # noqa: E402
@@ -100,6 +101,50 @@ def compile_ntm(art, spec, scenes):
     return native
 
 
+def storage(native, blob, art):
+    """Account for each sprite once, even when two colour planes share an atlas."""
+    b = native.builder
+    counts = {key: [0, 0] for key in (*CODES, "Nameplates")}
+    owners = {"plates": "Nameplates"}
+
+    for key, parts in art[2].items():
+        for p in parts:
+            if owners.setdefault(p.sprite, PART_CODE[key]) != PART_CODE[key]:
+                raise ValueError(f"Ambiguous atlas owner: {p.sprite}")
+    for key, row in zip(art[3], b.sprites, strict=True):
+        pair = counts[owners[key]]
+        pair[0] += 1
+        pair[1] += row[-1]
+    portraits = sum(n for code, (_, n) in counts.items() if code != "Nameplates")
+    sprites = portraits + counts["Nameplates"][1]
+    groups = {
+        "Portraits": portraits,
+        "Instructions": len(b.ops) * 16,
+        "Glyphs incl. padding": len(b.alpha_pool) - native.font_start,
+        "Polygons incl. padding": native.font_start - sprites,
+        "Nameplates": counts["Nameplates"][1],
+        "Strings": len(b.str_pool),
+        "Palette": len(b.palette) * 4,
+    }
+    groups["Header and tables"] = len(blob) - sum(groups.values())
+    if groups["Header and tables"] <= 0 or set(owners) != set(art[3]):
+        raise ValueError("Storage inventory disagrees with packaged resources")
+    return [
+        f"File usage {100 * len(blob) / sdk.NTM_MAX_FILE_BYTES:.2f}%   Reserve {MIN_FREE} B   Usable {sdk.NTM_MAX_FILE_BYTES - len(blob) - MIN_FREE} B",
+        "Packed section                 bytes    % of file",
+        *(f"{label:25} {n:10}    {n / len(blob):7.2%}" for label, n in groups.items()),
+        f"{'Total':25} {len(blob):10}    100.00%",
+        "",
+        "Portraits by scene           atlases   bytes    % of file",
+        *(
+            f"{code:29} {slots:6} {n:8}    {n / len(blob):7.2%}"
+            for code, (slots, n) in counts.items()
+            if code != "Nameplates"
+        ),
+        "X1 includes the body, head and jaw. All five nameplates share one sprite.",
+    ]
+
+
 def report(native, blob, art):
     b = native.builder
     sprites = sum(row[-1] for row in b.sprites)
@@ -114,6 +159,8 @@ def report(native, blob, art):
                 f"Fonts {len(b.fonts)}/8   Palette {len(b.palette)}/128   Programs {len(b.progs)}/16",
                 f"State {len(SLOTS)}/32   Code {len(b.ops)} words ({16 * len(b.ops)} B)",
                 f"Strings {len(b.str_pool)} B   Palette {len(b.palette) * 4} B   Header and tables {len(blob) - len(b.alpha_pool) - 16 * len(b.ops) - len(b.str_pool) - len(b.palette) * 4} B",
+                "",
+                *storage(native, blob, art),
                 "",
                 "Program            words   bytes  worst-case ops (upper bound)",
                 *[f"{PROGRAMS[i]:17} {n:6} {16 * n:7}  {native.fuel[i]:8}" for i, _, n in b.progs],
@@ -146,7 +193,7 @@ def main():
     native = compile_ntm(art, spec, scenes)
     blob = native.builder.pack()
     budget = report(native, blob, art)
-    print(budget)
+    print(budget, end="")
     if args.measure or args.full_impact:
         return
     sdk.validate_ntm(blob)

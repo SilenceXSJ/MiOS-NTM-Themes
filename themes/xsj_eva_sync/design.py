@@ -12,8 +12,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 六档座舱 · P3"
-VERSION = "0.1.0-preview.3"
+TITLE = "EVA 五档座舱 · P4"
+VERSION = "0.1.0-preview.4"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),
@@ -30,10 +30,12 @@ TIMINGS = {
     "BOOT": 2.8,
 }
 LAYOUT = {"normal": [0, 0, 0], "drive": [0, 548, 307], "art": [0, -63, -302], "power": [0, -619, 0]}
-GEARS = dict(enumerate(CODES, 1))
+# MiOS IDs stay fixed. Normalize input 1 to 2 in the VM before any event.
+GEARS = dict(enumerate(CODES, 2))
+GEAR_LABELS = {0: "P", **GEARS, 7: "C", 8: "ES", 9: "F", 10: "H", 11: "R"}
 COLOR_NAMES = {
-    "primary": ("ICE", "MINT", "ACCENT", "BLUE", "PURPLE", "RED"),
-    "secondary": ("ROSE", "PALE", "ACCENT_2", "AMBER", "LIME", "REGEN"),
+    "primary": ("MINT", "ACCENT", "BLUE", "PURPLE", "RED"),
+    "secondary": ("PALE", "ACCENT_2", "AMBER", "LIME", "REGEN"),
     "danger": tuple(f"risk{i}" for i in GEARS),
     "coreWhite": tuple(f"white{i}" for i in GEARS),
     "bgGlow": tuple(f"back{i}" for i in GEARS),
@@ -41,7 +43,7 @@ COLOR_NAMES = {
 
 
 def colors(g):
-    return tuple(COLOR_NAMES[key][g - 1] for key in COLOR_NAMES)
+    return tuple(COLOR_NAMES[key][g - 2] for key in COLOR_NAMES)
 
 
 BASIC = {
@@ -67,8 +69,7 @@ BASIC = {
     "EMBER": "FF9A24",
     "PEACH": "FFCB7E",
     "BLACK": "000000",
-    "DOOR_TOP": "080C12",
-    "DOOR_BASE": "1E242B",
+    "ICE": "90D6FA",  # Shared by charging, messages and the X1 impact.
     "COMBAT": "050C1A",
     "FLASH": "E6FFF5",
     "GLASS": "04050700",
@@ -76,7 +77,7 @@ BASIC = {
 }
 for i, code in GEARS.items():
     for key, names in COLOR_NAMES.items():
-        BASIC[names[i - 1]] = PALETTES[code][key]
+        BASIC[names[i - 2]] = PALETTES[code][key]
 ALTERNATE = dict(
     BASIC,
     BG="030916",
@@ -109,14 +110,11 @@ def blend(rgb, left, right, amount):
 
 
 for scheme in (BASIC, ALTERNATE):
-    for name, opacity in zip(("A_START", "A_MID"), ECO_ALPHAS, strict=True):
-        scheme[name] = scheme["ICE"] + f"{round(opacity * 255):02X}"
     for pulse in range(1, 11):
         f = 0.058 * pulse
         scheme[f"FLASH_{pulse}"] = blend(scheme, "BG", "FLASH", f / (0.68 + 0.32 * f))
     scheme["LCL_MID"] = scheme["PALE"] + "2E"
     scheme["LCL_END"] = scheme["MINT"] + "00"
-    scheme["FROST"] = blend(scheme, "ICE", "white1", 0.49)
     scheme["DUCT"] = blend(scheme, "BG", "MINT", 0.29)
     scheme["FLANGE"] = blend(scheme, "BG", "MINT", 0.20)
     for name, opacity in zip(("ECO_START", "ECO_MID"), ECO_ALPHAS, strict=True):
@@ -177,11 +175,16 @@ def engine():
     first = E("init")
     k.annotate("telemetry")
     k.save("reverse", X("IND_REVERSE"))
+    # A and E have exactly one stage, label and timeline, including on first
+    # load. Switching between these two inputs must not reset an ongoing shift.
+    k.save("gearLabel", -1)
+    with k.when(R("GEAR_ID"), ">=", 1):
+        with k.when(R("GEAR_ID"), "<=", 6):
+            k.save("gearLabel", clamp(R("GEAR_ID"), 2, 6))
     k.save("target", 3)
     with k.when(R("READY"), ">", 0.5):
-        with k.when(R("GEAR_ID"), ">=", 1):
-            with k.when(R("GEAR_ID"), "<=", 6):
-                k.save("target", R("GEAR_ID"))
+        with k.when(E("gearLabel"), ">", 0):
+            k.save("target", E("gearLabel"))
     with k.when(first, "==", 0):
         for name, val in dict(
             last=E("target"),
@@ -218,7 +221,7 @@ def engine():
     p = k.let(0, E("shift"))
     k.save("paint", 0)
     with k.when(p, "<", 1):
-        for g, at in enumerate((0.40, 0.412, 0.428, 0.215, 0.055, 0.20), 1):
+        for g, at in enumerate((0.412, 0.428, 0.215, 0.055, 0.20), 2):
             with k.when(E("target"), "==", g):
                 with k.when(p, ">" if g == 6 else ">=", at):
                     with k.when(E("stage"), "!=", g):
@@ -235,11 +238,7 @@ def engine():
     with k.when(E("paint"), "==", 1):
         k.save("base", E("source"))
     k.annotate("gear_label")
-    # Keep the normalized stage independent of the OEM gear name.
-    k.save("gearLabel", -1)
-    with k.when(R("GEAR_ID"), ">=", 1):
-        with k.when(R("GEAR_ID"), "<=", 6):
-            k.save("gearLabel", R("GEAR_ID"))
+    # Preserve OEM overrides without changing the normalized scene.
     with k.when(R("GEAR_ID"), "==", 3):
         with k.when(X(199), "==", 1):
             k.save("gearLabel", 7)  # C

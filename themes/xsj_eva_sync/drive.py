@@ -13,7 +13,6 @@ from original import (
     DECK,
     ECO_INSET,
     ECO_LINE,
-    ECO_MARK,
     ECO_RIM,
     ECO_STOP,
     ECO_TRACK,
@@ -38,12 +37,12 @@ LOAD_Y = round(SPEED_Y + 124 * 0.62)
 
 def nameplate(k, g, x, y, c):
     k.clip(x, y, 95, 19)
-    k.sprite("plates", x, y - (g - 1) * 19, c)
+    k.sprite("plates", x, y - (g - 2) * 19, c)
     k.unclip()
 
 
-def beveled_track(k, x, y, w, h, bevel, ratio, primary, edge, ticks):
-    # evaReservoir. The bevel is explicit only for A's battery and E's header.
+def beveled_track(k, x, y, w, h, bevel, ratio, primary, edge):
+    # evaReservoir for the E header. The battery has its own five ticks.
     corners = [
         (bevel, 0),
         (w - bevel, 0),
@@ -57,16 +56,12 @@ def beveled_track(k, x, y, w, h, bevel, ratio, primary, edge, ticks):
     k.poly(corners, x, y, primary, a=0.10)
     left = x + ECO_INSET
     height = h - 2 * ECO_INSET
-    first, second = ("A_START", "A_MID") if ticks else ("ECO_START", "ECO_MID")
+    first, second = "ECO_START", "ECO_MID"
     with k.when(ratio, ">", 0):
         width = k.let(5, (w - 2 * ECO_INSET) * ratio)
         cut = floor(left + ECO_STOP * width + 0.5)
         k.grad(left, y + ECO_INSET, cut - left, height, first, second, 1, False)
         k.grad(cut, y + ECO_INSET, left + width - cut, height, second, edge, 1, False)
-    if ticks:
-        with k.repeat(ticks) as i:
-            px = x + w * (i + 1) / (ticks + 1)
-            k.line(px, y + ECO_LINE, px, y + h * 0.48, edge, ECO_LINE, ECO_MARK)
     k.poly(corners, x, y, primary, mode=1, w=ECO_LINE, a=ECO_RIM)
 
 
@@ -77,17 +72,8 @@ def header_track(k, g, sync):
     y = DECK.y + 10
     w = DECK.w * 0.0535 * 18
     step = w / 18
-    if g == 1:
-        k.line(x, y + 16, x + w, y + 16, c, 1.5, 0.83)
-        with k.repeat(25) as i:
-            px = x + i * w / 24
-            for cmp, top in (("==", 3), ("!=", 10)):
-                with k.when(i % 6, cmp, 0):
-                    k.line(px, y + 16, px, y + top, c, 1.5, 0.83)
-        k.poly(DIAMOND, x + 6 + sync * (w - 12), y + 16, d, 6, 6)
-        k.poly(DIAMOND, x + 19, 88, d, 4, 4)
-    elif g == 2:
-        beveled_track(k, DECK.x, y, w, 16, 5.6, sync, c, core, 0)
+    if g == 2:
+        beveled_track(k, DECK.x, y, w, 16, 5.6, sync, c, core)
         span = DECK.w * 0.142
         left = quadratic((0.19 * span, 0), (span * 0.50, -16 * 0.42), (span * 0.50, 0))
         right = quadratic((span * 0.50, 0), (span * 0.63, 16 * 0.26), (span * 0.9, 0))
@@ -137,20 +123,6 @@ def gauge(k, g, load):
     cx = DECK.x + DECK.w * 0.60
     cy = DECK.y + DECK.h * 0.438
     scale = min(DECK.w / 270, DECK.h / 370)
-    radius = 152 * scale
-    if g == 1:
-        for rad, a in [(radius, 0.88), (radius * 0.925, 0.48)]:
-            k.arc(cx, cy, rad, 138, 222, c, 1.55, a)
-        with k.repeat(25) as i:
-            a = math.radians(138) + i * math.radians(84 / 24)
-            for cmp, inner in (("==", 0.87), ("!=", 0.925)):
-                with k.when(i % 6, cmp, 0):
-                    k.poly(
-                        [(radius * inner, 0), (radius, 0)], cx, cy, c, angle=a, mode=2, w=1.55, a=0.72
-                    )
-        a = k.let(5, math.pi + math.radians(42) * (E("demand") - clamp(-R("POWER_W") / 1200)))
-        k.poly(DIAMOND, cx + radius * cos(a), cy + radius * sin(a), d, radius * 0.044, radius * 0.044)
-        return
     if g == 3:
         k.arc(cx, cy, 158 * scale, 134.5, 225.5, c, 1.5, 0.42)
         lit = k.let(5, floor(24 * load + 0.5))
@@ -469,28 +441,6 @@ def auxiliary(k, g, sync, load, dim=False):
     w = DECK.w * 0.93
     mid = DECK.y + DECK.h * 0.799
     h = DECK.h * 0.166
-    if g == 1:
-        pulse = ((T * 0.16) % 1) * 1.32 - 0.16
-        xx = x + w * pulse
-        u = w * 0.13
-        trace = [
-            (-350, 0),
-            (-u, 0),
-            (-0.45 * u, 0),
-            (-0.15 * u, -1),
-            (0.11 * u, 0.84),
-            (0.39 * u, -0.39),
-            (0.70 * u, 0),
-            (350, 0),
-        ]
-        k.clip(x, mid - h / 2, w, h)
-        # Scale the normalized vertical coordinates before Q4 quantization.
-        height = k.let(2, h * (0.30 + 0.12 * E("demand")) / 64)
-        pulse_shape = [(u0, v0 * 64) for u0, v0 in trace]
-        for width, alpha in ((3, 0.36), (1.3, 0.92)):
-            k.poly(pulse_shape, xx, mid, d, 1, height, mode=2, w=width, a=alpha)
-        k.dot(xx + u * 0.70, mid, 2.9, core)
-        k.unclip()
     if g in (2, 4, 6):
         oscilloscope(k, g, x, mid, w, h, load, dim)
     if g == 3:
@@ -501,14 +451,12 @@ def auxiliary(k, g, sync, load, dim=False):
         if g == 3:
             oscilloscope(k, g, x, DECK.y + DECK.h * 0.851, w, DECK.h * 0.094, load, dim)
     y = round(DECK.y + DECK.h * 0.935)
-    if g in (1, 3, 5):
+    if g in (3, 5):
         ink = d if g == 5 else c
-        start = {1: 48, 3: 62, 5: 64}[g]
+        start = {3: 62, 5: 64}[g]
         k.text(0, start, y, "SYNC", ink)
         k.fmt(0, start + 40, y, "PCT_1DEC", sync * 100, ink)
-        k.text(
-            0, start + 91, y, {1: "// SILENT STANDBY", 3: "// PLUG ACTIVE", 5: "// AWAKENING"}[g], ink
-        )
+        k.text(0, start + 91, y, {3: "// PLUG ACTIVE", 5: "// AWAKENING"}[g], ink)
     elif g == 2:
         with k.when(BRAKE, "<", 0.5):
             k.text(0, 157, y, "LCL // ECO FLOW", c, 1)
@@ -542,14 +490,9 @@ def battery(k, g):
     with k.when(X("BAT_VOLT_V"), "<=", 0):
         with k.when(R("RANGE_KM"), ">=", 0):
             k.fmt(2, x, 374, "KM", R("RANGE_KM"), c, 2)
-    if g in (1, 2):
-        pct = k.let(0, clamp(R("BAT_PCT") * 0.01))
     if g == 2:
+        pct = k.let(0, clamp(R("BAT_PCT") * 0.01))
         battery_reservoir(k, pct, c, "REGEN")
-    elif g == 1:
-        box = ECO_TRACK
-        h = box.h * 0.76
-        beveled_track(k, box.x, box.y + 0.12 * box.h, box.w, h, h * 0.16, pct, c, d, 8)
     else:
         box = ECO_TRACK
         n = {3: 20, 4: 12, 5: 14, 6: 10}[g]
@@ -596,7 +539,7 @@ def instruments(k, g, boot=False):
     speed(k, g)
     load_text(k, g)
     k.let(5, IRIS)
-    if boot or g in (1, 5):
+    if boot or g == 5:
         auxiliary(k, g, ENTER, load)
     else:
         with k.when(E("paint"), "==", 0):

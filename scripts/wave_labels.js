@@ -4,7 +4,7 @@
 () => {
   const canvas = document.createElement("canvas");
   canvas.width = 1264;
-  canvas.height = 1168;
+  canvas.height = 994;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#090f17";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -14,7 +14,7 @@
     ctx.fillStyle = color;
     ctx.fillText(text, x, y);
   };
-  label("EVA  /  六档波形对照", 30, 43, 29, "#f9fbfe", 700);
+  label("EVA  /  五档波形对照", 30, 43, 29, "#f9fbfe", 700);
   label("同一输入  /  2 倍原始像素    48 km/h    1,850 W    电量 86%",
         1234, 42, 19, "#adc0d4", 500, "right");
   ctx.fillStyle = "#243445";
@@ -22,7 +22,6 @@
   label("Swift 原版", 140, 95, 22, "#b7dcfb", 650);
   label("当前安装包  /  作者 SDK", 698, 95, 22, "#97efcd", 650);
   const rows = [
-    ["A", "神经脉冲", "#92dbff"],
     ["E", "LCL 双波", "#5ceacc"],
     ["D", "频谱双波", "#ff9661"],
     ["S", "同步双波", "#f4cd66"],

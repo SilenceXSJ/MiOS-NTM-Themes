@@ -4,6 +4,7 @@
 """Host-facing programs for the single EVA theme. All readings come from MiOS."""
 
 from cockpit import background, dock, header, instruments
+from design import GEAR_LABELS
 from stage import stage
 
 from shared.scene import Scene, clamp, ramp, wave
@@ -121,7 +122,7 @@ def frame(k, idx, title, tag, c):
     k.fmt(4, 108, 160, "INT", R("SPEED"), "INK", 1)
     k.text(1, 108, 214, "km/h", "INK_DIM", 1)
     k.rect(26, 244, 158, 1, "LINE")
-    for i, s in enumerate(("P", "A", "E", "D", "S", "X1", "X2", "C", "ES", "F", "H", "R")):
+    for i, s in GEAR_LABELS.items():
         with k.when(E("gearLabel"), "==", i):
             k.text(2, 105, 293, s, "HOT" if i == 11 else c, 1)
     k.fmt(3, 105, 367, "PCT_INT", R("BAT_PCT"), "INK", 1)
