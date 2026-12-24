@@ -24,7 +24,7 @@
 
 ## EVA 五档座舱
 
-原版 [EVA 1.0.4](https://github.com/SilenceXSJ/NinebotDash-Theme-EVA/tree/fd87a6c522dff5e5198a17d4e27d2926ce8b3dc4/themes/eva) 的左侧速度表、中央角色、右下电量和底栏沿用原绘制逻辑。安装后由仪表根据车辆上报的档位和数据绘制，不需要手机持续投屏。X1 与 X2 属于这个主题，车辆需要提供相应的档位信号才会切入。
+左侧速度表、中央角色、右下电量和底栏沿用 [EVA 1.0.4](themes/xsj_eva_sync/assets/EVATheme.swift) 的绘制逻辑。安装后由仪表根据车辆上报的档位和数据绘制，不需要手机持续投屏。X1 与 X2 属于这个主题，车辆需要提供相应的档位信号才会切入。
 
 | 档位 | 画面 |
 | --- | --- |
@@ -38,7 +38,7 @@
 
 ## 免责声明
 
-EVA 五档座舱是 **SilenceXSJ 独立制作的非官方同人主题**，与九号、MiOS 固件作者、NinebotDash 原作者及《新世纪福音战士》相关权利人没有官方合作或背书关系。角色、名称、商标和标识归各自权利人所有。代码许可不授予这些素材的使用权。如有权利问题，请通过[本仓库的 Issues](https://github.com/SilenceXSJ/MiOS-NTM-Themes/issues)联系维护者。
+EVA 五档座舱是 **SilenceXSJ 独立制作的非官方同人主题**，与九号、MiOS 固件作者及《新世纪福音战士》相关权利人没有官方合作或背书关系。角色、名称、商标和标识归各自权利人所有。代码许可不授予这些素材的使用权。如有权利问题，请通过[本仓库的 Issues](https://github.com/SilenceXSJ/MiOS-NTM-Themes/issues)联系维护者。
 
 本预览版按现状提供，仅做过离线模拟，尚未在真实固件和车辆上验证。无法保证特定车型、仪表或固件版本的兼容性，也无法保证显示数据始终准确、及时。请自行评估安装和使用风险，停车后再操作。若车速、档位、电量或告警显示异常，请停止使用并切回内置主题。
 
@@ -80,6 +80,6 @@ python sdk/tools/ntm_sdk.py validate themes/xsj_eva_sync/xsj_eva_sync.ntm
 
 ## 署名与许可
 
-**非官方衍生版本，已于 2026-12-24 修改。** [SilenceXSJ](https://github.com/SilenceXSJ) 将本人 [NinebotDash EVA 六档主题](https://github.com/SilenceXSJ/NinebotDash-Theme-EVA/tree/fd87a6c522dff5e5198a17d4e27d2926ce8b3dc4) 移植到 MiOS。原仪表框架 [NinebotDash](https://github.com/zyfzsi/NinebotDash) 由 Fancy（zyfzsi）开发。本项目独立维护，未获原项目、厂商或权利人背书。
+[SilenceXSJ](https://github.com/SilenceXSJ) 将自己创作的 EVA 六档主题适配到 MiOS，并独立维护这个五档版本。**本主题为非官方衍生版本，已于 2026-12-24 修改。**
 
 原创代码按 GPL-3.0-only 分发，保留 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 第 7 条附加条款。字体子集源自 Inter 和 Noto Sans SC，见 [Inter OFL](themes/xsj_eva_sync/fonts/inter-OFL.txt) 与 [Noto Sans SC OFL](themes/xsj_eva_sync/fonts/notosanssc-OFL.txt)。EVA 为非官方同人作品，《新世纪福音战士》相关角色、商标与标识归各自权利人所有，代码许可不转授第三方权利。
