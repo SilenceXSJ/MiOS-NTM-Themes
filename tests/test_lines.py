@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Distinguish contour continuity from intentional negative space in the NTM itself."""
 
 import math
@@ -102,28 +102,6 @@ def test_s_two_open_brackets(speed):
         assert p[0][0] == p[-1][0] and p[1][0] == p[2][0]
         assert p[3][1] - p[0][1] > 100
     assert sides[0][0][0] > sides[0][1][0] and sides[1][0][0] < sides[1][1][0]
-
-
-@pytest.mark.parametrize("seconds, power", [(0.63, 0), (2.15, 4000), (SOURCE_TIME, -1800)])
-def test_x1_cruise_background_is_a_smooth_violet_glow(seconds, power):
-    vm = LineProbe()
-    vm.state[SLOTS["secs"]] = seconds - 1 / 60
-    vm.state[SLOTS["face"]] = 4 - 1 / 60  # Between the transient roar pulses.
-    rgb = np.asarray(vm.frame(5, power_w=power), dtype=np.int16)
-    assert not any(closed and len(pts) == 8 for pts, _, closed, _ in vm.outlines)
-    # Above the left shoulder, next to the speed, behind the former rack and
-    # above the battery. Adjacent channels can round in the gradient passes.
-    for x, y, x2, y2 in [
-        (290, 35, 359, 98),
-        (279, 105, 300, 242),
-        (574, 211, 638, 254),
-        (632, 34, 832, 242),
-    ]:
-        region = rgb[y:y2, x:x2]
-        for axis in (0, 1):
-            assert np.abs(np.diff(region, axis=axis)).max() <= 3
-    assert rgb[220, 590, 2] > rgb[220, 590, 0] > rgb[220, 590, 1]
-    assert rgb[220, 590, 2] > rgb[220, 814, 2]
 
 
 def test_x1_ridge_scale_and_roar():

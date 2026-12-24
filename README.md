@@ -2,13 +2,13 @@
 
 这里收录 [SilenceXSJ](https://github.com/SilenceXSJ) 为 [MiOS TFT](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware) 制作的外置主题。每个主题在 `themes/` 下独立维护。目前发布一款 **EVA 五档座舱**，五个行驶场景共用一个安装包。
 
-[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.6/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.6](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.6) · [交互模拟](docs/验收.md#交互模拟) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
+[下载 xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.5/xsj_eva_sync.ntm) · [预览版 v0.1.0-preview.5](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/tag/v0.1.0-preview.5) · [交互模拟](docs/验收.md#交互模拟) · [原版 Swift 与 NTM 逐档对照](themes/xsj_eva_sync/report/compare_swift_ntm.png)
 
 > **预览版**　仅面向 5 寸、854 × 480 的 MiOS v1.6.4 仪表。已完成 SDK 格式校验、预算检查和离线对拍。真实固件 QEMU 与实车尚未验证，暂不声明具体车型兼容性。
 
 ![从 NTM 安装包直接离线渲染的五档座舱，按 E、D、S、X1、X2 排列](previews/eva-five-gears.png)
 
-**P6 初号机背景**　X1 只保留紫色渐变，移除常驻八边形、网格、放射线、支架和文字水印。枪翼、地裂和咆哮冲击波保留。安装包比 P5 减少 3,436 B。[X1 模拟画面](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.6/eva-x1.png) · [跨版本回放](themes/xsj_eva_sync/report/x1_frames.txt)
+**P5 体积优化**　比 P4 减少 31,112 B。五份角色原图、动作和换档时序保持不变。SDK 对两个版本的安装包逐帧比较，1,650 帧的像素与状态均一致。[对比记录](themes/xsj_eva_sync/report/portrait_frames.txt) · [完整循环负载](themes/xsj_eva_sync/report/kit_load.txt)
 
 **换档**　按原版 Swift 重做了五种全屏过渡，持续 1.18 秒。安装包按实时输入绘制，支持在[本机模拟器](docs/验收.md#交互模拟)里重播、暂停和拖动换档进度。[Swift 与安装包同一时刻的画面](themes/xsj_eva_sync/report/compare_shifts.png)只包含这两个来源。
 
@@ -25,20 +25,20 @@
 | E | 绫波零、LCL 培养舱、液流纹与双向液柱 |
 | D | 明日香、蜂窝雷达与同步频谱 |
 | S | 碇真嗣、肩部机架、斜向推进纹与双轨平显 |
-| X1 | 初号机、紫色渐变、落地裂隙、抬头张颚与气浪 |
+| X1 | 初号机、八边形力场、落地裂隙、抬头张颚与气浪 |
 | X2 | 兽化贰号机、拘束齿与爪痕、交叉斩与刀锋高光 |
 
 P、坡驻 H 及未知档位使用 D 背板，状态文字独立显示。开机充电时保留六项菜单，待机充电使用全屏画面。倒车提示消失后，R 跟随独立倒车状态。
 
 ## 取用安装包
 
-只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.6/xsj_eva_sync.ntm)**。包大小 **987,468 B**，占 1 MiB 的 **94.17%**。扣除 8 KiB 预留后，还有 52,916 B 可用。角色图集占 69.79%，完整数据见[包内各项占用](docs/移植记录.md#安装包体积)。源码、对拍图和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.6/SHA256SUMS.txt) 核对文件。
+只需下载一个 **[xsj_eva_sync.ntm](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.5/xsj_eva_sync.ntm)**。包大小 **990,904 B**，占 1 MiB 的 **94.50%**。扣除 8 KiB 预留后，还有 49,480 B 可用。角色图集占 69.54%，完整数据见[包内各项占用](docs/移植记录.md#安装包体积)。源码、对拍图和网页都无需传到仪表。可用 [SHA256SUMS.txt](https://github.com/SilenceXSJ/MiOS-NTM-Themes/releases/download/v0.1.0-preview.5/SHA256SUMS.txt) 核对文件。
 
 ```text
 6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b  xsj_eva_sync.ntm
 ```
 
-固件作者在 [v1.6.5 的更新说明](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/blob/f1f5bd606747619d1637fc7205bb9999b97e4c65/README.md#L34-L38)中保留了旧版主题入口。P6 沿用原有设置菜单，尚未做 v1.6.5 实机验证。
+固件作者在 [v1.6.5 的更新说明](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/blob/f1f5bd606747619d1637fc7205bb9999b97e4c65/README.md#L34-L38)中保留了旧版主题入口。P5 沿用原有设置菜单，尚未做 v1.6.5 实机验证。
 
 仅适用于已经运行兼容 MiOS 的仪表。请先参阅[固件作者的版本说明与导入流程](https://github.com/ampm801031-ux/ninebot-tft-miui-firmware/tree/c9ec3346a26502c3ff3f1348e19da5ac6b9f4201#readme)，确认版本与 `/data` 实际可用空间。停车状态下在 `miosflasher` 卡片 4「外部主题管理与无线上传」选择「选择本地 `.ntm` 主题包」。需要回退时使用「切回内置默认主题」。此仓库不提供整机固件。
 

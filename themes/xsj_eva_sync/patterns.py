@@ -1,7 +1,7 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
-"""E, S and X2 underlays. D has its own radar. X1 uses only the violet glow."""
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+"""Four original underlays. D retains evaBackdrop's honeycomb and calibrated radar."""
 
 import math
 
@@ -63,6 +63,29 @@ def thrust(k, ink):
         k.line(0, y, 854, y, ink, 1, 0.075)
 
 
+def at_field(k, ink, secondary):
+    with k.repeat(10) as i:
+        radius = 89 + 39 * i
+        with k.when(i % 3, "==", 1):
+            k.ring(416, 195, radius, ink, 2.6, 0.40)
+        with k.when(i % 3, "!=", 1):
+            k.ring(416, 195, radius, ink, 1.7, 0.28)
+        k.ring(416, 195, radius + 6, ink, 1.1, 0.155)
+        with k.when(i % 3, "==", 2):
+            k.ring(416, 195, radius + 14, secondary, 1, 0.11)
+    with k.repeat(8) as i:
+        k.poly(
+            [(102, 0), (552, 0)],
+            416,
+            195,
+            ink,
+            angle=math.pi / 8 + i * math.pi / 4,
+            mode=2,
+            w=1.5,
+            a=0.18,
+        )
+
+
 def restraints(k, ink, hot):
     ridge = [
         (-102, -204),
@@ -103,6 +126,8 @@ def underlay(k, g):
         liquid(k, ink, secondary)
     elif g == 4:
         thrust(k, ink)
+    elif g == 5:
+        at_field(k, ink, secondary)
     elif g == 6:
         restraints(k, ink, hot)
     # Only attenuate behind telemetry. All instruments and art are drawn later.

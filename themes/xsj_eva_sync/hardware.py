@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Mechanical layers from evaStageHardware, evaImpactField and evaReticle."""
 
 import math
@@ -31,9 +31,9 @@ def contour(key):
     return list(zip(values[::2], values[1::2]))
 
 
-def blade_paths():
+def field_paths(g):
     """Run the original moveTo, lineTo, quadTo and evaStreak coordinates through Q4."""
-    fx = section("private func evaBladeField()", "return EVAImpact(")
+    fx = section("private func eva" + ("Lance" if g == 5 else "Blade") + "Field()", "return EVAImpact(")
     pts = []
     for cmd, vals in re.findall(r"field\.(moveTo|lineTo|quadTo|close)\(([^)]*)\)", fx):
         if cmd == "close":
@@ -65,50 +65,46 @@ def blade_paths():
         )
 
 
-def lance_wings(k):
-    """Only the blades and markings attached to the X1 weapon."""
-    c, d, r, _, _ = colors(5)
-    rect = RECTS["X1"]
-    # evaLanceWings uses the exact portrait transform, including the second blade.
-    k.clip(HW - 160 * UNIT, OY, 320 * UNIT, UNIT * 360)
-    u = rect.h / 900
-    light = k.let(
-        4,
-        (0.62 + 0.38 * clamp(0.35 * E("speedFrac") + 0.65 * clamp(E("demand") + BRAKE)))
-        * (0.76 + 0.19 * sin(T, 2.4)),
-    )
-    for side in (-1, 1):
-        a, b = (196, 362) if side < 0 else (396, 291)
-        reach, lift = (285, 244) if side < 0 else (358, 212)
-        wing = [(0, 0), (76, -126), (reach, -lift), (reach - 48, -lift + 58), (133, -42), (67, -45)]
-        blade = [(14, 21), (113, -36), (reach - 12, -lift + 89), (164, -19), (99, -14)]
-        for path, fill, edge, width, alpha in ((wing, c, d, 4.3, 0.38), (blade, d, c, 3.5, 0.45)):
-            px, py = rect.x + a * u, rect.y + b * u
-            k.poly(path, px, py, fill, side * u, u, a=alpha * light)
-            k.poly(path, px, py, edge, side * u, u, mode=1, w=width * u, a=light)
-    with k.repeat(22) as i:
-        px = rect.x + (211 - 161 * i / 21) * u
-        py = rect.y + (20 + 742 * i / 21) * u
-        for cmp, tick in (("==", 18), ("!=", 8)):
-            with k.when(i % 5, cmp, 0):
-                k.poly([(0, 0), (-tick * u, -tick * 0.217 * u)], px, py, r, mode=2, w=1.5, a=0.69)
-    k.unclip()
-
-
-def blade_field(k):
-    c, _, r, _, _ = colors(6)
-    rect = RECTS["X2"]
+def field_art(k, g):
+    c, d, r, _, _ = colors(g)
+    rect = RECTS[GEARS[g]]
     x = rect.x + rect.w / 2
     y = rect.y + rect.h / 2
     scale = rect.h / 400
-    for i, (key, pts) in enumerate(blade_paths()):
-        ink = c if key == "field" else "DEEP" if key == "cuts" else "NITRO_FX"
+    for i, (key, pts) in enumerate(field_paths(g)):
+        ink = c if key == "field" else "DEEP" if key == "cuts" else "NITRO_FX" if g == 6 else d
         if key == "field" and i >= 2:
-            ink = r
+            ink = (r if g == 6 else d) if pts[0][0] > 0 or g == 6 else c
         opacity = (0.57 if i < 2 else 0.34) + 0.14 * BOOST if key == "field" else 0.8
         k.poly(pts, x, y, ink, scale, scale, a=opacity)
-    k.glow(383, 255, 106, "EMBER", 0.4 + 0.45 * E("demand"))
-    k.line(0, 306, 373, 215, r, 2, 0.52 + 0.29 * BOOST)
+    if g == 5:
+        # evaLanceWings uses the exact portrait transform, including the second blade.
+        k.clip(HW - 160 * UNIT, OY, 320 * UNIT, UNIT * 360)
+        u = rect.h / 900
+        light = k.let(
+            4,
+            (0.62 + 0.38 * clamp(0.35 * E("speedFrac") + 0.65 * clamp(E("demand") + BRAKE)))
+            * (0.76 + 0.19 * sin(T, 2.4)),
+        )
+        for side in (-1, 1):
+            a, b = (196, 362) if side < 0 else (396, 291)
+            reach, lift = (285, 244) if side < 0 else (358, 212)
+            wing = [(0, 0), (76, -126), (reach, -lift), (reach - 48, -lift + 58), (133, -42), (67, -45)]
+            blade = [(14, 21), (113, -36), (reach - 12, -lift + 89), (164, -19), (99, -14)]
+            for path, fill, edge, width, alpha in ((wing, c, d, 4.3, 0.38), (blade, d, c, 3.5, 0.45)):
+                px, py = rect.x + a * u, rect.y + b * u
+                k.poly(path, px, py, fill, side * u, u, a=alpha * light)
+                k.poly(path, px, py, edge, side * u, u, mode=1, w=width * u, a=light)
+        with k.repeat(22) as i:
+            px = rect.x + (211 - 161 * i / 21) * u
+            py = rect.y + (20 + 742 * i / 21) * u
+            for cmp, tick in (("==", 18), ("!=", 8)):
+                with k.when(i % 5, cmp, 0):
+                    k.poly([(0, 0), (-tick * u, -tick * 0.217 * u)], px, py, r, mode=2, w=1.5, a=0.69)
+        k.unclip()
+    else:
+        k.glow(383, 255, 106, "EMBER", 0.4 + 0.45 * E("demand"))
+        k.line(0, 306, 373, 215, r, 2, 0.52 + 0.29 * BOOST)
     for s in (-1, 1):
         for j in range(4):
             xx = 427 + s * (302 + 11 * j)
@@ -297,8 +293,24 @@ def gantry(k, g, c, d):
                     a=0.52 + 0.24 * E("speedFrac"),
                 )
             jaw_at(k, HW + 150 * sx, OY + 190 * UNIT, -side, 9 - 7 * E("demand"), c, d)
-    if g == 6:
+    if g in (5, 6):
         energy = k.let(4, 0.62 + 0.38 * clamp(0.35 * E("speedFrac") + 0.65 * clamp(E("demand") + BRAKE)))
+    if g == 5:
+        sway = k.let(5, 1.7 * sin(T, 2.7) * energy)
+        truss(k, -153, 43, -113, 336, 16, 14, c)
+        truss(k, 138, 53, 100, 342, 16, 13, c)
+        for u, v, s, m in [(-143, 151, 1, 9), (139, 181, -1, 6)]:
+            jaw_at(k, HW + u * UNIT, OY + v * UNIT - s * sway, s, m, c, r)
+        k.poly(
+            [(-96, 143), (-86, 137), (-81, 139), (-87, 146), (-84, 149), (-91, 152)],
+            HW,
+            OY,
+            d,
+            UNIT,
+            UNIT,
+            a=0.75,
+        )
+    if g == 6:
         truss(k, -152, 21, -130, 106, 12, 6, c)
         truss(k, 141, 220, 104, 348, 15, 7, c)
         pins = section("private let evaPins =", "private func evaBeastRestraints(")
@@ -357,7 +369,7 @@ def backdrop(k, g, boot=False):
         )
         if g == 3:
             k.grid(0, c, c, T, 0.31)
-        elif g != 5:
+        else:
             # The grid shares one template per axis, ported as connected strokes
             # clipped at the edges of the active area.
             k.clip(0, 25, 854, 392)
@@ -384,11 +396,7 @@ def backdrop(k, g, boot=False):
                     k.line(x, H, x + H * 0.62, 0, c, 38, 0.085)
             if g >= 5:
                 k.view("art")
-                if g == 5:
-                    # Keep the lance and its markings at their original depth.
-                    lance_wings(k)
-                else:
-                    blade_field(k)
+                field_art(k, g)
                 k.view()
                 left = DECK.x + DECK.w + 27 * WX
                 right = POCKET.x - 27 * WX

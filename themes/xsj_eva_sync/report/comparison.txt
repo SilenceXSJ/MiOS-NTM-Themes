@@ -1,4 +1,4 @@
-Package SHA256  5487759274f61e8b22c97dc01d229297387e8905f0285a98c292732d1d6edc56
+Package SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
 Timeline 111 s @ 60 Hz   Engine 6192 steps   Samples 180
 Peak slot difference (cyclic phases wrapped)  1.6784668e-06
 Review if RGB MAE > 9 or 4x MAE > 5.5   Flagged 0
@@ -45,19 +45,19 @@ Time(s)  RGB MAE  4x MAE   screens   Kit estimate   stage   pass   program(s)
   22.31    5.969   4.172     7.095           5415       4   ok     cockpit leftMenu
   23.69    5.945   4.157     7.094           5415       4   ok     cockpit leftMenu
   23.96    5.363   3.673     7.091           5415       4   ok     cockpit leftMenu
-  24.59    3.916   2.834     6.428           3016       5   ok     cockpit leftMenu
-  24.86    2.740   1.841     6.788           1932       5   ok     cockpit leftMenu
-  25.00    2.734   1.840     6.788           1932       5   ok     cockpit leftMenu
-  26.09    5.281   3.958     6.940           2328       5   ok     cockpit leftMenu
-  26.30    5.149   3.852     6.942           2345       5   ok     cockpit leftMenu
-  26.36    5.184   3.862     6.942           2345       5   ok     cockpit leftMenu
-  28.09    5.931   4.293     6.964           2482       5   ok     cockpit leftMenu
-  28.36    5.598   4.090     6.931           2564       5   ok     cockpit leftMenu
-  28.59    2.440   1.795     6.245           3205       5   ok     cockpit leftMenu
-  28.86    2.613   1.766     6.247           3217       5   ok     cockpit leftMenu
-  29.09    2.770   1.902     6.579           3765       3   ok     cockpit leftMenu
-  29.36    1.919   1.325     6.576           3753       3   ok     cockpit leftMenu
-  29.40    1.861   1.305     6.579           3765       3   ok     cockpit leftMenu
+  24.59    3.976   2.865     6.484           3134       5   ok     cockpit leftMenu
+  24.86    3.100   2.063     7.131           2494       5   ok     cockpit leftMenu
+  25.00    3.100   2.067     7.131           2494       5   ok     cockpit leftMenu
+  26.09    6.003   4.219     7.283           2890       5   ok     cockpit leftMenu
+  26.30    5.912   4.149     7.285           2907       5   ok     cockpit leftMenu
+  26.36    5.949   4.164     7.285           2907       5   ok     cockpit leftMenu
+  28.09    6.577   4.513     7.307           3044       5   ok     cockpit leftMenu
+  28.36    6.326   4.354     7.274           3126       5   ok     cockpit leftMenu
+  28.59    3.301   2.338     6.358           3609       5   ok     cockpit leftMenu
+  28.86    3.039   2.042     6.360           3621       5   ok     cockpit leftMenu
+  29.09    3.063   2.093     6.635           4051       3   ok     cockpit leftMenu
+  29.36    2.224   1.526     6.632           4039       3   ok     cockpit leftMenu
+  29.40    2.194   1.522     6.635           4051       3   ok     cockpit leftMenu
   30.69    4.730   3.498     7.088           5874       3   ok     cockpit leftMenu
   30.96    4.622   3.429     7.036           5824       3   ok     cockpit leftMenu
   31.59    1.489   1.011     7.265           5816       3   ok     cockpit pwr
@@ -150,14 +150,14 @@ Time(s)  RGB MAE  4x MAE   screens   Kit estimate   stage   pass   program(s)
   81.88    3.724   2.946     7.154           5484       4   ok     cockpit leftMenu
   82.21    5.105   3.518     6.990           5290       4   ok     cockpit leftMenu
   82.55    5.087   3.502     6.990           5290       4   ok     cockpit leftMenu
-  83.14    3.793   2.736     6.483           2996       5   ok     cockpit leftMenu
-  83.46    2.708   1.824     6.788           1932       5   ok     cockpit leftMenu
-  83.88    2.304   1.581     6.782           1894       5   ok     cockpit leftMenu
-  84.12    4.915   3.580     7.304           2334       5   ok     cockpit leftMenu
-  84.21    5.168   3.859     6.889           2278       5   ok     cockpit leftMenu
-  86.31    5.081   3.779     6.887           2295       5   ok     cockpit leftMenu
-  87.49    5.092   3.796     6.910           2415       5   ok     cockpit leftMenu
-  87.84    2.475   1.937     6.645           1816       5   ok     cockpit leftMenu
+  83.14    3.940   2.807     6.539           3114       5   ok     cockpit leftMenu
+  83.46    3.075   2.054     7.131           2494       5   ok     cockpit leftMenu
+  83.88    2.716   1.843     7.125           2456       5   ok     cockpit leftMenu
+  84.12    5.822   4.041     7.647           2896       5   ok     cockpit leftMenu
+  84.21    5.918   4.140     7.232           2840       5   ok     cockpit leftMenu
+  86.31    5.865   4.084     7.230           2857       5   ok     cockpit leftMenu
+  87.49    5.856   4.089     7.253           2977       5   ok     cockpit leftMenu
+  87.84    2.970   2.245     6.988           2378       5   ok     cockpit leftMenu
   88.15    3.260   2.163     7.302           4773       6   ok     cockpit leftMenu
   88.58    2.716   1.851     7.270           4753       6   ok     cockpit leftMenu
   88.91    4.812   3.337     7.265           4161       6   ok     cockpit leftMenu
@@ -184,7 +184,7 @@ Time(s)  RGB MAE  4x MAE   screens   Kit estimate   stage   pass   program(s)
   97.56    4.730   3.254     7.264           4161       6   ok     cockpit leftMenu
   98.30    1.389   1.146     2.160             65       6   ok     cockpit navi
   99.60    3.809   3.671     1.131             23       6   ok     cockpit navi
- 102.10    4.182   3.330     7.094           2305       4   ok     cockpit leftMenu
- 104.70    6.096   4.568     6.991           2420       5   ok     cockpit leftMenu
- 105.50    8.375   5.297     7.239           2520       5   ok     cockpit leftMenu popup
+ 102.10    4.274   3.395     7.151           2591       4   ok     cockpit leftMenu
+ 104.70    6.820   4.836     7.334           2982       5   ok     cockpit leftMenu
+ 105.50    8.911   5.484     7.582           3082       5   ok     cockpit leftMenu popup
  110.90    3.679   2.772     7.141           5793       3   ok     cockpit leftMenu

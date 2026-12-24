@@ -1,35 +1,35 @@
-EVA 五档座舱 · P6  v0.1.0-preview.6  xsj_eva_sync  V1/C1
-SHA256 5487759274f61e8b22c97dc01d229297387e8905f0285a98c292732d1d6edc56
-File 987468 / 1048576 bytes   Free 61108 bytes
-Sprites 64/64 (695093 B)   Polygons & alignment 12947 B
+EVA 五档座舱 · P5  v0.1.0-preview.5  xsj_eva_sync  V1/C1
+SHA256 6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
+File 990904 / 1048576 bytes   Free 57672 bytes
+Sprites 64/64 (695093 B)   Polygons & alignment 13567 B
 Glyphs 272    Font masks incl. padding 77692 B
 Fonts 8/8   Palette 126/128   Programs 11/16
-State 32/32   Code 12081 words (193296 B)
+State 32/32   Code 12257 words (196112 B)
 Strings 1128 B   Palette 504 B   Header and tables 6808 B
 
-File usage 94.17%   Reserve 8192 B   Usable 52916 B
+File usage 94.50%   Reserve 8192 B   Usable 49480 B
 Packed section                 bytes    % of file
-Portraits                     689107     69.79%
-Instructions                  193296     19.57%
-Glyphs incl. padding           77692      7.87%
-Polygons incl. padding         12947      1.31%
-Nameplates                      5986      0.61%
+Portraits                     689107     69.54%
+Instructions                  196112     19.79%
+Glyphs incl. padding           77692      7.84%
+Polygons incl. padding         13567      1.37%
+Nameplates                      5986      0.60%
 Strings                         1128      0.11%
 Palette                          504      0.05%
 Header and tables               6808      0.69%
-Total                         987468    100.00%
+Total                         990904    100.00%
 
 Portraits by scene           atlases   bytes    % of file
-E                                  9   105806     10.71%
-D                                 11   167429     16.96%
-S                                  6   149508     15.14%
-X1                                27   146183     14.80%
-X2                                10   120181     12.17%
+E                                  9   105806     10.68%
+D                                 11   167429     16.90%
+S                                  6   149508     15.09%
+X1                                27   146183     14.75%
+X2                                10   120181     12.13%
 X1 includes the body, head and jaw. All five nameplates share one sprite.
 
 Program            words   bytes  worst-case ops (upper bound)
 boot                 985   15760      7610
-cockpit             9611  153776     11707
+cockpit             9787  156592     11707
 leftMenu              56     896        56
 pwr                  134    2144       124
 music                246    3936       236

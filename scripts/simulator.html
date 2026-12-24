@@ -41,9 +41,7 @@ footer{margin-top:16px;padding-top:12px;border-top:1px solid #2a303a;flex-wrap:w
 </main>
 <script>
 const $=id=>document.getElementById(id), names=@GEARS@;
-const initial=Number(Object.keys(names).find(id=>names[id]===location.hash.slice(1)))||2;
-const previous=initial===2?6:initial-1;
-let gear=initial,source=previous,busy=false,paused=false,pending=true,reset='initial',url='',step=false,failed=false;
+let gear=2,source=6,busy=false,paused=false,pending=true,reset='initial',url='',step=false,failed=false;
 const display=crypto.randomUUID();
 const units={speed:' km/h',power:' W',battery:'%'};
 function labels(){
@@ -78,7 +76,7 @@ $('replay').onclick=()=>replay(0,false);
 $('scrub').oninput=()=>replay(+$('scrub').value,true);
 $('pause').onclick=()=>{paused=!paused;labels();if(!paused)update()};
 $('step').onclick=()=>{paused=true;step=true;update()};
-$('reset').onclick=()=>{gear=initial;source=previous;for(const input of document.querySelectorAll('input')){if(input.type==='checkbox')input.checked=false;else input.value=input.defaultValue}
+$('reset').onclick=()=>{gear=2;source=6;for(const input of document.querySelectorAll('input')){if(input.type==='checkbox')input.checked=false;else input.value=input.defaultValue}
  $('scene').selectedIndex=0;reset='initial';paused=false;update()};
 $('boot').onclick=()=>{$('scene').selectedIndex=0;reset='boot';paused=false;update()};
 async function paint(){

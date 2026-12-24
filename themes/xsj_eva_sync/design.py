@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Palette, font and state definitions for the single bundled dashboard."""
 
 from demo import timeline
@@ -12,8 +12,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 五档座舱 · P6"
-VERSION = "0.1.0-preview.6"
+TITLE = "EVA 五档座舱 · P5"
+VERSION = "0.1.0-preview.5"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),
