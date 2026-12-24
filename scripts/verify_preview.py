@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Exercise Kit, save browser frames and capture every engine input at 60 Hz."""
 
 import argparse
@@ -20,6 +20,7 @@ OUT = ROOT / "build" / "review"
 sys.path[:0] = [str(ROOT / "sdk/tools"), str(THEME)]
 from demo import timeline  # noqa: E402
 from ntm_handoff import load_handoff  # noqa: E402
+from x1 import CAMERA_DURATION, TRIGGER, WAVE_START  # noqa: E402
 
 
 def schedule():
@@ -175,6 +176,17 @@ def run(browser, html, fast):
         )
         names.update(row["names"])
         rows[at] = row
+    # A high throttle position can still settle below 75% while cruising.
+    # Require genuinely sustained Kit power in the release samples.
+    for at in (8683, 8696, 8749):
+        row = rows[at]
+        regs, state = row["R"], row["E"]
+        assert regs["POWER_W"] >= TRIGGER * regs["PEAK_PWR_W"] > 0
+        assert state["stage"] == 5 and state["face"] > WAVE_START
+        assert (state["face"] < WAVE_START + CAMERA_DURATION) == (at < 8749)
+    print(
+        "Kit X1 release", [(t, round(rows[t]["E"]["face"], 3)) for t in (8683, 8696, 8749)], flush=True
+    )
     (OUT / "frames.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     print(
         "Samples",

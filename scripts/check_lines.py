@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Drive the actual .ntm in the unmodified author's simulator and inspect its live draw calls.
 
 The RGB crops come from the final framebuffer. The coverage test replays each
@@ -96,20 +96,44 @@ def expected(code, echo, t, load):
     return np.column_stack((xx, yy))
 
 
+def expected_spikes(t, load):
+    """Evaluate all four corners from the original evaAuxiliary on the 5-inch deck."""
+    pitch = DECK.w * 0.93 / 18
+    base = DECK.y + DECK.h * (0.716 + 0.166)
+    corners = []
+    for i in range(18):
+        wave = 0.5 + 0.5 * math.sin(t * 6.5 + i * 0.72)
+        height = DECK.h * 0.166 * (0.22 + 0.65 * wave) * (0.65 + 0.35 * load)
+        start = DECK.x + DECK.w * 0.025 + pitch * i
+        top = start + height * 0.24
+        corners.append(
+            [
+                (start, base),
+                (top, base - height),
+                (top + 0.47 * pitch, base - 0.91 * height),
+                (start + 0.68 * pitch, base),
+            ]
+        )
+    return np.asarray(corners)
+
+
 def check_frame(vm, code, t, load=DASHBOARD["power_w"] / DASHBOARD["peak_pwr_w"]):
     if code == "X1":
         assert len(vm.spikes) == 18
         assert all(a[-1][0] < b[0][0] for a, b in zip(vm.spikes, vm.spikes[1:]))
+        error = float(np.max(np.abs(vm.spikes - expected_spikes(t, load))))
+        assert error < 0.001, (code, t, load, error)
+        vm.spike_error = error
         return []
     if code == "X2":
         for y in (320, 363):
-            starts = [
-                x0
-                for x0, y0, x1, y1, _ in vm.rects
-                if 29 <= x0 < 285 and abs(y0 - y) <= 2 and x1 - x0 == 8 and y1 - y0 == 1
+            rails = [
+                (x0, x1) for x0, y0, x1, y1, _ in vm.rects if 29 <= x0 < 285 and y0 == y and y1 - y0 == 1
             ]
-            assert starts == list(range(30, 283, 12)), starts
+            assert rails == [(30, 283)], rails
     if code == "D":
+        rim = [(a, b) for _, _, r, a, b, w in vm.arcs if r == 196 and 4 < w < 5]
+        assert rim == [(0, 360)], rim
         bars = [
             x0 for x0, y0, x1, y1, _ in vm.rects if 28 <= x0 < 285 and y1 in (336, 337) and x1 - x0 == 10
         ]
@@ -118,25 +142,26 @@ def check_frame(vm, code, t, load=DASHBOARD["power_w"] / DASHBOARD["peak_pwr_w"]
     results = []
     for layer, passes in enumerate(vm.lines.values()):
         image = Image.new("RGB", (310, 100))
-        paths = []
+        echo = layer == 0
+        core = (2.0 if code == "D" else 1.9) if echo else (2.5 if code == "X2" else 2.2)
+        margin = (4.4 if echo else 4.6) if code == "D" else 2.55
+        path = []
         gap = 0
-        for pts, width, alpha in passes:
+        assert len(passes) == (4 if code == "D" else 6)
+        for i, (pts, width, alpha) in enumerate(passes):
             # Isolate one color and include all coverage passes with actual alpha.
             Meter._draw_polyline_rgba(
                 vm, image, [(x, y - 294) for x, y in pts], (255, 255, 255, alpha), width
             )
-            if width < 1.5:
-                if not paths or pts[0][0] < 32:
-                    paths.append([])
-                current = paths[-1]
-                if current:
-                    gap = max(gap, math.dist(current[-1], pts[0]))
-                current.extend(pts[1:] if current else pts)
-        assert len(paths) == (1 if code == "X2" else 2)
-        if len(paths) == 2:
-            delta = np.asarray(paths[1]) - np.asarray(paths[0])
-            assert np.allclose(delta, (0, 0.5), atol=0.0001)
-        path = np.mean(np.asarray(paths), axis=0)
+            if i % 2 == 0:
+                assert math.isclose(width, margin, abs_tol=0.0001)
+                continue
+            assert math.isclose(width, core, abs_tol=0.0001)
+            assert abs(alpha - (0.9 if echo else 1) * 255) < 1
+            assert pts == passes[i - 1][0]
+            if path:
+                gap = max(gap, math.dist(path[-1], pts[0]))
+            path.extend(pts[1:] if path else pts)
         assert gap < 0.001, (code, "join", gap)
         original = expected(code, layer == 0, t, load)
         assert len(path) == len(original)
@@ -144,34 +169,47 @@ def check_frame(vm, code, t, load=DASHBOARD["power_w"] / DASHBOARD["peak_pwr_w"]
         assert max_error < 0.10, (code, layer, t, max_error)
         pixels = np.asarray(image)[:, 32:282, 0] > 0
         coverage = pixels.sum(axis=0)
-        # Every neighboring pair of columns must touch horizontally or diagonally.
+        # Require an edge in common. Corner-only contacts are too fragile.
         touching = pixels[:, :-1] & pixels[:, 1:]
-        touching[1:] |= pixels[1:, :-1] & pixels[:-1, 1:]
-        touching[:-1] |= pixels[:-1, :-1] & pixels[1:, 1:]
         assert coverage.min() > 0 and touching.any(axis=0).all(), (code, layer, t)
         results.append((len(path), int((coverage == 1).sum()), gap, max_error))
     return results
+
+
+def check_e_borders(image):
+    # Check the composited image too. Shading beneath the lamps used to make
+    # two gaps even after the original broken line had been joined.
+    rgb = np.asarray(image, dtype=np.int16)[[0, 1, 2, 477, 478, 479], :, :3]
+    assert rgb.shape == (6, 854, 3)
+    assert rgb[:, :, 1].min() >= 180
+    assert np.abs(np.diff(rgb, axis=1)).max() <= 12
 
 
 def playback(args):
     gear, frames, directory = args
     vm = LineProbe()
     vm.state[SLOTS["secs"]] = SOURCE_TIME - 1 / 60
-    vm.state[SLOTS["face"]] = 4 - 1 / 60
     code = GEARS[gear]
     rows = []
+    spike_error = 0
     sink = (directory / (code + ".rgb")).open("wb") if directory else nullcontext(None)
     with sink as raw:
         for frame in range(frames):
             image = vm.frame(gear)
+            if code == "E":
+                check_e_borders(image)
             t = SOURCE_TIME + frame / 60
             assert abs(vm.value("secs") - t) < 0.0001
             rows.append(check_frame(vm, code, t))
+            if code == "X1":
+                spike_error = max(spike_error, vm.spike_error)
             if raw is not None:
                 raw.write(image.crop((24, 302, 292, 380)).tobytes())
     result = [f"{code:2}  {frames:4} frames   peak cockpit {vm.peak[sdk.PROG_COCKPIT]:5} ops"]
     if code == "X1":
-        result.append("    18 independent spikes in every frame")
+        result.append(
+            f"    18 independent spikes, {frames * 72} Swift vertices, max coordinate error {spike_error:.7f} px"
+        )
     else:
         for j, data in enumerate(np.asarray(rows).transpose(1, 0, 2)):
             name = "main" if j else "echo"
@@ -180,7 +218,11 @@ def playback(args):
                 f"max joint delta {data[:, 2].max():.7f} px, max sample error {data[:, 3].max():.6f} px"
             )
     if code == "X2":
-        result.append("    Two independent 8-on / 4-off limit rails in every frame")
+        result.append("    Two solid limit rails at x=30..282 in every frame")
+    if code == "E":
+        result.append("    Both 854 px borders continuous after lamp shading in every frame")
+    if code == "D":
+        result.append("    One 360 degree rim at radius 196 in every frame")
     return "\n".join(result)
 
 
@@ -207,7 +249,7 @@ def main():
         details = [
             f"NTM SHA256  {digest}",
             "854 x 480   48 km/h   1850 W   SOC 86%   60 Hz input / 7 s per gear",
-            "Every SDK frame rendered. Single-layer coverage at x=32..281, 8-connected, no blank columns.",
+            "Every SDK frame rendered. Single-layer coverage at x=32..281, adjacent columns share pixels.",
             "Samples evaluated against Swift phase/envelope for E, D, S and X2.",
             "X1 checks individual spike geometry. No real firmware timing inferred.",
             "",

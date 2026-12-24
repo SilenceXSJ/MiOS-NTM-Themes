@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """The drive deck, battery pocket and footer from EVATheme.swift (lines 2622–3522)."""
 
 import math
@@ -22,6 +22,7 @@ from original import (
     WX,
 )
 from stage import BRAKE, ENTER, IRIS, T
+from x1 import panel
 
 from shared.scene import clamp, cos, floor, sin
 from shared.scene import ext as X
@@ -327,12 +328,12 @@ def oscilloscope(k, g, x, y, w, h, load, dim=False):
     if g == 3:
         k.line(x, y, x + w, y, c, 1.4, 0.24)
     if g == 6:
-        # The two limiter rails alone use Swift's [8,4] dash pattern.
+        # Keep the original Swift limiter positions and clipping. Cover the
+        # complete span once so the last fractional pixel is not lost.
         k.clip(x, y - h / 2, w, h)
         for sign in (-1, 1):
             yy = y + sign * 0.34 * h
-            with k.repeat(math.ceil(w / 12)) as i:
-                k.rect(x + i * 12, yy - 0.75, 8, 1.5, c, 0.70)
+            k.rect(x, yy - 0.75, math.ceil(w), 1.5, c, 0.70)
         k.unclip()
 
     steps = (48 if g == 6 else 40) if dim else (80 if g == 3 else 96)
@@ -365,7 +366,7 @@ def oscilloscope(k, g, x, y, w, h, load, dim=False):
             scale = k.let(4, frequency)
             phase = k.let(2, phase / scale)
 
-        def point(index, dy):
+        def point(index):
             env = sin(index, math.pi / steps)
             if g == 3:
                 carrier = (cos if echo else sin)(phase + index, frequency)
@@ -379,23 +380,25 @@ def oscilloscope(k, g, x, y, w, h, load, dim=False):
                     * (h * (0.42 if g == 4 else 0.23) * (0.88 if echo else 1))
                     * sin(phase + index, frequency)
                 )
-            return x + index * (w / steps), y + dy + value
+            return x + index * (w / steps), y + value
 
-        # Cover both sides of a subpixel centreline. Two closely spaced narrow
-        # strokes plus a translucent shoulder avoid the integer 2px stair-steps.
-        # Keep X2's sharp transitions at their actual vertices.
-        if g == 6 or dim:
-            k.trace(
-                steps,
-                lambda i: point(i, 0),
-                [(ink, 3, 0.52 if echo else 0.73), (ink, 1.4, 0.90 if echo else 1)],
-            )
+        # evaOscilloscope and evaScope use one centreline per signal. D's
+        # translucent halo uses exactly the same vertices as the bright stroke.
+        if g == 3:
+            layers = [
+                (ink, 4.4 if echo else 4.6, 0.28),
+                (ink, 2.0 if echo else 2.2, 0.90 if echo else 1),
+            ]
         else:
-            for dy in (-0.25, 0.25):
-                layers = [(ink, 3, 0.245 if echo else 0.32), (ink, 1.35, 0.74 if echo else 0.89)]
-                if g == 3:
-                    layers.insert(0, (ink, 4.4 if echo else 4.6, 0.15))
-                k.trace(steps, lambda i: point(i, dy), layers)
+            # The stock integer preview rounds 1.9–2.5 to a two-pixel
+            # brush, which collapses to one pixel on shallow diagonals.
+            # A faint edge on the same path keeps coverage stable, without
+            # displacing the centreline or changing the bright pen width.
+            layers = [
+                (ink, 2.55, 0.18),
+                (ink, 1.9 if echo else (2.5 if g == 6 else 2.2), 0.90 if echo else 1),
+            ]
+        k.trace(steps, point, layers)
 
 
 def spectrum(k, g, x, w, load):
@@ -529,25 +532,28 @@ def battery(k, g):
                     k.poly(pts, xx, box.y, ink, a=0.20 + 0.76 * on)
 
 
-def instruments(k, g, boot=False):
+def instruments(k, g):
     # Locals 0/2/4/5 are scratch below. Stage and nitro run before this block.
     k.view("drive")
     k.let(4, clamp(PALETTES[GEARS[g]]["syncBase"] * 0.78 + 0.18 * E("speedFrac") + 0.19 * E("demand")))
-    header_track(k, g, IRIS)
-    load = k.let(1, clamp(E("demand") + clamp(-R("POWER_W") / 1200)))
-    gauge(k, g, load)
-    speed(k, g)
-    load_text(k, g)
+    with panel(k, g, 157, 214):
+        header_track(k, g, IRIS)
+        load = k.let(1, clamp(E("demand") + clamp(-R("POWER_W") / 1200)))
+        gauge(k, g, load)
+        speed(k, g)
+        load_text(k, g)
     k.let(5, IRIS)
-    if boot or g == 5:
-        auxiliary(k, g, ENTER, load)
+    if g == 5:
+        with panel(k, g, 150, 348):
+            auxiliary(k, g, ENTER, load)
     else:
         with k.when(E("paint"), "==", 0):
             auxiliary(k, g, ENTER, load)
         with k.when(E("paint"), "==", 1):
             auxiliary(k, g, ENTER, load, dim=True)
     k.view("power")
-    battery(k, g)
+    with panel(k, g, 741, 340):
+        battery(k, g)
     k.view()
 
 

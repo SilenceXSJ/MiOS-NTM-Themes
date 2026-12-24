@@ -1,0 +1,7 @@
+NTM SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
+Swift 854x480 and NTM 854x480. Time 41404.76 s, speed 48 km/h, power 1850 W, SOC 86%.
+X1 violet/lime silhouette IoU, x 30..283, y 319..374, identical thresholds for all three images.
+This is a single-frame measurement in the simulator, not a hardware result.
+Swift mask 3885 px
+SDK Pillow mask 4378 px, IoU 0.881375
+SDK with Skia vectors mask 3872 px, IoU 0.982873

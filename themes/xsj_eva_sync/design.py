@@ -1,10 +1,11 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Palette, font and state definitions for the single bundled dashboard."""
 
 from demo import timeline
 from original import CODES, ECO_ALPHAS, EVA_GREEN, PALETTES, SWIFT, field
+from x1 import power_edge
 
 from shared.scene import Scene, clamp, ease, mix, smooth
 from shared.scene import ext as X
@@ -12,8 +13,8 @@ from shared.scene import reg as R
 from shared.scene import state as E
 
 SLUG = "xsj_eva_sync"
-TITLE = "EVA 五档座舱 · P5"
-VERSION = "0.1.0-preview.5"
+TITLE = "EVA 五档座舱 · P8"
+VERSION = "0.1.0-preview.8"
 TIMINGS = {
     "UNLOCK": 0.86,
     "SHIFT": float(field(SWIFT, r"let duration = ([0-9.]+) // Match")),
@@ -168,6 +169,54 @@ SLOT_NAMES = "init last target stage base direction run secs demand regen return
 SLOTS = {name: i for i, name in enumerate(SLOT_NAMES)}
 
 
+def boot_state():
+    """Prefer a live gear, then a retained NTM selection, finally E on cold P/H.
+
+    The Kit's boot callback has no engine object or previous state. Its
+    temporary slots always start at zero. Never retain state in JS globals.
+    """
+    k = Scene()
+    gear = k.let(0, clamp(E("target"), 2, 6))
+    with k.when(R("GEAR_ID"), ">=", 1):
+        with k.when(R("GEAR_ID"), "<=", 6):
+            k.let(0, clamp(R("GEAR_ID"), 2, 6))
+    # Advance the visible part of boot up to t=0, the first cockpit pose.
+    # Both the stateless Kit boot callback and the package use this clock.
+    secs = R("BOOT_TIME") - TIMINGS["BOOT"]
+    demand = clamp(R("POWER_W") / clamp(R("PEAK_PWR_W"), 1800, 150000))
+    speed = clamp(R("SPEED") / 80)
+    values = dict(
+        secs=secs,
+        run=(secs * (0.17 + speed * 0.75 + demand * 0.35)) % 1,
+        last=gear,
+        source=gear,
+        target=gear,
+        stage=gear,
+        base=gear,
+        gearLabel=gear,
+        shift=1,
+        direction=1,
+        launch=1,
+        ready=R("READY"),
+        plug=R("CHARGING"),
+        demand=demand,
+        speedFrac=speed,
+        menu=1 - R("READY"),
+        pos=R("DOCK_CURSOR"),
+        cursor=R("DOCK_CURSOR"),
+        start=R("DOCK_CURSOR"),
+        move=1,
+    )
+    # Kept local in the Kit. On NTM leave init at zero for the first engine step.
+    for name in SLOT_NAMES:
+        k.op("seed", name, values.get(name, 0))
+    with k.when(R("READY"), "<", 0.5):
+        k.op("seed", "gearLabel", 0)
+        with k.when(R("HILL_HOLD_TAG"), "==", 1):
+            k.op("seed", "gearLabel", 10)
+    return k
+
+
 def engine():
     k = Scene()
     dt = clamp(R("DT"), 0, 0.1)
@@ -181,11 +230,17 @@ def engine():
     with k.when(R("GEAR_ID"), ">=", 1):
         with k.when(R("GEAR_ID"), "<=", 6):
             k.save("gearLabel", clamp(R("GEAR_ID"), 2, 6))
-    k.save("target", 3)
-    with k.when(R("READY"), ">", 0.5):
-        with k.when(E("gearLabel"), ">", 0):
+    # P/H reports GEAR_ID=0. Keep the selected driving scene independently
+    # of the status label, including across the end of the startup program.
+    with k.when(E("target"), "<", 2):
+        k.save("target", 2)
+    with k.when(E("gearLabel"), ">", 0):
+        with k.when(R("READY") + (1 - first), ">", 0.5):
             k.save("target", E("gearLabel"))
     with k.when(first, "==", 0):
+        with k.when(E("secs"), "<", 0):
+            k.save("secs", 0)
+            k.save("run", 0)
         for name, val in dict(
             last=E("target"),
             source=E("target"),
@@ -263,10 +318,7 @@ def engine():
     k.save("speedFrac", clamp(R("SPEED") / 80))
     k.save("run", (E("run") + dt * (0.17 + E("speedFrac") * 0.75 + E("demand") * 0.35)) % 1.0)
     k.save("secs", (E("secs") + dt) % 86400.0)
-    k.save("face", (E("face") + dt) % 5.0)
-    with k.when(E("stage"), "==", 5):
-        with k.when(E("shift"), "<", 0.82):
-            k.save("face", 0)
+    power_edge(k, dt)
     with k.when(R("POWER_W"), "<", -60):
         k.save("regen", 1)
     with k.when(R("POWER_W"), ">", -30):

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Use the SDK's own review sequence, followed by five driving stages."""
 
 import re
@@ -15,7 +15,11 @@ EVENTS = [
     [79, "gear", 3],
     [81, "gear", 4],
     [83, "gear", 5],
+    # Hold real simulated output through the X1 wind-up. The cockpit
+    # reads power/peak only, never this button as a trigger.
+    [83, "nitro", 1],
     [87.7, "gear", 6],
+    [87.7, "nitro", 0],
     [90, "popup", "warn"],
     [91.5, "wheel", "ok"],
     [92, "popup", "crit"],
@@ -56,7 +60,9 @@ EXTRA = [
     [83.46, "X1 / 封印"],
     [84.12, "X1 / 落地"],
     [86.31, "X1 / 抬头"],
-    [87.49, "X1 / 回落"],
+    [86.83, "X1 / 震屏"],
+    [86.96, "X1 / 波前"],
+    [87.49, "X1 / 四波"],
     [88.15, "X2 / 斩线"],
     [89.5, "X2 / 释放"],
     [91, "胎压警告"],

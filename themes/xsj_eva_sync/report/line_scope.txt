@@ -1,0 +1,13 @@
+Reference SHA256  0a57fa945df9bb7f716eed28949f0e1933d6a6eee06b0607d5210dffc0a43a3f  986944 B
+Candidate SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847  992632 B
+Identical 64 sprites, 8 fonts, 126 colors and string contents.
+SDK 854x480, 22 directed pairs including A/E x 72 steps plus 98 samples.
+Compared 1682 frames. Unexpected non-stroke or state differences 0.
+Matched 1199631 ordered segments, arcs, scope chunks and RGB values independently of stroke width and alpha.
+Tolerance 0.001 px. Compare segments in order, collapse identical D octagon passes and compare wave centres.
+Arc cap type ignored for the four rotating D highlights only.
+Non-stroke RGB differed in 264 frames, all confined to the X2 portrait clip.
+Menus start in D then park. Four boot intro samples compared by pixel and path, no boot state comparison.
+Only P7's cyclic face clock aligned to closed jaw. P8 must be idle or within one tick of qualification.
+All 31 other state slots compared outside boot. X1 motion checked separately in x1_power.txt.
+The new boot ending and stationary X2 planes are independently checked in parking.txt.

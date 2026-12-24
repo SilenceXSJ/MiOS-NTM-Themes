@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Generate plain Kit functions. The page contains neither a firmware VM nor a mock screenshot."""
 
 import base64
@@ -10,7 +10,7 @@ import json
 from PIL import Image
 
 from .native import code
-from .scene import Expr
+from .scene import LOCAL_COUNT, Expr
 
 
 def quote(x):
@@ -52,9 +52,13 @@ def js(x):
         return f"Math.sin({a}*{js(q[1])} + {js(q[2])})"
     if op == "clamp":
         return f"Math.min({js(q[2])},Math.max({a},{js(q[1])}))"
-    return {"ease": "NTM.eo4", "smooth": "NTM.smooth", "floor": "Math.floor", "abs": "Math.abs"}[
-        op
-    ] + f"({a})"
+    return {
+        "ease": "NTM.eo4",
+        "smooth": "NTM.smooth",
+        "floor": "Math.floor",
+        "abs": "Math.abs",
+        "sqrt": "Math.sqrt",
+    }[op] + f"({a})"
 
 
 def statements(ops, polys, level=1, depth=0):
@@ -103,6 +107,8 @@ def statements(ops, polys, level=1, depth=0):
             s = f"K.path(points,{js(p[0])},{{fill:true,alpha:{js(p[1])}}});"
         elif op == "stroke":
             s = f"K.path(points,{js(p[0])},{{lw:{js(p[1])},alpha:{js(p[2])}}});"
+        elif op == "seed":
+            s = f"E.{p[0]}={js(p[1])};"
         elif op == "save":
             s = f"E.{p[0]}={js(p[1])}; S.set('{p[0]}',E.{p[0]}); S._calls++;"
         elif op == "let":
@@ -145,6 +151,8 @@ def statements(ops, polys, level=1, depth=0):
             # array allocation on every draw. The NTM already shares its pool.
             name = polys.setdefault(pts, f"p{len(polys)}")
             s = f"K.poly({js(name)},{js(x)},{js(y)},{js(c)},{{sx:{js(sx)},sy:{js(sy)},ang:{js(angle)},mode:{mode},lw:{w},alpha:{js(alpha)}}});"
+        elif op in ("arc_butt", "line_butt"):
+            s = "K." + op.removesuffix("_butt") + "(" + ",".join(map(js, p)) + ",{cap:'butt'});"
         elif op == "diag":
             x, y, w, h, step, c, t = p
             s = f"K.diag({y},{h},{step},{js(c)},{js(t)},{{x0:{x},x1:{x + w}}});"
@@ -205,15 +213,21 @@ def functions(scenes, slots, layout, polys):
                 ]
             )
         elif name == "boot":
+            # The SDK exposes no engine slots to boot. Treat this callback
+            # like an NTM cold start and keep its drawing inputs local.
             lines.append(
-                "const boot = (function boot(K,R,V) {\n  const E={face:0,demand:0,speedFrac:0,stage:3,shift:1,gearLabel:0,plug:0};"
+                "const boot = (function boot(K,R,V) {\n  const E={"
+                + ",".join(f"{k}:0" for k in slots)
+                + "};"
             )
         else:
             lines.append(f"const {name} = (function {name}(K,R,E,V) {{")
-        lines.append("  let dx=0, r0=0, r1=0, r2=0, r3=0, r4=0, r5=0;")
+        lines.append("  let dx=0," + ",".join(f"r{i}=0" for i in range(LOCAL_COUNT)) + ";")
         lines.extend(statements(scene.ops, polys))
         if name == "engine":
             lines.append("  return E;")
+        elif name == "boot":
+            lines.append("  cockpit(K,R,E,V);")
         lines.append("});")
     return "\n".join(lines)
 
@@ -239,9 +253,11 @@ def write_page(root, spec, scenes, slots, layout, masks):
     spec = dict(
         spec, sprites=sprite_sources(masks), polys={name: points for points, name in polys.items()}
     )
-    (root / "prototype.js").write_text(body + "\n", encoding="utf-8")
+    notice = "// Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.\n"
+    (root / "prototype.js").write_text(notice + body + "\n", encoding="utf-8")
     (root / "tokens.js").write_text(
-        "// Generated for offline review. No network access required.\nconst THEME_SPEC="
+        notice
+        + "// Generated for offline review. No network access required.\nconst THEME_SPEC="
         + quote(spec)
         + ";\n",
         encoding="utf-8",

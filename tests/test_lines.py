@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Distinguish contour continuity from intentional negative space in the NTM itself."""
 
 import math
@@ -8,16 +8,15 @@ from collections import Counter
 
 import numpy as np
 import pytest
-from check_lines import LineProbe, check_frame
-from dashboard import SLOTS
+from check_lines import LineProbe, check_e_borders, check_frame
+from dashboard import DASHBOARD, SLOTS
 from design import GEARS
 from preview import SOURCE_TIME
 
 
-def probe(gear, *, face=4.0, **fields):
+def probe(gear, *, clock=SOURCE_TIME, **fields):
     vm = LineProbe()
-    vm.state[SLOTS["secs"]] = SOURCE_TIME - 1 / 60
-    vm.state[SLOTS["face"]] = face - 1 / 60
+    vm.state[SLOTS["secs"]] = clock - 1 / 60
     vm.frame(gear, **fields)
     return vm
 
@@ -38,10 +37,61 @@ def test_lines_at_rest_regen_and_peak_power(gear, speed, watts, soc, boost, load
     vm = LineProbe()
     t = SOURCE_TIME + offset
     vm.state[SLOTS["secs"]] = t - 1 / 60
-    vm.state[SLOTS["face"]] = 4 - 1 / 60
     vm.frame(gear, speed=speed, power_w=watts, bat_pct=soc, nitro_act=boost)
     rows = check_frame(vm, GEARS[max(2, gear)], t, load=load)
     assert all(single_columns == 0 for _, single_columns, _, _ in rows)
+
+
+@pytest.mark.parametrize("gear", [1, 2])
+def test_e_edges_are_unbroken_and_keep_opposing_motion(gear):
+    vm = LineProbe()
+    samples = []
+    for sec in (0.0, 1.0, 2.0, 4.24):
+        vm.state[SLOTS["secs"]] = sec
+        frame = vm.frame(gear, turn_l=1, hazard=1)
+        check_e_borders(frame)
+        samples.append(np.asarray(frame, dtype=np.int16)[[0, -1], :, 1])
+    for row, offset in enumerate((8, -8)):
+        delta = np.roll(samples[0][row], offset) - samples[1][row]
+        assert np.abs(delta[20:-20]).mean() < 1
+        assert np.abs(samples[0][row] - samples[1][row]).mean() > 2
+
+
+def test_e_all_sixteen_liquid_lines_share_their_midpoint():
+    vm = probe(2)
+    parts = [p for p, w, closed, _ in vm.outlines if len(p) == 37 and w >= 1.5 and not closed]
+    assert len(parts) == 32
+    for left, right in zip(parts[::2], parts[1::2], strict=True):
+        assert left[-1] == right[0]
+        assert left[0][0] < 0 and right[-1][0] >= 854
+
+
+@pytest.mark.parametrize("gear", range(2, 7))
+def test_oblique_hairlines_have_continuous_coverage(gear):
+    # A bright 1 px highlight can follow a continuous core. An isolated 1 px
+    # diagonal often touches only at the pixel corners in the SDK renderer.
+    vm = probe(6 if gear != 6 else 5)
+    for step in range(72):
+        if step % 4:
+            vm.step(dict(DASHBOARD, gear_id=gear))
+            continue
+        vm.frame(gear)
+        check_paths(vm)
+    check_paths(probe(gear, clock=2.86, nitro_act=1, hazard=1))
+
+
+def check_paths(vm):
+    widths = {}
+    for pts, w, closed, col in vm.outlines:
+        if col[-1] > 2:
+            key = tuple(pts), closed
+            widths[key] = max(w, widths.get(key, 0))
+    for (pts, closed), width in widths.items():
+        if width < 1.5:
+            path = pts + pts[:1] if closed else pts
+            assert all(
+                abs(x - u) < 0.001 or abs(y - v) < 0.001 for (x, y), (u, v) in zip(path, path[1:])
+            ), (width, pts)
 
 
 @pytest.mark.parametrize("power", [1850, -950])
@@ -61,8 +111,14 @@ def test_chamber_has_two_flanges_and_open_pipes(power):
     )
     pipes = [p for p, w, closed, col in vm.outlines if not closed and len(p) == 5 and 6 < w < 7]
     assert len(pipes) == 2
+    cores = [
+        p
+        for p, w, closed, col in vm.outlines
+        if len(p) == 2 and not closed and 2 < w < 2.5 and col[-1] > 2
+    ]
     for pipe in pipes:
-        assert any(p == pipe and 2 < w < 2.5 and col[-1] > 0 for p, w, _, col in vm.outlines)
+        for a, b in zip(pipe, pipe[1:]):
+            assert any(math.dist(a, p) < 0.001 and math.dist(b, q) < 0.001 for p, q in cores)
     marks = {
         tuple(pts) for pts, w, _, col in vm.outlines if len(pts) == 2 and 1.43 < w < 1.47 and col[-1] > 0
     }
@@ -77,9 +133,12 @@ def test_chamber_has_two_flanges_and_open_pipes(power):
     assert len(surfaces) == 2
 
 
-def test_d_reticle_preserves_angular_gaps():
-    vm = probe(3)
+@pytest.mark.parametrize("clock", [0.4, 2.86, 4.0])
+def test_d_reticle_has_solid_rim_and_rotating_highlights(clock):
+    vm = probe(3, clock=clock)
     arcs = [(a, b) for x, y, r, a, b, w in vm.arcs if r == 196 and 4 < w < 5]
+    assert arcs == [(0, 360)]
+    arcs = [(a, b) for x, y, r, a, b, w in vm.arcs if r == 196 and w == 10]
     assert len(arcs) == 4
     assert np.allclose([b - a for a, b in arcs], 52)
     assert np.allclose(np.diff([a for a, b in arcs]), 90)
@@ -105,7 +164,10 @@ def test_s_two_open_brackets(speed):
 
 
 def test_x1_ridge_scale_and_roar():
-    vm = probe(5, face=2.86)
+    vm = LineProbe()
+    for _ in range(186):
+        vm.step(dict(DASHBOARD, gear_id=5, power_w=3200))
+    vm.frame(5, power_w=3200)
     assert len([p for p, w, closed, _ in vm.outlines if len(p) == 17 and not closed]) == 1
     assert (
         len(
@@ -121,19 +183,25 @@ def test_x1_ridge_scale_and_roar():
         )
         == 22
     )
-    # At +0.50s all four pulses are active. Only the leading contours close.
+    # At +0.50s all four crests and their inner highlights are continuous.
     crests = [p for p, w, closed, _ in vm.outlines if len(p) == 48 and closed and 2.6 < w < 2.7]
     assert len(crests) == 4
     slips = [p for p, w, closed, _ in vm.outlines if 3 <= len(p) <= 5 and not closed and 1.89 < w < 1.91]
-    assert len(slips) == 28
+    assert not slips
+    rims = [p for p, w, closed, _ in vm.outlines if len(p) == 48 and closed and 1.89 < w < 1.91]
+    assert len(rims) == 4
 
 
 def test_x2_glow_and_core_follow_the_same_four_separate_arcs():
     vm = probe(6)
-    cores = [pts for pts, w, closed, _ in vm.outlines if len(pts) == 7 and not closed and 2 < w < 2.5]
+    cores = [
+        pts for pts, w, closed, _ in vm.outlines if len(pts) == 2 and not closed and 2.24 < w < 2.26
+    ]
     halo = [pts for pts, w, closed, _ in vm.outlines if len(pts) == 7 and not closed and 5 < w < 6]
-    assert len(cores) == 4 and cores == halo
-    assert all(math.dist(a[-1], b[0]) > 50 for a, b in zip(cores, cores[1:]))
+    expected = [edge for arc in halo for edge in zip(arc, arc[1:])]
+    assert len(halo) == 4 and len(cores) == 24
+    np.testing.assert_allclose(cores, expected, atol=0.001, rtol=0)
+    assert all(math.dist(a[-1], b[0]) > 50 for a, b in zip(halo, halo[1:]))
 
 
 def test_e_shift_foam_is_one_continuous_wave_with_glow():

@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Copyright (c) 2026 SilenceXSJ. SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ntm-sha256" content="@SHA@">
+<title>EVA · 原型与安装包同帧对照</title>
+<style>
+:root{color-scheme:dark;--ink:#aaf3de;--secondary:#a4b0c2;--line:#2e3d4d}
+*{box-sizing:border-box}
+body{background:#0b1016;color:#eef2f8;margin:0;font:15px/1.55 -apple-system,"PingFang SC",sans-serif}
+main{max-width:1560px;margin:0 auto;padding:clamp(14px,3.4vw,54px)}
+header,.bar,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.bar,footer{justify-content:space-between}
+h1{font-size:clamp(19px,2.3vw,28px);margin:.1em 0;font-weight:650}
+h2{margin:0;font-size:15px;font-weight:600}
+small,footer,p{font-size:13px;color:var(--secondary)}
+output{font:12px/1.6 ui-monospace,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+p{margin:.55em 0}
+a{color:var(--ink);text-decoration:none}
+.bar{border-top:1px solid var(--line);padding:20px 0 16px;margin-top:22px}
+nav{gap:7px}
+button{font:inherit;color:inherit;cursor:pointer;line-height:1.2;background:#141f29;border:1px solid #324255;border-radius:7px;padding:9px 14px}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#051413;font-weight:650}
+#gears button{min-width:50px;font-weight:650}
+#areas button{font-size:13px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:8px 0 14px}
+figure{min-width:0;margin:0}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.view{overflow:hidden;position:relative;outline:1px solid var(--line);background:#06090e;border-radius:5px}
+.view img{position:absolute;display:block;height:auto;max-width:none}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+#note{color:#d5dfeb}
+#back[hidden]{display:none}
+@media(max-width:880px){.photos{grid-template-columns:1fr}.bar{margin-top:14px;padding-top:15px}button{padding:8px 10px}#gears button{min-width:44px}footer{gap:7px;margin:18px 0}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>EVA <span style="color:#70859a">/</span> 原型与安装包同帧对照</h1><a id="back" href="/" hidden>在模拟器复现这一帧 ↗</a></header>
+<p>5 寸仪表　854 × 480　 ·　48 km/h　 ·　1,850 W　 ·　电量 86%</p>
+<div class="bar"><nav id="gears" aria-label="档位"></nav><nav id="areas" aria-label="查看区域"></nav></div>
+<section class="photos">
+<figure><figcaption><h2>Swift 原型</h2><small>NinebotDash · EVA</small></figcaption>
+<div class="view"><img id="swift" alt="Swift 原型渲染"></div></figure>
+<figure><figcaption><h2>安装包模拟</h2><small>SDK 执行 · Skia 矢量绘制</small></figcaption>
+<div class="view"><img id="ntm" alt="NTM 安装包矢量模拟"></div></figure>
+</section>
+<p id="note" aria-live="polite"></p>
+<p>两侧锁定在同一时刻。切换区域只改变观察范围。安装包模拟未连接车辆。</p>
+<footer><output id="bounds"></output><span title="@SHA@">xsj_eva_sync.ntm　·　SHA-256 <code id="hash"></code></span></footer>
+</main>
+<script>
+const frames=@FRAMES@;
+const wave=[24,302,268,78];
+const areas={
+ E:{双波:wave,左侧导管:[287,55,156,254],右侧导管:[524,55,156,254],电量条:[630,380,210,31]},
+ D:{雷达外圈:[232,20,468,205],右侧刻度:[572,96,110,233],频谱与双波:wave},
+ S:{左肩与金线:[295,43,165,240],右肩与金线:[478,43,162,240],导向箭头:[277,203,139,171],双波:wave},
+ X1:{'18 根尖柱':wave,左桁架:[287,86,120,235],右桁架:[535,90,120,323],翼线:[422,58,241,162],放射线:[617,24,230,166]},
+ X2:{左侧电弧:[290,61,146,223],右侧桁架:[521,220,144,201],放射线:[608,47,147,175],限位与波线:wave}
+};
+const notes={
+ E:'导管的转角和肩部轮廓沿用原型。上下边线按要求连成实线。',
+ D:'外圈已连成完整圆周。72 根刻度及 4 段旋转高光保持分开。',
+ S:'肩甲和进气口由原型顶点连成。下方的导向箭头彼此独立。',
+ X1:'原型中每根尖柱顶部向右偏移柱高的 24%，顶宽占间距的 47%，底宽占 68%，右上角低 9% 柱高。',
+ X2:'原型电弧每道有 7 个顶点。下方两条限位线按要求画成实线。'
+};
+const $=id=>document.getElementById(id);
+function buttons(id, labels, action){
+ $(id).replaceChildren(...labels.map(label=>{
+   const b=document.createElement('button');
+   b.textContent=label;
+   b.onclick=()=>action(label);
+   return b;
+ }));
+}
+function mark(id,label){
+ for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===label));
+}
+function select(gear){
+ mark('gears',gear);
+ $('back').href='/#'+gear;
+ $('swift').src=frames[gear][0];
+ $('ntm').src=frames[gear][1];
+ $('note').textContent=notes[gear];
+ const views={...areas[gear],全屏:[0,0,854,480]};
+ function zoom(label){
+  mark('areas',label);
+  const [x,y,w,h]=views[label];
+  for(const pic of document.querySelectorAll('.view img')){
+   pic.parentElement.style.aspectRatio=w+' / '+h;
+   Object.assign(pic.style,{left:-x*100/w+'%',top:-y*100/h+'%',width:854*100/w+'%'});
+  }
+  $('bounds').value=gear+'  /  '+w+' × '+h+' px　·　t = 41404.76 s';
+ }
+ buttons('areas',Object.keys(views),zoom);
+ zoom(Object.keys(views)[0]);
+}
+$('hash').textContent=document.querySelector('meta[name="ntm-sha256"]').content.slice(0,12);
+$('back').hidden=location.protocol!=='http:';
+buttons('gears',Object.keys(areas),select);
+select('X1');
+</script>
+</body>
+</html>

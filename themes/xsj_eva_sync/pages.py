@@ -1,55 +1,15 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Host-facing programs for the single EVA theme. All readings come from MiOS."""
 
-from cockpit import background, dock, header, instruments
+from cockpit import background, header
 from design import GEAR_LABELS
-from stage import stage
 
 from shared.scene import Scene, clamp, ramp, wave
 from shared.scene import ext as X
 from shared.scene import reg as R
 from shared.scene import state as E
-
-
-def boot(art):
-    k = Scene()
-    t = R("BOOT_TIME")
-    k.let(0, t)
-    k.let(1, t * 0.22)
-    for i in (2, 3, 4):
-        k.let(i, 0)
-    k.let(5, 1)
-    with k.when(t, "<", 1.86):
-        background(k)
-        rise = ramp(t, 0, 0.53)
-        p = ramp(t, 0.38, 1.7)
-        k.glow(427, 237, 200, "ACCENT", 0.28 * rise)
-        k.line(427 - rise * 379, 242, 427 + rise * 379, 242, "ACCENT", 3, 1 - p)
-        k.arc(427, 242, 138, -90, -90 + 359.5 * rise, "ACCENT", 2, rise)
-        k.arc(427, 242, 154, -90, -90 + 359.5 * p, "ACCENT_2", 6, p)
-        k.xform(0, 18 * (1 - rise), rise)
-        k.text(4, 427, 209, "EVA", "INK", 1)
-        k.text(1, 427, 269, "NERV   /   SYNCHRONIZATION", "ACCENT", 1)
-        k.fmt(2, 427, 313, "PCT_INT", p * 100, "ACCENT_2", 1)
-        k.reset()
-        k.rect(95, 102 + 268 * p, 664, 2, "ACCENT_2", p * (1 - p) * 4)
-        with k.when(R("SPEED"), ">", 0.1):
-            k.fmt(3, 30, 420, "KMH_INT", R("SPEED"))
-    with k.when(t, ">=", 1.86):
-        k.let(0, 0)
-        k.let(1, 0)
-        stage(k, art, 3, True, boot=True)
-        instruments(k, 3, boot=True)
-        header(k, boot=True)
-        with k.when(R("READY"), "<", 0.5):
-            dock(k, static=True)
-        with k.when(t, "<", 2.32):
-            k.rect(0, 0, 854, 480, "DEEP", 1 - ramp(t, 1.86, 2.32))
-    with k.when(t, "<", 1.86):
-        k.rect(0, 40, 854, 366, "DEEP", ramp(t, 1.64, 1.86))
-    return k
 
 
 def charge():
@@ -63,7 +23,7 @@ def charge():
     k.glow(240, 257, 192, "MINT", 0.15)
     k.arc(240, 250, 148, 132, 408, "LINE", 9)
     k.arc(240, 250, 148, 132, 132 + 276 * pct, "MINT", 9)
-    k.arc(240, 250, 135, 132, 408, "MINT", 1, 0.45)
+    k.arc(240, 250, 135, 132, 408, "MINT", 1.55, 0.29)
     with k.when(R("CHARGE_FULL"), "<", 0.5):
         k.arc(240, 250, 161, 132 + 254 * pace, 154 + 254 * pace, "ICE", 2, 4 * pace * (1 - pace))
         k.text(2, 240, 318, "充电中", "MINT", 1)

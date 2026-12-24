@@ -1,15 +1,16 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """EVA portrait, fixed impact geometry and articulated 01 release."""
 
 import math
 import re
 
 from design import GEARS, colors
-from hardware import backdrop, gantry
+from hardware import gantry
 from original import DECK, E_BOB, FOOT, PALETTES, RECTS, TOP, WX, field, section, shinji_offset
 from portrait_atlas import draw_groups
+from x1 import END_SEC, RELEASE_AT, WAVE_START, face_phase, launch_point
 
 from shared.scene import clamp, cos, ease, floor, local, ramp, sin, smooth
 from shared.scene import state as E
@@ -77,13 +78,13 @@ def cracks(k, x, y, compact):
                 a = [(u, v - 0.16 * w) for u, v, w in stops]
                 b = [(u, v + 1.08 * w) for u, v, w in reversed(stops)]
                 k.poly(a + b, xx, yy, "DEEP", sx, sy, a=0.94 * scale)
-                k.poly(a, xx, yy - 0.8, "ROCK", sx, sy, mode=2, w=1.2, a=0.59 * scale)
+                k.poly(a, xx, yy - 0.8, "ROCK", sx, sy, mode=2, w=1.55, a=0.46 * scale)
                 k.poly(b, xx, yy + 1.3, "SHADE", sx, sy, mode=2, w=2.5, a=0.94)
             for ids, lift, tone in plates:
                 p = [verts[int(index)] for index in ids.split(",")]
                 top = [(u * 1.8, v - float(lift) * 0.53) for u, v in p]
                 k.poly(top, xx, yy, ("SHADE", "STONE", "ROCK")[int(tone)], sx, sy, a=0.9 * scale)
-                k.poly(top, xx, yy, "DEEP", sx, sy, mode=1, w=1, a=0.82)
+                k.poly(top, xx, yy, "DEEP", sx, sy, mode=1, w=1.55, a=0.53)
         k.polyline(
             [(411, 380), (429, 365), (423, 355), (444, 350), (448, 339), (464, 325), (461, 314)],
             "DEEP",
@@ -96,16 +97,19 @@ def cracks(k, x, y, compact):
         )
         if not compact:
             k.unclip()
-            q = clamp(E("face") / 0.56)
+            # Measurement-only progressive impact. Share both terms so the
+            # four line coordinates fit alongside the three camera registers.
+            q = k.let(4, clamp(E("face") / 0.56))
+            arc = k.let(5, 4 * q * (1 - q))
             with k.when(q, "<", 1):
                 for i in range(10):
                     dx = (-1) ** i * (22 + i * 11)
                     h = 9 + (i * 13) % 31
                     k.line(
                         407 + dx * q,
-                        386 - 4 * h * q * (1 - q),
+                        386 - h * arc,
                         412 + dx * q,
-                        384 - 4 * h * q * (1 - q),
+                        384 - h * arc,
                         "LIME" if i % 3 == 0 else "PURPLE",
                         1 + (i % 3),
                         1 - q,
@@ -115,8 +119,8 @@ def cracks(k, x, y, compact):
 def face01(k, art, x, y):
     # Direct adaptation of asukaX1FacePose: nape → chin, slight elastic recoil.
     unit = RECTS["X1"].h / 900
-    p = k.let(0, E("face"))
-    rel = p - 2.36
+    p = k.let(0, face_phase())
+    rel = p - RELEASE_AT
     recoil = k.let(1, ramp(rel, 0, 0.08) * (1 - ramp(rel, 0.1, 0.40)))
     voice = k.let(2, sin(clamp(rel, 0, 0.38), math.tau * 17) * (1 - ramp(rel, 0, 0.38)))
     lift = k.let(3, ramp(p, 0.18, 1.66) * (1 - ramp(rel, 0.29, 1.36)) - 0.17 * recoil)
@@ -156,23 +160,32 @@ def face01(k, art, x, y):
     k.reset()
     with k.when(rel, ">", 0):
         with k.when(rel, "<", 1.45):
-            wavefronts(k, x + 96, y + 133, rel)
             k.glow(x + 95, y + 131, 24, "MINT", 1 - clamp(rel / 0.38))
 
 
-def wavefronts(k, x, y, release):
-    """asukaX1Wavefront. Four independent closed crests with seven short slips each."""
+def roar_overlay(k):
+    # Projected crests are in screen space after the full cockpit, clear of
+    # the portrait clip and independent of the short camera impulse.
+    with k.when(E("stage"), "==", 5):
+        with k.when(E("face"), ">", WAVE_START):
+            with k.when(E("face"), "<", END_SEC):
+                wavefronts(k, k.let(0, E("face") - WAVE_START))
+
+
+def wavefronts(k, release):
+    """asukaX1Wavefront. Four independent closed crests, each with a continuous inner highlight."""
     src = section("private let asukaX1Pulses = [", "\n]")
     pulses = re.findall(r"AsukaX1Pulse\(([^)]+)\)", src)
     count = int(
         field(section("private let asukaX1WaveSamples", "private struct AsukaX1Wave"), r"= (\d+)")
     )
     assert len(pulses) == 4 and count == 48
-    extent = math.hypot(max(x, 854 - x), max(y, 480 - y))
     for index, raw in enumerate(pulses):
         delay, duration, weight, span, reach, initial, final, strength = map(
             float, re.findall(r": ([.0-9]+)", raw)
         )
+        x, y = launch_point(delay)
+        extent = math.hypot(max(x, 854 - x), max(y, 480 - y))
         # One Q4 contour per pulse. The radius evolves at runtime, while the
         # small angular ripple is sampled once near the visible leading edge.
         wobble = 1.7 * 0.16 + 1.13 * index
@@ -197,23 +210,10 @@ def wavefronts(k, x, y, release):
                     sx = radius / 64 * (1.04 - 0.04 * travel)
                     sy = radius / 64 * (0.94 + 0.06 * travel)
                     k.poly(contour, x, y, ink, sx, sy, mode=1, w=lw, a=fade * alpha)
-                for i in range(7):
-                    start = (i * 7 + index * 3) % count
-                    u, v = contour[start]
-                    forward = clamp((v - u) * 0.70 / 64)
-                    slip = (contour + contour)[start : start + 3 + i % 3]
-                    scale = (crest - width * (0.20 + 0.12 * (i % 3))) / 64
-                    k.poly(
-                        slip,
-                        x,
-                        y,
-                        "white5",
-                        scale,
-                        scale,
-                        mode=2,
-                        w=1.9,
-                        a=fade * (0.22 + 0.3 * forward),
-                    )
+                # Follow the same 48-vertex wave, reusing the middle of the
+                # three offset radii. Keep the original expansion and falloff.
+                scale = (crest - width * 0.32) / 64
+                k.poly(contour, x, y, "white5", scale, scale, mode=1, w=1.9, a=fade * 0.22)
 
 
 def weapon_light(k, rect, beast):
@@ -294,37 +294,41 @@ def blink(k, g, rect):
             k.poly(pts, px, py, "DARK" if g == 3 else "EYE", unit, unit, mode=2, w=2.2, a=b)
 
 
-def portrait(k, art, g, compact=True, boot=False):
+def portrait(k, art, g, compact=True):
     c, d = colors(g)[:2]
     rect = RECTS[GEARS[g]]
     x, y, w, h = rect.x, rect.y, rect.w, rect.h
     part = ("ae", "d", "s", "x1", "x2")[g - 2]
     k.annotate("portrait_" + str(g))
     radius = h * (0.38 if g == 5 else 0.52)
-    if not boot:
-        radius = radius * (0.3 + 0.7 * clamp((E("shift") - 0.78) / 0.22))
+    radius = radius * (0.3 + 0.7 * clamp((E("shift") - 0.78) / 0.22))
     k.glow(x + w * 0.5, y + h * 0.44, radius, c, 0.24)
     dx = dy = 0
-    if not boot:
-        if g == 5:
-            cracks(k, x, y, compact)
-        elif g == 6:
-            shake = k.let(4, 7 * clamp((0.72 - E("shift")) / 0.56))
-            dx = floor(shake * sin(T, 110) + 0.5)
-            dy = -2.16 * sin(T, math.tau / 3.40) + shake * cos(T, 128)
-        elif g == 4:
-            brace = k.let(4, smooth(0.5 - 0.5 * cos(T, math.tau / 3.8)))
-            effort = k.let(5, 0.62 * brace + 0.38 * E("demand"))
-            dy = shinji_offset(h, effort)
-        elif g == 3:
-            dy = 2.6 * sin(T, 2.4)
-        else:
-            dy = E_BOB * sin(T, 1.05)
+    if g == 5:
+        cracks(k, x, y, compact)
+    elif g == 6:
+        # evaUnit02 scales about its foot. Translating an RLE atlas
+        # instead makes the entire mech float. Keep the stance fixed.
+        # Only evaXSlashShatter has vertical shake, on entry to X2.
+        shake = k.let(4, 0)
+        with k.when(E("target"), "==", 6):
+            with k.when(E("shift"), ">", 0.16):
+                k.let(4, 7 * clamp((0.72 - E("shift")) / 0.56))
+        dx = floor(shake * sin(T, 110) + 0.5)
+        dy = shake * cos(T, 128)
+    elif g == 4:
+        brace = k.let(4, smooth(0.5 - 0.5 * cos(T, math.tau / 3.8)))
+        effort = k.let(5, 0.62 * brace + 0.38 * E("demand"))
+        dy = shinji_offset(h, effort)
+    elif g == 3:
+        dy = 2.6 * sin(T, 2.4)
+    else:
+        dy = E_BOB * sin(T, 1.05)
     # Whole-pixel translation is required for every plane of a tinted atlas.
     dy = floor(dy + 0.5)
     k.xform(dx, dy)
     paint(k, art, part, x, y)
-    if g in (2, 3) and not boot:
+    if g in (2, 3):
         blink(k, g, rect)
     if g == 2:
         light = k.let(4, 0.25 + 0.13 * sin(T, 1.16))
@@ -401,7 +405,7 @@ def watermark(k, g):
     k.reset()
 
 
-def foreground(k, art, g, compact, boot=False):
+def foreground(k, art, g, compact):
     k.view("art")
     if g != 3:
         k.clip(300, TOP, 331, 374)
@@ -410,12 +414,6 @@ def foreground(k, art, g, compact, boot=False):
         k.unclip()
     watermark(k, g)
     k.clip(0 if g == 5 else 289, TOP, 854 if g == 5 else 354, FOOT - TOP)
-    portrait(k, art, g, compact, boot)
+    portrait(k, art, g, compact)
     k.unclip()
     k.view()
-
-
-def stage(k, art, g, compact, boot=False):
-    k.annotate("backplate_" + str(g))
-    backdrop(k, g, boot)
-    foreground(k, art, g, compact, boot)

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Four original underlays. D retains evaBackdrop's honeycomb and calibrated radar."""
 
 import math
@@ -23,7 +23,7 @@ def liquid(k, ink, secondary):
             pts.append((x, 18 + j * 27 + v))
         major = j % 4 == 0
         for part in (pts[:37], pts[36:]):
-            k.polyline(part, ink, 1.7 if major else 1.25, 0.145 if major else 0.095)
+            k.polyline(part, ink, 1.7 if major else 1.55, 0.145 if major else 0.077)
     for x, y, r in (
         (53, 75, 4),
         (81, 308, 5),
@@ -42,9 +42,9 @@ def liquid(k, ink, secondary):
         (798, 251, 5),
         (812, 239, 2),
     ):
-        k.arc(x, y, r, 0, 360, secondary, 1.3, 0.20)
+        k.arc(x, y, r, 0, 360, secondary, 1.55, 0.17)
         if r >= 5:
-            k.arc(x, y, r - 2, 204, 254, secondary, 1.2, 0.27)
+            k.arc(x, y, r - 2, 204, 254, secondary, 1.55, 0.21)
 
 
 def thrust(k, ink):
@@ -52,7 +52,7 @@ def thrust(k, ink):
     with k.repeat(12) as i:
         x = (i - 1) * 82 + 12
         k.poly(guide, x, 0, ink, mode=2, w=1.55, a=0.115)
-        k.poly(guide, x + 13, 0, ink, mode=2, a=0.07)
+        k.poly(guide, x + 13, 0, ink, mode=2, w=1.55, a=0.045)
         with k.when(i % 3, "==", 1):
             k.poly(guide, x, 0, ink, mode=2, w=1.55, a=0.09)
         for j in range(5):
@@ -117,7 +117,7 @@ def restraints(k, ink, hot):
     marks = [(600, 402), (689, 234), (678, 245), (806, 33), (720, 215), (732, 203)]
     with k.repeat(3) as i:
         k.poly(marks, i * 16, 0, ink, a=0.14)
-        k.poly(marks, i * 16, 0, hot, mode=1, w=1.1, a=0.14)
+        k.poly(marks, i * 16, 0, hot, mode=1, w=1.55, a=0.10)
 
 
 def underlay(k, g):

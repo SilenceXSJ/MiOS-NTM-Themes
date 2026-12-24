@@ -1,5 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Observe the SDK VM's actual drawing calls against the Swift equations."""
 
 import io
@@ -106,6 +107,7 @@ def test_interactive_seek_reexecutes_the_binary():
             scene=0,
             speed=48,
             power=1850,
+            peak=DASHBOARD["peak_pwr_w"],
             battery=86,
             reset="seek",
             step=True,

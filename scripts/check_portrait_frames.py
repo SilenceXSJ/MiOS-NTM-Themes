@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Compare whole SDK frames and persistent state with a reference NTM."""
 
 import argparse
@@ -49,10 +49,13 @@ def poses(packages):
     for gear in (1, *GEARS):
         for i, seconds in enumerate(times):
             vms = [Meter(p) for p in packages]
+            data = dict(DASHBOARD, gear_id=gear, power_w=power[i], bat_pct=round(i * 100 / 9))
+            if gear == 5:
+                for vm in vms:
+                    for _ in range(round(seconds / DT)):
+                        vm.step(data)
             for vm in vms:
                 vm.state[SLOTS["secs"]] = seconds - DT
-                vm.state[SLOTS["face"]] = seconds
-            data = dict(DASHBOARD, gear_id=gear, power_w=power[i], bat_pct=round(i * 100 / 9))
             compare(vms, data, f"gear {gear}, time {seconds}")
             count += 1
     return count

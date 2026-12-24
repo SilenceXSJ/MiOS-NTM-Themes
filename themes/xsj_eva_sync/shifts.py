@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Native overlays for the six targets of renderAsukaGearTransition."""
 
 import math
@@ -213,15 +213,17 @@ def shatter(k, p, now, ink, secondary, core):
             length = k.let(4, 1 - u * u * u)
             x = 854 * i
             ex = k.let(5, x + (854 - 1708 * i) * length)
-            k.line(x, 0, ex, 480 * length, color, 14 * alpha, alpha)
-            k.line(x, 0, ex, 480 * length, core, 4.5 * alpha, alpha)
+            k.line(x, 0, ex, 480 * length, color, clamp(14 * alpha, 1.55, 14), alpha)
+            k.line(x, 0, ex, 480 * length, core, clamp(4.5 * alpha, 1.55, 4.5), alpha)
     with k.when(p, ">", 0.16):
         with k.when(p, "<", 0.88):
             a = k.let(3, sin((p - 0.16) / 0.72, math.pi))
             with k.repeat(8) as i:
+                heading = k.let(4, i * math.pi / 4 + 0.18)
+                phase = k.let(5, now * 55 + i * 9)
 
                 def bolt(j):
-                    angle = i * math.pi / 4 + 0.18 + 0.22 * sin(now * 55 + i * 9 + j * 5)
+                    angle = heading + 0.22 * sin(phase + j * 5)
                     r = j * 105 * explode
                     return 427 + cos(angle) * r, 240 + sin(angle) * r * 0.72
 

@@ -1,21 +1,23 @@
-NTM SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
+NTM SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
 854 x 480   48 km/h   1850 W   SOC 86%   60 Hz input / 7 s per gear
-Every SDK frame rendered. Single-layer coverage at x=32..281, 8-connected, no blank columns.
+Every SDK frame rendered. Single-layer coverage at x=32..281, adjacent columns share pixels.
 Samples evaluated against Swift phase/envelope for E, D, S and X2.
 X1 checks individual spike geometry. No real firmware timing inferred.
 
-E    420 frames   peak cockpit  7690 ops
+E    420 frames   peak cockpit  5926 ops
     echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000012 px
     main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000012 px
-D    420 frames   peak cockpit  6784 ops
+    Both 854 px borders continuous after lamp shading in every frame
+D    420 frames   peak cockpit  5549 ops
     echo 81 vertices, one-pixel columns 0.000/250, max joint delta 0.0000095 px, max sample error 0.000016 px
     main 81 vertices, one-pixel columns 0.000/250, max joint delta 0.0000095 px, max sample error 0.000018 px
-S    420 frames   peak cockpit  7641 ops
+    One 360 degree rim at radius 196 in every frame
+S    420 frames   peak cockpit  6017 ops
     echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000015 px
     main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000097 px, max sample error 0.000016 px
-X1   420 frames   peak cockpit  4495 ops
-    18 independent spikes in every frame
-X2   420 frames   peak cockpit  6855 ops
+X1   420 frames   peak cockpit  4266 ops
+    18 independent spikes, 30240 Swift vertices, max coordinate error 0.0000214 px
+X2   420 frames   peak cockpit  6939 ops
     echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000329 px, max sample error 0.000035 px
     main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000433 px, max sample error 0.000044 px
-    Two independent 8-on / 4-off limit rails in every frame
+    Two solid limit rails at x=30..282 in every frame

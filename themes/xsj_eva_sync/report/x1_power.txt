@@ -1,0 +1,15 @@
+NTM SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
+SDK 854x480, 253 complete frames including every tick of a 244-frame event at 60 Hz input.
+Additional unsampled intervals use the package's actual input program. No forced face clock.
+74.9% for 7 s, nitro, 14-tick spike: no opening, crests or camera.
+3000 W, peak 4000 -> 4001 during wind-up: closed on the next sample.
+Exactly 75% with live peaks 1200/4000/8000 W: one event, 4 independent 48-point crests.
+First visible crest sample 157 (2.616667 s). Threshold hold 0.25 s + Swift wind-up 2.36 s.
+Swift vs VM max absolute error: camera components 0.00004673, jaw fraction 0.00000018.
+Max launch origin error at full impulse 0.00001260 px. Independent of subsequent camera motion.
+Motion sampled at 7 anchors; camera translation + group displacement, no framebuffer rescaling.
+Frames displaced by at least one physical pixel in the SDK output:
+  background=20  body=20  48=20  SYNC=19  86%=20  TRIP=20  X1=20
+Held high for another 8 s: no repeat. 29 low ticks + rebound: still locked. 30 low ticks: ready.
+3000 W, peak 4000 -> 6000 after firing: jaw, crests and camera stopped next tick.
+Peak executed cockpit instructions 4669. No on-device timing measured.

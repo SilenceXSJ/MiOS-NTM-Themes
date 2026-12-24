@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Real package execution. No vehicle, Bluetooth or persistent setting writes."""
 
 import hashlib
@@ -225,7 +225,7 @@ def test_optional_oem_names_without_extra_themes(package, gear, raw, label):
     vm.raw = raw
     vm.step(dict(DASHBOARD, gear_id=gear))
     assert vm.value("gearLabel") == label
-    assert vm.value("stage") == (gear or 3)
+    assert vm.value("stage") == (gear or 2)
 
 
 def test_park_hill_and_persistent_reverse(package):
@@ -233,7 +233,7 @@ def test_park_hill_and_persistent_reverse(package):
     vm.step({})
     assert vm.reg[32] == 232 and vm.value("gearLabel") == 0 and vm.value("menu") == 1
     vm.step(dict(hill_hold=1))
-    assert vm.reg[32] == 1 and vm.value("gearLabel") == 10 and vm.value("stage") == 3
+    assert vm.reg[32] == 1 and vm.value("gearLabel") == 10 and vm.value("stage") == 2
     for _ in range(220):
         vm.step(dict(ready=1, gear_id=4, ind_reverse=1, nitro_act=1))
     assert vm.value("gearLabel") == 11 and vm.value("burst") == 0
@@ -452,7 +452,9 @@ def test_kit_and_package_polygon_vertices_agree_in_draw_order(package):
     # Compare in source order after inline expansion, including every
     # reference to each shared instruction sequence.
     packed = []
-    for start, count in package.progs.values():
+    # The startup and cockpit entries reference the same scene definition.
+    assert package.progs[sdk.PROG_BOOT] == package.progs[sdk.PROG_COCKPIT]
+    for start, count in dict.fromkeys(package.progs.values()):
         ops = package.code[start : start + count]
         for op, *_, n in ops:
             if op == sdk.NOP_RET:

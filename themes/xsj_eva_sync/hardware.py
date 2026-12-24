@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Mechanical layers from evaStageHardware, evaImpactField and evaReticle."""
 
 import math
@@ -10,7 +10,7 @@ from design import GEARS, colors
 from original import DECK, FOOT, MARGIN, POCKET, RECTS, SWIFT, TOP, WX, H, W, field, section
 from patterns import underlay
 
-from shared.scene import clamp, local, sin, smooth
+from shared.scene import clamp, cos, local, ramp, sin, smooth
 from shared.scene import reg as R
 from shared.scene import state as E
 
@@ -23,12 +23,28 @@ OY = (
     - 360 * min((POCKET.x - DECK.x - DECK.w - 2 * MARGIN) / 320, (FOOT - TOP - MARGIN) / 360)
 ) / 2
 UNIT = (FOOT - TOP - MARGIN) / 360
+# Match the integer bounds used by both the fill and gradient rasterizers.
+E_RAIL = round(2.6)
 
 
 def contour(key):
     data = field(SWIFT, rf"private let eva{key} = evaContour\(\[([^\]]+)\]")
     values = [float(t) for t in data.split(",")]
     return list(zip(values[::2], values[1::2]))
+
+
+def straight(k, pts, x, y, ink, sx=1, sy=1, *, closed=False, w, a, butt=False):
+    """Use the firmware's SDF LINE on straight mechanical edges.
+
+    Retain the same Q4 path vertices as the adjacent filled POLY, including
+    mirrored parts. Emit each vertex once in Python so neighbouring edges
+    always meet at identical coordinates.
+    """
+    points = [(x + sx * (round(u * 16) / 16), y + sy * (round(v * 16) / 16)) for u, v in pts]
+    if closed:
+        points.append(points[0])
+    for start, end in zip(points, points[1:]):
+        k.line(*start, *end, ink, w, a, butt=butt)
 
 
 def field_paths(g):
@@ -94,7 +110,11 @@ def field_art(k, g):
             for path, fill, edge, width, alpha in ((wing, c, d, 4.3, 0.38), (blade, d, c, 3.5, 0.45)):
                 px, py = rect.x + a * u, rect.y + b * u
                 k.poly(path, px, py, fill, side * u, u, a=alpha * light)
-                k.poly(path, px, py, edge, side * u, u, mode=1, w=width * u, a=light)
+                # Compensate the blade hairline for the extra coverage. The
+                # wider wing outline already clears the SDK rounding threshold.
+                pen = max(1.55, width * u)
+                edge_light = light if pen == width * u else light * (width * u / pen)
+                straight(k, path, px, py, edge, side * u, u, closed=True, w=pen, a=edge_light)
         with k.repeat(22) as i:
             px = rect.x + (211 - 161 * i / 21) * u
             py = rect.y + (20 + 742 * i / 21) * u
@@ -116,13 +136,14 @@ def truss(k, x, y, end_x, end_y, width, bays, ink):
     ex, ey = HW + end_x * UNIT, OY + end_y * UNIT
     pts = [(x, y), (x + width, y), (ex + width, ey), (ex, ey)]
     k.poly(pts, 0, 0, "BG", a=0.77)
-    k.poly(pts, 0, 0, ink, mode=1, w=1.6, a=0.62)
+    straight(k, pts, 0, 0, ink, closed=True, w=1.6, a=0.60)
     web = [(x, y)]
     for i in range(bays):
         u = i / bays
         v = (i + 1) / bays
         web.extend(((x + (ex - x) * u + width, y + (ey - y) * u), (x + (ex - x) * v, y + (ey - y) * v)))
-    k.polyline(web, ink, 1.3, 0.48)
+    # Each brace ends on a rail. Flat ends avoid bright dots at its joints.
+    straight(k, web, 0, 0, ink, w=1.55, a=0.40, butt=True)
 
 
 def jaw_at(k, x, y, s, move, c, d):
@@ -149,24 +170,27 @@ def reticle(k, x, y, c, d, t):
             angle=sweep - i * 0.048,
             a=0.14 * (1 - i / 18),
         )
-    k.poly([(0, 0), (180, 0)], x, y, d, angle=sweep, mode=2, w=1.6, a=0.59)
+    k.line(x, y, x + 180 * cos(sweep), y + 180 * sin(sweep), d, 1.6, 0.59)
+    # Keep the four rotating highlights, but give the 196 px rim a single
+    # continuous stroke underneath them. This preserves the scanner and dial.
     for j in range(4):
         a = 90 * j - rot * 180 * 0.65 / math.pi
-        k.arc(x, y, 196, a, a + 52, c, 10, 0.22)
-        k.arc(x, y, 196, a, a + 52, c, 4.4, 0.86)
+        k.arc(x, y, 196, a, a + 52, c, 10, 0.22, butt=True)
+    k.arc(x, y, 196, 0, 360, c, 4.4, 0.86)
     # The 72 marks rotate as one dial. Long marks are six steps apart.
     with k.repeat(12) as group:
+        base = k.let(5, rot + group * math.pi / 6)
         for j in range(6):
-            a = rot + group * math.pi / 6 + j * math.pi / 36
-            k.poly([(173 if j == 0 else 181, 0), (186, 0)], x, y, c, angle=a, mode=2, w=1.6, a=0.64)
+            offset = j * math.pi / 36
+            radius = 173 if j == 0 else 181
+            ux, uy = cos(base, phase=offset), sin(base, phase=offset)
+            k.line(x + radius * ux, y + radius * uy, x + 186 * ux, y + 186 * uy, c, 1.6, 0.64, butt=True)
     for rad, ink, angle, width, alpha in [
         (168, c, rot + math.pi / 8, 11.5, 0.30),
         (168, c, rot + math.pi / 8, 3.8, 0.98),
-        (168, "white3", rot + math.pi / 8, 2.7, 0.35),
-        (168, "white3", rot + math.pi / 8, 1.4, 0.92),
+        (168, "white3", rot + math.pi / 8, 1.65, 0.92),
         (150, d, -rot * 0.73, 6, 0.22),
-        (150, d, -rot * 0.73, 3, 0.52),
-        (150, d, -rot * 0.73, 1.4, 0.86),
+        (150, d, -rot * 0.73, 2.3, 0.86),
     ]:
         k.poly(
             [(rad * math.cos(i * math.pi / 4), rad * math.sin(i * math.pi / 4)) for i in range(8)],
@@ -226,11 +250,13 @@ def chamber(k, c, d):
     k.unclip()
     for side in (-1, 1):
         sx = side * UNIT
-        k.poly(contour("TankShoulder"), HW, OY, c, sx, UNIT, mode=2, w=1.6, a=0.26)
+        straight(k, contour("TankShoulder"), HW, OY, c, sx, UNIT, w=1.6, a=0.26)
         k.rect(HW + 122 * sx - 1.5 * UNIT, OY + 15 * UNIT, 3 * UNIT, 329 * UNIT, c, 0.71)
         # A single bent pipe with a broad base and a narrower lit centre.
-        for ink, width, opacity in (("DUCT", 6.5, 1), (c, 2.2, 0.59), ("REGEN", 2.2, 0.98 * regen)):
-            k.poly(contour("TankDuct"), HW, OY, ink, sx, UNIT, mode=2, w=width * UNIT, a=opacity)
+        duct = contour("TankDuct")
+        k.poly(duct, HW, OY, "DUCT", sx, UNIT, mode=2, w=6.5 * UNIT)
+        for ink, opacity in ((c, 0.59), ("REGEN", 0.98 * regen)):
+            straight(k, duct, HW, OY, ink, sx, UNIT, w=2.2 * UNIT, a=opacity)
         for j in range(3):
             x, y = HW + sx * 140 - UNIT * 5, OY + UNIT * (85 + j * 22)
             k.rect(x, y, 10 * UNIT, 5.5 * UNIT, c, 0.86)
@@ -267,28 +293,28 @@ def gantry(k, g, c, d):
         for side in (-1, 1):
             sx = side * UNIT
             k.poly(contour("JetPauldron"), HW, OY, c, sx, UNIT, a=0.11)
-            k.poly(contour("JetPauldron"), HW, OY, c, sx, UNIT, mode=1, w=2.1, a=0.85)
-            k.poly(contour("JetSeams"), HW, OY, c, sx, UNIT, mode=2, w=1.35, a=0.66)
+            straight(k, contour("JetPauldron"), HW, OY, c, sx, UNIT, closed=True, w=2.1, a=0.85)
+            straight(k, contour("JetSeams"), HW, OY, c, sx, UNIT, w=1.55, a=0.57)
             for j in range(3):
                 px = HW + sx * (129 - 2 * j)
                 y = OY + (207 + j * 13) * UNIT
                 k.line(px, y, px - sx * 26, y + 12 * UNIT, c, 1.6, 0.44)
             k.poly(contour("JetIntake"), HW, OY, d, sx, UNIT, a=strength * 0.20)
-            k.poly(contour("JetIntake"), HW, OY, d, sx, UNIT, mode=1, w=1.7, a=strength)
+            straight(k, contour("JetIntake"), HW, OY, d, sx, UNIT, closed=True, w=1.7, a=strength)
             k.glow(x + 94 * sx, OY + 134 * UNIT, 13, d, strength * 0.34)
             k.poly(contour("JetEye"), x, OY, d, sx, UNIT, a=strength)
             k.line(x + 92 * sx, OY + 134 * UNIT, x + 145 * sx, OY + 100 * UNIT, d, 1.5, strength * 0.70)
             for j in range(5):
                 y = 199 + (j + 1 - PHASE) * 23
                 u = 163 - (y - 192) * 0.32
-                k.poly(
+                straight(
+                    k,
                     [(-6, 3), (0, -4), (3, 6)],
                     HW + sx * u,
                     OY + UNIT * y,
                     c,
                     sx,
                     UNIT,
-                    mode=2,
                     w=2,
                     a=0.52 + 0.24 * E("speedFrac"),
                 )
@@ -336,7 +362,8 @@ def gantry(k, g, c, d):
                 pts.append((HW + side * (151 - 13 * j) * UNIT, OY + (y + j * 2.6 + zig) * UNIT))
             flash = k.let(5, energy * (0.68 + 0.29 * sin(T, 29, 2.3 * i)))
             k.path(pts, d, 5.3 * UNIT, flash * 0.31)
-            k.path(pts, d, 2.2 * UNIT, flash)
+            for start, end in zip(pts, pts[1:]):
+                k.line(*start, *end, d, 2.2 * UNIT, flash)
 
 
 def stripe(k, x, y, w, h, ink, scroll, alpha=1):
@@ -354,16 +381,20 @@ def stripe(k, x, y, w, h, ink, scroll, alpha=1):
     k.unclip()
 
 
-def backdrop(k, g, boot=False):
+def backdrop(k, g):
     c, d, r, core, bg = colors(g)
     p = RECTS[GEARS[g]]
-    k.rect(0, 0, W, H, "BG")
+    bleed = 7 if g == 5 else 0
+    k.rect(-bleed, -bleed, W + 2 * bleed, H + 2 * bleed, "BG")
     # During card entry and exit draw the instruments on the base coat only.
     with k.when(R("CARD_ANIM"), "<", 0.001):
+        # Keep the boot veil and the halo within the Kit's draw budget.
+        # Restore the full halo before handing off to the cockpit program.
+        reveal = 1 - 0.24 * R("BOOT_ACTIVE") * (1 - ramp(R("BOOT_TIME"), 2.32, 2.59))
         k.glow(
             p.x + p.w / 2,
             TOP + DECK.h * 0.508,
-            (455 if g == 4 else 470) * (1 if boot else 0.32 + 0.68 * clamp((E("shift") - 0.83) / 0.17)),
+            (455 if g == 4 else 470) * (0.32 + 0.68 * clamp((E("shift") - 0.83) / 0.17)) * reveal,
             bg,
             (0.60 if g == 4 else 0.72) + 0.08 * sin(T, 2.8),
         )
@@ -383,7 +414,8 @@ def backdrop(k, g, boot=False):
             for i in range(13):
                 pts.extend([(xx, (i + 1) * 32) for xx in ((-2, 856) if i % 2 == 0 else (856, -2))])
             k.polyline(pts, d, 0.85, 0.35 * (0.048 + 0.020 * sin(T, 1.3)))
-            underlay(k, g)
+            if g != 5:  # X1 keeps the original background from before the P3 underlay.
+                underlay(k, g)
             k.unclip()
         with k.when(E("paint"), "==", 0):
             if g in (4, 6):
@@ -403,14 +435,16 @@ def backdrop(k, g, boot=False):
                 k.grad(0, 0, left, H, "BG", "GLASS", 0.70, False)
                 k.grad(right, 0, W - right, H, "GLASS", "BG", 0.70, False)
     if g == 2:
-        for y in (0, 478):
-            pitch = 34 * WX
-            yy = 0 if y == 0 else 480 - 2.6
-            k.rect(0, yy, W, 2.6, c, 0.22)
-            drift = (T * (8 * WX)) % pitch
-            x = drift - pitch if y == 0 else -drift
+        # The two 2.6 px rails extend to both edges. Retain the original
+        # opposing flow as a shallow, continuous sheen at the same speed.
+        pitch = 34 * WX
+        drift = (T * (8 * WX)) % pitch
+        for y, offset in ((0, drift - pitch), (H - E_RAIL, -drift)):
+            k.rect(0, y, W, E_RAIL, c, 0.82)
             with k.repeat(26) as i:
-                k.rect(x + pitch * i, yy, pitch * 0.74, 2.6, c, 0.84)
+                x = offset + i * pitch
+                k.grad(x, y, pitch / 2, E_RAIL, "ECO_START", "ECO_MID", 0.47, False)
+                k.grad(x + pitch / 2, y, pitch / 2, E_RAIL, "ECO_MID", "ECO_START", 0.47, False)
     else:
         rail = 9 if g >= 5 else 7 if g == 4 else 5
         scroll = T * WX * (76 if g == 6 else 48 if g == 4 else 22) + PHASE * (18 * WX)

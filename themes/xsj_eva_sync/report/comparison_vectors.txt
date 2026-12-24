@@ -1,0 +1,193 @@
+Package SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
+SDK VM with Skia coverage for vector edges. Not a device capture.
+Timeline 111 s @ 60 Hz   Engine 6192 steps   Samples 182
+Peak slot difference (cyclic phases wrapped)  1.6784668e-06
+Review if RGB MAE > 9 or 4x MAE > 5.5   Flagged 0
+Peak Kit estimate  7.758 screens   5884 instructions
+
+Peak executed NTM instructions over sampled frames, per program
+0=5745   1=8908   2=56   3=106   4=214   5=101   6=121   7=100   8=113   9=168   10=33
+
+Time(s)  RGB MAE  4x MAE   screens   Kit estimate   stage   pass   program(s)
+   0.04    0.023   0.032     1.257            168       0   ok     boot
+   0.40    0.699   0.599     1.268            168       0   ok     boot
+   0.50    0.770   0.639     1.270            168       0   ok     boot
+   0.80    0.795   0.654     1.273            168       0   ok     boot
+   1.20    0.815   0.668     1.280            168       0   ok     boot
+   1.40    0.834   0.688     1.282            168       0   ok     boot
+   1.60    0.840   0.692     1.284            168       0   ok     boot
+   2.00    0.664   0.536     7.583           4367       0   ok     boot
+   2.30    2.540   1.980     7.583           4367       0   ok     boot
+   2.40    2.456   1.916     6.677           4362       0   ok     boot
+   2.78    2.534   1.992     7.083           4362       0   ok     boot
+   2.86    2.530   1.988     7.083           4529       2   ok     cockpit leftMenu
+   4.60    2.483   1.932     7.083           4529       2   ok     cockpit leftMenu
+   6.59    3.055   2.355     7.047           3021       3   ok     cockpit leftMenu
+   6.86    3.714   2.746     6.902           3021       3   ok     cockpit leftMenu
+   6.90    3.739   2.783     6.902           3021       3   ok     cockpit leftMenu
+   8.50    3.775   2.792     6.933           3108       3   ok     cockpit leftMenu
+  10.59    2.071   1.405     7.229           2756       3   ok     cockpit leftMenu
+  10.75    2.092   1.396     7.701           2918       3   ok     cockpit leftMenu
+  10.86    1.861   1.224     7.758           2935       4   ok     cockpit leftMenu
+  14.00    3.642   2.604     6.969           3816       4   ok     cockpit leftMenu
+  15.29    3.579   2.590     6.969           3821       4   ok     cockpit leftMenu
+  15.56    3.595   2.581     6.969           3821       4   ok     cockpit leftMenu
+  16.20    3.681   2.650     6.969           3821       4   ok     cockpit leftMenu
+  17.69    3.553   2.540     6.969           3821       4   ok     cockpit leftMenu
+  17.96    3.619   2.557     6.971           3816       4   ok     cockpit leftMenu
+  19.08    4.022   2.898     7.071           3941       4   ok     cockpit leftMenu
+  19.36    4.159   2.993     7.073           3941       4   ok     cockpit leftMenu
+  20.50    3.974   2.807     7.073           3941       4   ok     cockpit leftMenu
+  21.69    4.035   2.876     7.073           3941       4   ok     cockpit leftMenu
+  21.80    3.986   2.823     7.072           3941       4   ok     cockpit leftMenu
+  21.96    3.837   2.713     7.071           3941       4   ok     cockpit leftMenu
+  22.04    4.067   2.890     7.073           3941       4   ok     cockpit leftMenu
+  22.30    4.120   2.913     7.073           3941       4   ok     cockpit leftMenu
+  22.31    4.057   2.882     7.073           3941       4   ok     cockpit leftMenu
+  23.69    4.102   2.930     7.073           3941       4   ok     cockpit leftMenu
+  23.96    3.802   2.702     7.070           3941       4   ok     cockpit leftMenu
+  24.59    2.333   1.555     6.490           3408       5   ok     cockpit leftMenu
+  24.86    1.708   1.029     6.898           2596       5   ok     cockpit leftMenu
+  25.00    1.614   0.982     6.898           2596       5   ok     cockpit leftMenu
+  26.09    4.097   2.995     7.051           3002       5   ok     cockpit leftMenu
+  26.30    3.961   2.887     7.051           3002       5   ok     cockpit leftMenu
+  26.36    3.990   2.892     7.051           3002       5   ok     cockpit leftMenu
+  28.09    4.117   3.011     7.051           3002       5   ok     cockpit leftMenu
+  28.36    4.003   2.920     6.999           2952       5   ok     cockpit leftMenu
+  28.59    2.002   1.397     6.309           3633       5   ok     cockpit leftMenu
+  28.86    1.640   1.084     6.312           3645       5   ok     cockpit leftMenu
+  29.09    1.674   1.115     6.517           3692       3   ok     cockpit leftMenu
+  29.36    1.391   0.942     6.514           3680       3   ok     cockpit leftMenu
+  29.40    1.421   0.966     6.516           3692       3   ok     cockpit leftMenu
+  30.69    3.872   2.903     6.999           3077       3   ok     cockpit leftMenu
+  30.96    3.812   2.874     6.948           3027       3   ok     cockpit leftMenu
+  31.59    1.283   0.858     7.176           3019       3   ok     cockpit pwr
+  31.86    1.408   1.027     2.211            101       3   ok     cockpit pwr
+  32.00    1.397   1.017     2.211            101       3   ok     cockpit pwr
+  34.09    1.596   1.077     7.182           3043       3   ok     cockpit pwr
+  34.36    3.790   2.853     6.947           3027       3   ok     cockpit leftMenu
+  35.19    2.264   1.353     7.193           3019       3   ok     cockpit music
+  35.46    2.856   1.548     2.186            124       3   ok     cockpit music
+  36.00    2.805   1.508     2.186            124       3   ok     cockpit music
+  37.69    2.065   1.243     7.191           3013       3   ok     cockpit music
+  37.96    3.811   2.866     6.951           3045       3   ok     cockpit leftMenu
+  38.79    1.707   1.106     7.195           3013       3   ok     cockpit trip
+  39.06    2.061   1.398     2.190            128       3   ok     cockpit trip
+  39.50    2.047   1.385     2.190            128       3   ok     cockpit trip
+  41.29    1.856   1.230     7.194           3013       3   ok     cockpit trip
+  41.56    3.853   2.904     6.945           3021       3   ok     cockpit leftMenu
+  42.39    3.839   2.863     7.057           3156       3   ok     cockpit leftMenu
+  42.66    3.844   2.866     7.018           3165       3   ok     cockpit leftMenu
+  43.40    3.845   2.889     7.001           3107       3   ok     cockpit leftMenu
+  45.29    3.767   2.833     7.000           3106       3   ok     cockpit leftMenu
+  45.56    3.723   2.802     6.977           3011       3   ok     cockpit leftMenu
+  45.59    3.723   2.796     6.982           3011       3   ok     cockpit leftMenu
+  45.86    3.024   2.376     7.058           3011       3   ok     cockpit leftMenu
+  46.20    3.050   2.384     7.059           3011       3   ok     cockpit leftMenu
+  46.69    2.991   2.320     7.053           3006       3   ok     cockpit leftMenu
+  46.96    2.922   2.262     7.053           3006       3   ok     cockpit leftMenu
+  47.40    2.976   2.309     7.053           3006       3   ok     cockpit leftMenu
+  48.29    3.067   2.413     7.094           3036       3   ok     cockpit leftMenu
+  48.56    3.079   2.377     7.095           3036       3   ok     cockpit leftMenu
+  49.80    3.074   2.363     7.094           3036       3   ok     cockpit leftMenu
+  49.99    2.259   1.347     7.182           3028       3   ok     cockpit music
+  50.26    2.809   1.514     2.186            124       3   ok     cockpit music
+  50.30    2.777   1.485     2.186            124       3   ok     cockpit music
+  50.59    2.110   1.257     7.182           3028       3   ok     cockpit music
+  50.86    3.139   2.392     7.099           3036       3   ok     cockpit leftMenu
+  50.89    3.150   2.400     7.099           3036       3   ok     cockpit leftMenu
+  51.16    3.110   2.356     7.099           3036       3   ok     cockpit leftMenu
+  51.20    3.098   2.355     7.099           3036       3   ok     cockpit leftMenu
+  51.69    2.449   1.785     1.323            202       0   ok     charge
+  51.96    2.446   1.782     1.323            202       0   ok     charge
+  53.00    2.444   1.782     1.323            202       0   ok     charge
+  54.49    2.434   1.732     1.331            196       0   ok     charge
+  54.76    2.434   1.732     1.331            196       0   ok     charge
+  55.50    2.434   1.732     1.331            196       0   ok     charge
+  56.69    2.971   2.280     7.094           3026       3   ok     cockpit leftMenu
+  56.90    2.950   2.291     7.053           2996       3   ok     cockpit leftMenu
+  56.96    2.927   2.271     7.053           2996       3   ok     cockpit leftMenu
+  57.09    2.770   1.738     7.181           2988       3   ok     cockpit msg
+  57.36    3.673   2.300     2.225            120       3   ok     cockpit msg
+  58.20    3.646   2.274     2.225            120       3   ok     cockpit msg
+  59.29    2.298   1.485     7.181           2988       3   ok     cockpit msg
+  59.56    3.009   2.364     7.053           2996       3   ok     cockpit leftMenu
+  59.69    2.154   1.433     7.145           2988       3   ok     cockpit navi
+  59.96    2.740   1.961     2.189             90       3   ok     cockpit navi
+  60.80    2.712   1.936     2.189             90       3   ok     cockpit navi
+  61.89    2.001   1.363     7.145           2988       3   ok     cockpit navi
+  62.16    3.033   2.368     7.053           2996       3   ok     cockpit leftMenu
+  62.29    3.491   1.941     7.214           2988       3   ok     cockpit set
+  62.56    4.905   2.576     2.258            137       3   ok     cockpit set
+  63.40    4.880   2.552     2.258            137       3   ok     cockpit set
+  65.40    4.192   2.381     2.198            116       3   ok     cockpit set
+  66.49    2.284   1.391     7.154           2988       3   ok     cockpit set
+  66.76    3.027   2.364     7.053           2996       3   ok     cockpit leftMenu
+  67.09    3.412   2.501     7.195           3041       3   ok     cockpit leftMenu popup
+  67.36    4.697   3.125     7.050           3041       3   ok     cockpit leftMenu popup
+  68.00    4.651   3.094     7.045           3026       3   ok     cockpit leftMenu popup
+  70.60    3.756   2.803     6.908           3026       3   ok     cockpit leftMenu
+  70.99    3.803   2.844     6.897           3006       3   ok     cockpit leftMenu
+  71.26    3.815   2.855     6.897           3011       3   ok     cockpit leftMenu
+  71.50    3.803   2.849     6.897           3011       3   ok     cockpit leftMenu
+  73.00    3.717   2.787     6.898           3024       3   ok     cockpit leftMenu
+  74.14    1.636   1.167     7.024           4327       3   ok     cockpit leftMenu
+  74.45    1.608   1.075     7.010           4979       3   ok     cockpit leftMenu
+  74.88    1.259   0.909     7.010           5884       2   ok     cockpit leftMenu
+  75.21    3.277   2.434     6.929           4577       2   ok     cockpit leftMenu
+  75.90    3.239   2.400     6.971           4580       2   ok     cockpit leftMenu
+  76.64    3.176   2.326     6.971           4580       2   ok     cockpit leftMenu
+  76.90    3.153   2.296     6.971           4580       2   ok     cockpit leftMenu
+  77.38    3.188   2.339     6.971           4580       2   ok     cockpit leftMenu
+  77.71    3.233   2.389     6.971           4580       2   ok     cockpit leftMenu
+  78.00    3.227   2.384     6.971           4580       2   ok     cockpit leftMenu
+  79.14    1.415   0.953     6.873           5219       2   ok     cockpit leftMenu
+  79.42    1.531   1.002     6.878           5231       2   ok     cockpit leftMenu
+  79.88    1.426   0.954     6.324           4929       3   ok     cockpit leftMenu
+  80.21    3.853   2.903     6.947           3027       3   ok     cockpit leftMenu
+  80.60    3.899   2.929     6.945           3021       3   ok     cockpit leftMenu
+  81.14    1.803   1.203     7.311           2758       3   ok     cockpit leftMenu
+  81.43    2.113   1.405     7.725           2857       4   ok     cockpit leftMenu
+  81.88    1.925   1.366     7.133           4010       4   ok     cockpit leftMenu
+  82.21    3.666   2.646     6.969           3816       4   ok     cockpit leftMenu
+  82.55    3.650   2.627     6.969           3816       4   ok     cockpit leftMenu
+  83.14    2.093   1.313     6.648           3513       5   ok     cockpit leftMenu
+  83.46    1.757   1.068     6.998           2721       5   ok     cockpit leftMenu
+  83.88    1.666   1.075     6.993           2683       5   ok     cockpit leftMenu
+  84.12    4.138   2.881     7.515           3133       5   ok     cockpit leftMenu
+  84.21    4.313   3.061     7.100           3087       5   ok     cockpit leftMenu
+  86.31    4.388   3.114     7.098           3104       5   ok     cockpit leftMenu
+  86.83    4.450   3.152     7.106           3149       5   ok     cockpit leftMenu
+  86.96    4.448   3.065     7.111           3179       5   ok     cockpit leftMenu
+  87.49    4.344   3.013     7.119           3239       5   ok     cockpit leftMenu
+  87.84    1.689   1.150     6.856           2615       5   ok     cockpit leftMenu
+  88.15    1.488   0.939     7.399           4820       6   ok     cockpit leftMenu
+  88.58    1.515   0.995     7.267           4675       6   ok     cockpit leftMenu
+  88.91    3.527   2.555     7.261           4083       6   ok     cockpit leftMenu
+  89.50    3.461   2.490     7.261           4083       6   ok     cockpit leftMenu
+  90.09    4.317   2.847     7.405           4083       6   ok     cockpit leftMenu popup
+  90.36    5.508   3.260     7.405           4083       6   ok     cockpit leftMenu popup
+  91.00    5.508   3.279     7.405           4083       6   ok     cockpit leftMenu popup
+  91.59    4.482   2.888     7.405           4083       6   ok     cockpit leftMenu popup
+  91.86    3.492   2.504     7.261           4083       6   ok     cockpit leftMenu
+  92.09    4.626   2.997     7.409           4083       6   ok     cockpit leftMenu popup
+  92.36    6.200   3.594     7.409           4083       6   ok     cockpit leftMenu popup
+  92.60    6.175   3.566     7.409           4083       6   ok     cockpit leftMenu popup
+  93.59    4.819   3.067     7.409           4083       6   ok     cockpit leftMenu popup
+  93.86    3.528   2.548     7.261           4083       6   ok     cockpit leftMenu
+  94.09    4.373   2.922     7.407           4083       6   ok     cockpit leftMenu popup
+  94.36    5.537   3.390     7.407           4083       6   ok     cockpit leftMenu popup
+  94.60    5.501   3.346     7.407           4083       6   ok     cockpit leftMenu popup
+  95.39    4.436   2.913     7.407           4083       6   ok     cockpit leftMenu popup
+  95.66    3.485   2.515     7.261           4083       6   ok     cockpit leftMenu
+  95.89    4.157   2.783     7.404           4083       6   ok     cockpit leftMenu popup
+  96.16    5.092   3.132     7.403           4083       6   ok     cockpit leftMenu popup
+  96.40    5.115   3.143     7.404           4083       6   ok     cockpit leftMenu popup
+  97.29    4.174   2.738     7.404           4083       6   ok     cockpit leftMenu popup
+  97.56    3.463   2.476     7.261           4083       6   ok     cockpit leftMenu
+  98.30    1.388   1.145     2.160             65       6   ok     cockpit navi
+  99.60    3.809   3.671     1.131             23       6   ok     cockpit navi
+ 102.10    2.094   1.370     7.093           2499       4   ok     cockpit leftMenu
+ 104.70    4.401   3.120     7.100           3087       5   ok     cockpit leftMenu
+ 105.50    6.998   4.116     7.353           3204       5   ok     cockpit leftMenu popup
+ 110.90    2.876   2.132     7.082           2939       5   ok     cockpit leftMenu

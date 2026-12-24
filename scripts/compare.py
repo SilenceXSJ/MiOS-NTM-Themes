@@ -1,8 +1,9 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Run an independent VM timeline from the Kit's 60 Hz input sequence."""
 
+import argparse
 import hashlib
 import json
 import math
@@ -50,7 +51,20 @@ def save_pair(path, frames):
 
 
 def main():
-    vm = Replay()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--vectors", action="store_true", help="Run the same Kit inputs with Skia vector coverage"
+    )
+    vectors = parser.parse_args().vectors
+    if vectors:
+        from vector_meter import VectorMeter
+
+        class VectorReplay(Replay, VectorMeter):
+            """Keep Replay telemetry and Kit inputs, replacing only vector rasterization."""
+
+        vm = VectorReplay()
+    else:
+        vm = Replay()
     vm.count_fetches()
     frames = json.loads((REVIEW / "frames.json").read_text(encoding="utf-8"))
     trace = json.loads((REVIEW / "trace.json").read_text(encoding="utf-8"))
@@ -69,16 +83,18 @@ def main():
             names = row["names"]
             assert len(vm.runs) == len(names), (at, names, vm.runs)
             seen.update(names)
-            native.save(REVIEW / f"native-{at:05}.png")
+            if not vectors:
+                native.save(REVIEW / f"native-{at:05}.png")
             ref = Image.open(REVIEW / f"kit-{at:05}.png").convert("RGB")
             raw, coarse = differences(ref, native)
             bad = raw > MAE_LIMIT or coarse > COARSE_LIMIT
             label = f"{at / 100:06.2f}s   {row['caption']}    Kit   /   NTM    RGB {raw:.2f}   4x {coarse:.2f}"
             rows.append((at, row, raw, coarse, bad))
-            group.append((label, ref, native, bad))
-            if len(group) == 12 or len(rows) == len(frames):
-                save_pair(REPORT / f"compare_kit_{(len(rows) - 1) // 12 + 1:02}.png", group)
-                group = []
+            if not vectors:
+                group.append((label, ref, native, bad))
+                if len(group) == 12 or len(rows) == len(frames):
+                    save_pair(REPORT / f"compare_kit_{(len(rows) - 1) // 12 + 1:02}.png", group)
+                    group = []
             if not tick:
                 continue
         elif tick:
@@ -90,8 +106,8 @@ def main():
         assert len(tick[2]) == len(SLOTS)
         for name, i in SLOTS.items():
             err = abs(vm.state[i] - tick[2][i])
-            if name in ("run", "secs", "face", "flash"):
-                period = {"run": 1, "secs": 86400, "face": 5, "flash": 0.84}[name]
+            if name in ("run", "secs", "flash"):
+                period = {"run": 1, "secs": 86400, "flash": 0.84}[name]
                 err = min(err, abs(period - err))
             if err > 0.0001 and len(wrong) < 12:
                 wrong.append((step, name, vm.state[i], tick[2][i]))
@@ -122,7 +138,10 @@ def main():
         report.append(
             f"{at / 100:7.2f}  {a:7.3f} {b:7.3f}   {r['screens']:7.3f}   {r['fuel']:12d}   {int(r['E'].get('stage', 0)):5d}   {'look' if flag else 'ok':4}   {' '.join(r['names'])}"
         )
-    (REPORT / "comparison.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+    if vectors:
+        report.insert(1, "SDK VM with Skia coverage for vector edges. Not a device capture.")
+    name = "comparison_vectors.txt" if vectors else "comparison.txt"
+    (REPORT / name).write_text("\n".join(report) + "\n", encoding="utf-8")
     assert not wrong, wrong
     assert max(r["screens"] for r in frames.values()) <= 8
     assert max(r["fuel"] for r in frames.values()) <= 12000

@@ -1,4 +1,4 @@
-Package SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
+Package SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
 64 decoded A8 atlases compared with encoder inputs. Raw and RLE masks match.
 The visible rows match the uncropped, pre-optimisation layers exactly on black and white.
 Source SVG at display size vs decoded source-over planes, visible rows only, no motion or FX.

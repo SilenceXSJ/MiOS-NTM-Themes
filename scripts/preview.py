@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Render real NTM frames. Only the comparison sheet reads Swift screenshots."""
 
 import argparse
@@ -16,11 +16,10 @@ SOURCE_TIME = 41404.76
 PREVIEWS = ROOT / "previews"
 
 
-def render(package, gear, **telemetry):
-    vm = Meter(package)
+def render(package, gear, *, meter=Meter, **telemetry):
+    vm = meter(package)
     dt = 1 / 60
     vm.state[SLOTS["secs"]] = SOURCE_TIME - dt
-    vm.state[SLOTS["face"]] = 4 - dt
     return vm.render_frame(dict(DASHBOARD, gear_id=gear, **telemetry), dt_s=dt)
 
 

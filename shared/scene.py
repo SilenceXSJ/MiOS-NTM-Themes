@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """A small declarative subset shared by the two independent output backends.
 
 A scene never executes telemetry in the compiler. The same declarative scene is
@@ -11,6 +11,10 @@ the selected layout and palette are emitted to the binary.
 import math
 from contextlib import contextmanager
 from dataclasses import dataclass
+
+# r48..r53 are shared by successive passes. r54..r56 carry camera X/Y and
+# zoom across them. Scratch allocation starts after the last named local.
+LOCAL_COUNT = 9
 
 
 @dataclass(frozen=True)
@@ -81,7 +85,7 @@ def state(name):
 
 
 def local(index):
-    if not 0 <= index <= 5:
+    if not 0 <= index < LOCAL_COUNT:
         raise ValueError(index)
     return node("temp", index)
 
@@ -103,6 +107,10 @@ def ease(x):
 
 def floor(x):
     return node("floor", x) if isinstance(x, Expr) else math.floor(x)
+
+
+def sqrt(x):
+    return node("sqrt", x) if isinstance(x, Expr) else math.sqrt(max(0, x))
 
 
 def sin(x, freq=1.0, phase=0.0):
@@ -133,6 +141,19 @@ class Scene:
     def __init__(self):
         self.ops = []
         self.depth = 0
+        self.origin = (0, 0)
+
+    @contextmanager
+    def translated(self, x, y):
+        """Compose a parent translation with view switches and local sprite transforms."""
+        previous = self.origin
+        self.origin = (previous[0] + x, previous[1] + y)
+        self.reset()
+        try:
+            yield
+        finally:
+            self.origin = previous
+            self.reset()
 
     @contextmanager
     def repeat(self, count, start=0):
@@ -204,9 +225,11 @@ class Scene:
     def view(self, key="normal"):
         # Horizontal placement is the one variant-specific part of the web prototype.
         self.op("view", key)
+        if self.origin != (0, 0):
+            self.reset()
 
     def xform(self, x=0, y=0, a=1):
-        self.op("xform", x, y, a)
+        self.op("xform", self.origin[0] + x, self.origin[1] + y, a)
 
     def reset(self):
         self.xform()
@@ -220,11 +243,11 @@ class Scene:
     def rect(self, x, y, w, h, c, a=1):
         self.op("rect", x, y, w, h, c, a)
 
-    def line(self, x0, y0, x1, y1, c, w=1, a=1):
-        self.op("line", x0, y0, x1, y1, c, w, a)
+    def line(self, x0, y0, x1, y1, c, w=1, a=1, *, butt=False):
+        self.op("line_butt" if butt else "line", x0, y0, x1, y1, c, w, a)
 
-    def arc(self, x, y, r, start, end, c, w=1, a=1):
-        self.op("arc", x, y, r, start, end, c, w, a)
+    def arc(self, x, y, r, start, end, c, w=1, a=1, *, butt=False):
+        self.op("arc_butt" if butt else "arc", x, y, r, start, end, c, w, a)
 
     def dot(self, x, y, r, c, a=1):
         self.op("dot", x, y, r, c, a)

@@ -1,0 +1,13 @@
+Package SHA256  fcd49f747d9bb18df7132fe338a11baff47771eb9722f9ee66c815ed23877847
+SDK render_frame, 854 x 480. Park, H and parked boot all receive GEAR_ID=0.
+Actual A8 sprite IDs checked in draw order, in addition to the engine state.
+Gear   P / H / charge / ready   boot / P reboot -> cockpit   peak sampled BOOT fetches
+E      OK                       OK                            5780
+D      OK                       OK                            5395
+S      OK                       OK                            5909
+X1     OK                       OK                            4146
+X2     OK                       OK                            6834
+20 directed shifts interrupted on their first tick by P retained their destination.
+X2: 420 drive + 420 parked frames at 1/60 s steps. Excludes the deliberate entry impact.
+20 A8 planes: 16800 placements, maximum steady translation 0 px.
+Four eye lights and blade flare: 4200 anchors matched within 0.001 px. Blade pulse varied.

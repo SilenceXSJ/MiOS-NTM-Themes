@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Build one installable NTM plus its offline Kit review page."""
 
 import argparse
@@ -15,10 +15,11 @@ sys.path[:0] = [str(ROOT.parents[1]), str(ROOT)]
 import pages  # noqa: E402
 from bake import bake  # noqa: E402
 from cockpit import cockpit, left_menu  # noqa: E402
-from design import FONTS, LAYOUT, SLOTS, SLUG, TITLE, VERSION, engine, tokens  # noqa: E402
+from design import FONTS, LAYOUT, SLOTS, SLUG, TITLE, VERSION, boot_state, engine, tokens  # noqa: E402
 from original import CODES, PART_CODE  # noqa: E402
 
 from shared.native import Native, sdk  # noqa: E402
+from shared.scene import Scene, reg  # noqa: E402
 from shared.web import write_page  # noqa: E402
 
 PROGRAMS = (
@@ -40,7 +41,7 @@ MIN_FREE = 8192
 def scenes_for(art, compact):
     return {
         "engine": engine(),
-        "boot": pages.boot(art),
+        "boot": boot_state(),
         "cockpit": cockpit(art, compact),
         "leftMenu": left_menu(),
         "pwr": pages.pwr(),
@@ -85,11 +86,19 @@ def compile_ntm(art, spec, scenes):
     colors = {k: v for k, v in spec["palettes"]["C1"].items() if k != "name"}
     native = Native(SLUG, TITLE, colors, art[3], SLOTS)
     b = native.builder
-    for pid, name in enumerate(PROGRAMS):
-        sections = [scenes[name]]
-        if name == "cockpit":
-            sections.insert(0, scenes["engine"])
-        native.program(pid, *sections)
+    # Both entry points use one complete instruction range. BOOT_ACTIVE
+    # selects the input path. No jumps or calls leave the program range.
+    inputs = Scene()
+    with inputs.when(reg("BOOT_ACTIVE"), ">", 0.5):
+        inputs.ops.extend(scenes["boot"].ops)
+    with inputs.when(reg("BOOT_ACTIVE"), "<", 0.5):
+        inputs.ops.extend(scenes["engine"].ops)
+    native.program(sdk.PROG_COCKPIT, inputs, scenes["cockpit"])
+    _, start, count = b.progs[-1]
+    b.progs.insert(0, (sdk.PROG_BOOT, start, count))
+    native.fuel[sdk.PROG_BOOT] = native.fuel[sdk.PROG_COCKPIT]
+    for pid, name in enumerate(PROGRAMS[2:], 2):
+        native.program(pid, scenes[name])
     native.font_start = len(b.alpha_pool)
     for i, (family, px, width, weight) in enumerate(FONTS):
         chars = "".join(sorted(b.used_font_chars[i]))
@@ -164,6 +173,7 @@ def report(native, blob, art):
                 "",
                 "Program            words   bytes  worst-case ops (upper bound)",
                 *[f"{PROGRAMS[i]:17} {n:6} {16 * n:7}  {native.fuel[i]:8}" for i, _, n in b.progs],
+                "Boot and cockpit share the same complete instruction range. File size counts it once.",
                 "",
                 "Source planes   width x height    layers     A8 bytes (standalone)",
                 *[

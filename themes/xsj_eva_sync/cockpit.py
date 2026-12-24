@@ -1,13 +1,14 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Instrument, indicators, boot sequence and six-slot dock."""
 
 from design import GEAR_LABELS, GEARS, scene_values
 from drive import footer, instruments
-from hardware import backdrop
+from hardware import E_RAIL, backdrop
 from shifts import mask_old_deck, portal_clip, projection, restore_deck, shift
-from stage import BOOST, PHASE, T, foreground
+from stage import BOOST, PHASE, T, foreground, roar_overlay
+from x1 import panel, setup_camera
 
 from shared.scene import (
     Scene,
@@ -29,18 +30,29 @@ def background(k):
         k.rect(12, 57 + i * 43, 830, 1, "LINE", 0.14)
 
 
-def header(k, boot=False):
-    # Only the unoccupied end of the original 44-pixel status inset is used.
-    # Host lamps occupy the two inner strips and are composited separately.
-    if boot:
-        with k.when(R("READY"), "<", 0.5):
-            with k.when(R("HILL_HOLD_TAG"), "==", 1):
-                k.text(2, 24, 26, "H", "AMBER")
-                k.text(1, 64, 26, "坡驻", "AMBER")
-            with k.when(R("HILL_HOLD_TAG"), "!=", 1):
-                k.text(2, 24, 26, "P", "AMBER")
-                k.text(1, 64, 26, "驻车", "INK_DIM")
-        return
+def wake(k):
+    """First two startup phases. The final reveal uses the actual dashboard."""
+    t = R("BOOT_TIME")
+    background(k)
+    rise = ramp(t, 0, 0.53)
+    p = ramp(t, 0.38, 1.7)
+    k.glow(427, 237, 200, "ACCENT", 0.28 * rise)
+    k.line(427 - rise * 379, 242, 427 + rise * 379, 242, "ACCENT", 3, 1 - p)
+    k.arc(427, 242, 138, -90, -90 + 360 * rise, "ACCENT", 2, rise)
+    k.arc(427, 242, 154, -90, -90 + 360 * p, "ACCENT_2", 6, p)
+    k.xform(0, 18 * (1 - rise), rise)
+    k.text(4, 427, 209, "EVA", "INK", 1)
+    k.text(1, 427, 269, "NERV   /   SYNCHRONIZATION", "ACCENT", 1)
+    k.fmt(2, 427, 313, "PCT_INT", p * 100, "ACCENT_2", 1)
+    k.reset()
+    k.rect(95, 102 + 268 * p, 664, 2, "ACCENT_2", p * (1 - p) * 4)
+    with k.when(R("SPEED"), ">", 0.1):
+        k.fmt(3, 30, 420, "KMH_INT", R("SPEED"))
+    k.rect(0, 40, 854, 366, "DEEP", ramp(t, 1.64, 1.86))
+
+
+def header(k):
+    # Only the free end of the status inset is used. Host lamps use the inner strips.
     for i, label in GEAR_LABELS.items():
         with k.when(E("gearLabel"), "==", i):
             k.text(2, 24, 26, label, "HOT" if i == 11 else "AMBER" if i in (10, 0) else "INK")
@@ -187,6 +199,11 @@ def cockpit(art, compact):
     k = Scene()
     k.annotate("render")
     full = k.let(5, 1)
+    boot, time = R("BOOT_ACTIVE"), R("BOOT_TIME")
+    with k.when(boot, ">", 0.5):
+        with k.when(time, "<", 1.86):
+            wake(k)
+            k.let(5, 0)
     # A settled card completely occludes the cockpit. Advance the engine only.
     with k.when(R("CARD_ANIM"), ">=", 0.999):
         k.let(5, 0)
@@ -195,15 +212,18 @@ def cockpit(art, compact):
             with k.when(R("CUR_DOCK_BTN"), "==", 1):
                 k.let(5, 0)
     with k.when(full, ">", 0.5):
+        setup_camera(k)
         scene_values(k)
         for g in GEARS:
             with k.when(E("base"), "==", g):
-                backdrop(k, g)
+                with panel(k, g, 427, 240):
+                    backdrop(k, g)
         portal_clip(k, True)
         scene_values(k)
         for g in GEARS:
             with k.when(E("stage"), "==", g):
-                foreground(k, art, g, compact)
+                with panel(k, g, 487, 224):
+                    foreground(k, art, g, compact)
         portal_clip(k, False)
         mask_old_deck(k)
         scene_values(k)
@@ -219,12 +239,25 @@ def cockpit(art, compact):
             scene_values(k)
             high_energy(k)
         power_on_charge(k)
-        footer(k)
-        header(k)
+        # The two shared layers receive zero offset outside X1.
+        with panel(k, 5, 427, 447):
+            footer(k)
+        with panel(k, 5, 55, 26):
+            header(k)
         with k.when(R("CARD_ANIM"), "<", 0.001):
+            roar_overlay(k)
             shift(k)
-        # Dim only the two bands reserved for the firmware's stock lamps.
-        k.rect(148, 0, 165, 10, "BG", 0.67)
-        k.rect(558, 0, 215, 10, "BG", 0.67)
-    indicators(k)
+        # Keep lamp shading below the E rail so it cannot break the stroke.
+        top = k.let(0, 0)
+        with k.when(E("base"), "==", 2):
+            k.let(0, E_RAIL)
+        k.rect(148, top, 165, 10 - top, "BG", 0.67)
+        k.rect(558, top, 215, 10 - top, "BG", 0.67)
+        with k.when(boot, ">", 0.5):
+            with k.when(R("READY"), "<", 0.5):
+                dock(k, static=True)
+            with k.when(time, "<", 2.32):
+                k.rect(0, 0, 854, 480, "DEEP", 1 - ramp(time, 1.86, 2.32))
+    with k.when(boot, "<", 0.5):
+        indicators(k)
     return k

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Lower a shared scene into SDK ops. No runtime libraries on the TFT."""
 
 import sys
@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from .fold import factor, render_bound
-from .scene import Expr
+from .scene import LOCAL_COUNT, Expr
 
 TOOLS = Path(__file__).resolve().parents[1] / "sdk/tools"
 if not (TOOLS / "ntm_sdk.py").is_file():
@@ -19,6 +19,7 @@ import ntm_sdk as sdk  # noqa: E402
 CMP = {"<": 0, ">": 1, "==": 2, "!=": 3, "<=": 4, ">=": 5}
 NO = 64
 ZERO, ONE = 62, 63
+FIRST_SCRATCH = 48 + LOCAL_COUNT
 
 
 def code(prefix, name):
@@ -26,13 +27,13 @@ def code(prefix, name):
 
 
 class Operands:
-    """Allocate per-statement scratch registers. r48..53 are named locals."""
+    """Allocate scratch registers between named locals and loop counters."""
 
     def __init__(self, b, slots, depth=0):
         self.b = b
         self.slots = slots
         self.last = 61 - depth
-        self.free = list(range(self.last, 53, -1))
+        self.free = list(range(self.last, FIRST_SCRATCH - 1, -1))
 
     def acquire(self):
         if not self.free:
@@ -40,7 +41,7 @@ class Operands:
         return self.free.pop()
 
     def release(self, r):
-        if 54 <= r <= self.last:
+        if FIRST_SCRATCH <= r <= self.last:
             self.free.append(r)
 
     def value(self, x):
@@ -113,6 +114,8 @@ class Operands:
             b.eo4(d, a)
         elif op == "floor":
             b.floor(d, a)
+        elif op == "sqrt":
+            b.sqrt(d, a)
         elif op == "sin":
             b.sin(d, a, *p[1:])
         else:
@@ -186,7 +189,13 @@ class Native:
                     self.guards,
                     calls,
                     sdk,
-                    [self.slots[name] for name in ("paint", "target") if name in self.slots],
+                    # These immutable slots are read in multiple branches
+                    # (notably the camera, portrait and wave overlay).
+                    [
+                        self.slots[name]
+                        for name in ("paint", "target", "stage", "base")
+                        if name in self.slots
+                    ],
                 )
                 - 1
             )
@@ -274,7 +283,7 @@ class Native:
             elif op == "stroke":
                 ink, width, alpha = args
                 b.path_stroke(pal[ink], lw=width, **r.alpha(alpha))
-            elif op == "save":
+            elif op in ("save", "seed"):
                 b.state_store(self.slots[args[0]], v(args[1]))
             elif op == "let":
                 # Every computed Expr finishes with an SDK math/load op writing
@@ -284,7 +293,7 @@ class Native:
                 src = v(args[1])
                 if len(b.ops) > start:
                     last = b.ops[-1]
-                    assert 54 <= src <= 61 and last[1] == src
+                    assert FIRST_SCRATCH <= src <= 61 and last[1] == src
                     b.ops[-1] = (last[0], dst, *last[2:])
                 elif dst != src:
                     b.mov(dst, src)
@@ -304,12 +313,27 @@ class Native:
                     b.emit(sdk.NOP_RECT_FILL, pal[c], v(alpha), 0, -1)
                 else:
                     b.emit(sdk.NOP_RECT_FILL, pal[c], 0, 0, alpha)
-            elif op == "line":
+            elif op in ("line", "line_butt"):
                 x, y, u, j, c, w, alpha = args
-                b.line(a(x), a(y), a(u), a(j), pal[c], lw=a(w), **r.alpha(alpha))
-            elif op == "arc":
+                cap = sdk.CAP_BUTT if op == "line_butt" else sdk.CAP_ROUND
+                # Share the coordinate register for horizontal / vertical edges.
+                left, top = a(x), a(y)
+                b.line(
+                    left,
+                    top,
+                    left if u == x else a(u),
+                    top if j == y else a(j),
+                    pal[c],
+                    lw=a(w),
+                    cap=cap,
+                    **r.alpha(alpha),
+                )
+            elif op in ("arc", "arc_butt"):
                 x, y, radius, start, end, c, w, alpha = args
-                b.arc(a(x), a(y), a(radius), a(start), a(end), pal[c], lw=a(w), **r.alpha(alpha))
+                cap = sdk.CAP_BUTT if op == "arc_butt" else sdk.CAP_ROUND
+                b.arc(
+                    a(x), a(y), a(radius), a(start), a(end), pal[c], lw=a(w), cap=cap, **r.alpha(alpha)
+                )
             elif op in ("glow", "dot"):
                 x, y, radius, c, alpha = args
                 fn = b.radial_glow if op == "glow" else b.fill_circle
