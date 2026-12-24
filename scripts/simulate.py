@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """Local interactive live preview of a validated NTM, using the author's SDK."""
 
 import argparse
@@ -176,6 +176,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, default=BINARY)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--gear", choices=GEARS.values(), help="Initial gear for the preview link")
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     data = args.package.read_bytes()
@@ -193,9 +194,10 @@ def main():
             .replace("@SIZE@", f"{len(data):,}")
             .encode()
         )
-        print(server.url, flush=True)
+        url = server.url + (f"/#{args.gear}" if args.gear else "")
+        print(url, flush=True)
         if args.open:
-            webbrowser.open(server.url)
+            webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

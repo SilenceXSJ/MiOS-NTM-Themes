@@ -1,6 +1,6 @@
 # Copyright (c) 2026 SilenceXSJ
 # SPDX-License-Identifier: GPL-3.0-only
-# Modified 2026-12-23 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
+# Modified 2026-12-24 for the unofficial MiOS TFT port. See LICENSE and NOTICE.
 """EVA portrait, fixed impact geometry and articulated 01 release."""
 
 import math
@@ -403,12 +403,14 @@ def watermark(k, g):
 
 def foreground(k, art, g, compact, boot=False):
     k.view("art")
-    if g != 3:
-        k.clip(300, TOP, 331, 374)
-    gantry(k, g, *colors(g)[:2])
-    if g != 3:
-        k.unclip()
-    watermark(k, g)
+    # No restraint scaffolding or oversized type behind Unit 01.
+    if g != 5:
+        if g != 3:
+            k.clip(300, TOP, 331, 374)
+        gantry(k, g, *colors(g)[:2])
+        if g != 3:
+            k.unclip()
+        watermark(k, g)
     k.clip(0 if g == 5 else 289, TOP, 854 if g == 5 else 354, FOOT - TOP)
     portrait(k, art, g, compact, boot)
     k.unclip()

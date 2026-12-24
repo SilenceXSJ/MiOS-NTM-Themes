@@ -1,4 +1,4 @@
-NTM SHA256  6643f2c2b6ce9065769af5abaf157a5f55357424992d4dabfb9cf0b873ed5a6b
+NTM SHA256  5487759274f61e8b22c97dc01d229297387e8905f0285a98c292732d1d6edc56
 854 x 480   48 km/h   1850 W   SOC 86%   60 Hz input / 7 s per gear
 Every SDK frame rendered. Single-layer coverage at x=32..281, 8-connected, no blank columns.
 Samples evaluated against Swift phase/envelope for E, D, S and X2.
@@ -13,9 +13,9 @@ D    420 frames   peak cockpit  6784 ops
 S    420 frames   peak cockpit  7641 ops
     echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000096 px, max sample error 0.000015 px
     main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000097 px, max sample error 0.000016 px
-X1   420 frames   peak cockpit  4495 ops
+X1   420 frames   peak cockpit  3936 ops
     18 independent spikes in every frame
-X2   420 frames   peak cockpit  6855 ops
+X2   420 frames   peak cockpit  6859 ops
     echo 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000329 px, max sample error 0.000035 px
     main 97 vertices, one-pixel columns 0.000/250, max joint delta 0.0000433 px, max sample error 0.000044 px
     Two independent 8-on / 4-off limit rails in every frame
